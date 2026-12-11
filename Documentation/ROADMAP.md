@@ -13,7 +13,7 @@ Repository, multiplatform Xcode project, development screen, docs, smoke tests, 
 
 | Prompt | Scope | Status |
 |---|---|---|
-| M00-P01 | Foundation: project, folders, dev screen, docs | 🟡 |
+| M00-P01 | Foundation: project, folders, dev screen, docs | ✅ |
 | M00-P02 | Build settings, signing notes, schemes & CI hardening | ⬜ |
 | M00-P03 | Core utilities: logging (on-device), errors, identifiers | ⬜ |
 | M00-P04 | Foundation review & M01 readiness | ⬜ |

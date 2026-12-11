@@ -8,7 +8,7 @@ not actually observed.
 ## 2026-12-11 — M00-P01 Project Foundation
 
 **Branch:** `milestone/00-project-foundation`
-**Status:** see handoff below (updated after CI).
+**Status:** ✅ PASS (builds and tests verified on GitHub Actions, Xcode 16.4)
 
 ### Environment inspected
 * Repository `maarnone52-oss/Arnomemo` (private) was **empty**: no commits,
@@ -46,7 +46,24 @@ not actually observed.
 * Milestone titles M01–M11 are a proposal pending owner review.
 * Subtitle "Animated photo memories, made on your device" is a placeholder.
 
+### Verification (observed)
+* Local (Linux): `python3 Scripts/verify_foundation.py` → 45/45 checks PASS.
+* GitHub Actions run 48826184709 on commit 27af5c6, runner macos-15,
+  Xcode 16.4, Swift 6.1.2:
+  * macOS: `xcodebuild test` → **TEST SUCCEEDED**, 8/8 tests passed.
+  * iOS device (generic, unsigned): `xcodebuild build` → **BUILD SUCCEEDED**.
+  * iOS Simulator (iPhone 16 Pro): `xcodebuild test` → **TEST SUCCEEDED**,
+    8/8 tests passed.
+* Not verified: running on a physical iPhone/iPad/Mac with signing (needs
+  the owner's Team in Xcode); visual review of the screen (no screenshot
+  taken in CI).
+
 ### Notes
+* Because the repository was empty, GitHub made
+  `milestone/00-project-foundation` the default branch. `main` was not
+  created or touched; the owner decides how to set it up.
+* CI warning: `actions/checkout@v4` targets the deprecated Node 20 runtime
+  (non-blocking; review in M00-P02).
 * The owner's current Macs (Catalina / High Sierra) cannot run Xcode 16;
   local builds need a newer Mac (e.g. Apple-silicon Mac mini). CI covers
   builds meanwhile.
