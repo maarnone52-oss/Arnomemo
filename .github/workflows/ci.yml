@@ -1,0 +1,47 @@
+# Development-only CI. Builds and tests ARNOMEMO on GitHub's macOS runners.
+# The app itself never uses the network; this workflow is a dev tool only.
+name: CI
+
+on:
+  push:
+    branches: ["milestone/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Foundation checks (platform-independent)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 Scripts/verify_foundation.py
+
+  apple:
+    name: Build & test (iOS + macOS)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcodebuild -showsdks
+      - name: Build and test macOS
+        run: |
+          set -o pipefail
+          xcodebuild test -project ARNOMEMO.xcodeproj -scheme ARNOMEMO \
+            -destination 'platform=macOS' \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" | tail -n 60
+      - name: Build for iOS device (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build -project ARNOMEMO.xcodeproj -scheme ARNOMEMO \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO | tail -n 30
+      - name: Test on iOS Simulator
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+[^(]*' | sed 's/ *$//')
+          echo "Using simulator: $SIM"
+          xcodebuild test -project ARNOMEMO.xcodeproj -scheme ARNOMEMO \
+            -destination "platform=iOS Simulator,name=$SIM" CODE_SIGNING_ALLOWED=NO | tail -n 60
