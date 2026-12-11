@@ -55,7 +55,19 @@ list is not available in the repository or to the session (no Notion access).
   "never push to main / never force-push".
 
 ### Verification (observed)
-* See the final CI run recorded in the M00-P02 handoff below.
+* Local (Linux, no Swift): `python3 Scripts/verify_foundation.py` → all
+  checks PASS; boundary checks proven to fail on injected `import SwiftUI`,
+  `public import SwiftUI`, `@preconcurrency import SpriteKit`,
+  `import struct SwiftData.Query` and a mismatched descriptor.
+* GitHub Actions run 48841892692 (same code as the pushed branch head):
+  * Linux `swift:6.1-noble` (Swift 6.1.3): ArnomemoKit **43/43 tests passed**.
+  * macOS 15, Xcode 16.4: ArnomemoKit 43/43 passed; app `xcodebuild test`
+    **13/13 passed** (8 foundation + 5 architecture), TEST SUCCEEDED.
+  * iOS device generic build: BUILD SUCCEEDED.
+  * iOS Simulator (iPhone 16 Pro): app tests **13/13 passed**.
+  * Platform-independent checks job: passed.
+* Not verified: signed runs on physical devices; visual review of the
+  unchanged development screen.
 
 ---
 
