@@ -120,9 +120,12 @@ cycles. Enforcement, three layers deep:
 * Domain values validate in their initialisers and again when decoding, so
   invalid data cannot exist in memory.
 * `ReminderLifecycle` maps lower-level errors into `ReminderLifecycleError`
-  and compensates: if saving fails after scheduling, the event is cancelled
-  so no orphan alarm remains; a system event that already vanished is not an
-  error on deactivation.
+  and avoids orphan alarms: re-activating cancels the previous event first;
+  if saving fails after scheduling, the new event is cancelled again; a
+  system event that already vanished is not an error.
+* Decoding invalid stored data throws the domain's `DomainValidationError`
+  (or `DecodingError`); repository implementations map both to
+  `PersistenceError.corrupted`.
 
 ### Dependency injection and test doubles
 
@@ -146,7 +149,9 @@ cycles. Enforcement, three layers deep:
 | Bundled templates (M05) | Implement `TemplateCatalog` reading app resources; extend `TemplateDescriptor` with keyframe data |
 | Character editor (M03) | Implement `CharacterLibrary`; texture types stay inside the Characters module |
 | SpriteKit playback (M04+) | Implement `AnimationPlayer` in `Platform/`, driving `PlaybackStateMachine` and `FrameClock` |
-| New schedule kinds (weekly, …) | Add a case to `ReminderSchedule` with tests for `nextOccurrence` (keep Codable compatible) |
+| Launch-time reconciliation (with the real scheduler) | Compare `scheduledEventIDs()` with stored records; cancel events without a record (covers a failed compensation) and re-activate records whose event vanished |
+| Clock-driven playback (M04) | Add a frame-driving entry point to `AnimationPlayer` and a clamping advance so a dropped tick past the last frame still reaches `.finished` |
+| New schedule kinds (weekly, …) | Add a case to `ReminderSchedule` with tests for `nextOccurrence` (labelled associated values keep the stored JSON stable; add DST-gap / repeated-hour tests) |
 | A new module | Add a target in `Package.swift`, a `…Module.descriptor`, an entry in `verify_foundation.py` and `ArchitectureManifest`, and a row in this document |
 
 ### Deliberately not done yet (no premature abstractions)

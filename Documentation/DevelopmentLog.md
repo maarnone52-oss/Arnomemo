@@ -5,6 +5,60 @@ not actually observed.
 
 ---
 
+## 2026-12-11 — M00-P02 Module Boundaries & Contracts
+
+**Branch:** `milestone/00-project-foundation` (continued from 33d0154)
+**Status:** 🟡 PARTIAL — all code, tests and docs done and verified; ROADMAP
+alignment with the owner's *approved* 12 milestones is blocked because that
+list is not available in the repository or to the session (no Notion access).
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-11-M00-P02-module-boundaries.md`
+  (writing-plans; executed natively in this session).
+* TDD: tests + API skeleton pushed to temporary branch `tdd/m00-p02-red`;
+  RED observed on Linux CI run 48839611418 (compiled, assertions failed for
+  missing behaviour); GREEN on run 48840211381.
+* Review: independent reviewer subagent → "ready with fixes". Fixed with
+  new RED→GREEN cycles: re-activating a reminder left an orphan alarm (RED in
+  run 48841560629), `FrameClock` trapped on infinite/huge input (crash seen in
+  run 48841300685), import check missed `public`/`@preconcurrency`/`import
+  struct` forms (reproduced locally), descriptors not cross-checked with
+  Package.swift, schedule JSON used unstable `_0` keys (labelled now).
+  Deferred to backlog: DST-gap tests, clamping advance for M04, playback
+  frame-driving entry point, launch-time reconciliation.
+
+### Done
+* Local package `Packages/ArnomemoKit` (Swift 6 mode, typed throws,
+  Foundation only): Domain, Persistence, Scheduling (+ `ReminderLifecycle`),
+  Templates, Characters, Animation (+ `PlaybackStateMachine`, `FrameClock`),
+  TestSupport (doubles + `ReminderRepositoryContract`,
+  `ReminderSchedulerContract`). Linked into the app via one product.
+* App: `App/ArchitectureManifest.swift` + `ArchitectureTests` (module graph on
+  iOS/macOS); development screen now shows step M00-P02 (UI otherwise
+  unchanged).
+* `Scripts/verify_foundation.py`: import rules per module, no external
+  packages, Package.swift ↔ descriptors ↔ allowed map, doubles not in app.
+* CI: `swift test` on Linux (`swift:6.1-noble`) and on macOS.
+* Docs: ARCHITECTURE (modules, directions, data ownership, errors, DI,
+  extension points), AGENTS, ROADMAP (M00-P02 row, pending-alignment note).
+* Nothing real implemented for alarms, persistence, rendering or photo editing.
+
+### Main-branch recommendation (no change made)
+* State: the remote has a single branch, `milestone/00-project-foundation`,
+  which GitHub made the default because the repository was empty. No `main`.
+  Branch protection/rulesets are unavailable (private repo on the free plan:
+  API returns 403 "Upgrade to GitHub Pro").
+* Recommended baseline: create `main` at **33d0154** (end of M00-P01, CI
+  green, before M00-P02), set it as the default branch, then open a pull
+  request `milestone/00-project-foundation → main` to review M00-P02. Merge
+  only with the owner's approval. Without protection, rely on the agent rule
+  "never push to main / never force-push".
+
+### Verification (observed)
+* See the final CI run recorded in the M00-P02 handoff below.
+
+---
+
 ## 2026-12-11 — M00-P01 Project Foundation
 
 **Branch:** `milestone/00-project-foundation`
