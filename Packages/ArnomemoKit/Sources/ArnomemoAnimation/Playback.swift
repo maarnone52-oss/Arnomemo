@@ -88,9 +88,12 @@ public enum FrameClock {
     /// Tolerance that absorbs floating-point error at exact frame boundaries.
     static let epsilon = 1e-9
 
+    /// Never traps: NaN and non-positive input give 0, values beyond `Int`
+    /// range (including +infinity) are clamped to `Int.max`.
     public static func frame(at elapsed: TimeInterval, frameRate: Int) -> Int {
-        guard elapsed > 0, frameRate > 0 else { return 0 }
-        return Int((elapsed * Double(frameRate) + epsilon).rounded(.down))
+        guard frameRate > 0, !elapsed.isNaN, elapsed > 0 else { return 0 }
+        let value = (elapsed * Double(frameRate) + epsilon).rounded(.down)
+        return value >= Double(Int.max) ? Int.max : Int(value)
     }
 }
 

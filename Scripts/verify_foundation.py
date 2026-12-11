@@ -85,6 +85,11 @@ allowed = {
     "ArnomemoTestSupport": {"ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
                             "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation"},
 }
+# Any attributes (@testable, @preconcurrency, @_exported…), access level and
+# import kind (`import struct X.Y`) are allowed before the module name.
+IMPORT_RE = (r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*"
+             r"(?:(?:public|package|internal|fileprivate|private)\s+)?"
+             r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?(\w+)")
 check((PKG / "Package.swift").is_file(), "Packages/ArnomemoKit/Package.swift exists")
 package_text = (PKG / "Package.swift").read_text()
 check(".package(" not in package_text, "ArnomemoKit has no external package dependencies")
@@ -92,9 +97,21 @@ for module, deps in allowed.items():
     src = PKG / "Sources" / module
     check(src.is_dir(), f"module {module} exists")
     for f in src.rglob("*.swift"):
-        imports = set(re.findall(r"^\s*(?:@testable\s+)?import\s+(\w+)", f.read_text(), flags=re.M))
+        imports = set(re.findall(IMPORT_RE, f.read_text(), flags=re.M))
         bad = imports - {"Foundation"} - deps
         check(not bad, f"{f.relative_to(ROOT)} imports only Foundation + allowed modules" + (f" -> {sorted(bad)}" if bad else ""))
+# Package.swift graph == allowed map == each module's ModuleDescriptor.
+declared = {name: set(re.findall(r'"(\w+)"', deps or ""))
+            for name, deps in re.findall(r'\.target\(\s*name:\s*"(\w+)"(?:,\s*dependencies:\s*\[([^\]]*)\])?',
+                                         package_text)}
+check(declared == allowed, "Package.swift dependencies match the allowed map")
+for module, deps in allowed.items():
+    if module == "ArnomemoTestSupport":
+        continue
+    text = "".join(f.read_text() for f in (PKG / "Sources" / module).rglob("*.swift"))
+    m = re.search(r'ModuleDescriptor\(name:\s*"(\w+)",\s*dependencies:\s*\[([^\]]*)\]\)', text)
+    described = (("Arnomemo" + m.group(1)), {"Arnomemo" + d for d in re.findall(r'"(\w+)"', m.group(2))}) if m else None
+    check(described == (module, deps), f"{module} ModuleDescriptor matches Package.swift")
 pbx_text = pbx
 check("relativePath = Packages/ArnomemoKit;" in pbx_text, "app links the local ArnomemoKit package")
 check("productName = ArnomemoTestSupport;" not in pbx_text, "test doubles are not linked into the app")
