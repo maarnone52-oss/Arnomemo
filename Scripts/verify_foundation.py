@@ -73,6 +73,32 @@ for num, title in titles:
 prompts = re.findall(r"\bM(\d{2})-P(\d{2})\b", roadmap_md)
 check(len(set(prompts)) == 48, f"ROADMAP.md lists 48 distinct prompts (found {len(set(prompts))})")
 
+# 6. Module boundaries in Packages/ArnomemoKit (M00-P02).
+PKG = ROOT / "Packages/ArnomemoKit"
+allowed = {
+    "ArnomemoDomain": set(),
+    "ArnomemoPersistence": {"ArnomemoDomain"},
+    "ArnomemoScheduling": {"ArnomemoDomain", "ArnomemoPersistence"},
+    "ArnomemoTemplates": {"ArnomemoDomain"},
+    "ArnomemoCharacters": {"ArnomemoDomain"},
+    "ArnomemoAnimation": {"ArnomemoDomain", "ArnomemoTemplates"},
+    "ArnomemoTestSupport": {"ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
+                            "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation"},
+}
+check((PKG / "Package.swift").is_file(), "Packages/ArnomemoKit/Package.swift exists")
+package_text = (PKG / "Package.swift").read_text()
+check(".package(" not in package_text, "ArnomemoKit has no external package dependencies")
+for module, deps in allowed.items():
+    src = PKG / "Sources" / module
+    check(src.is_dir(), f"module {module} exists")
+    for f in src.rglob("*.swift"):
+        imports = set(re.findall(r"^\s*(?:@testable\s+)?import\s+(\w+)", f.read_text(), flags=re.M))
+        bad = imports - {"Foundation"} - deps
+        check(not bad, f"{f.relative_to(ROOT)} imports only Foundation + allowed modules" + (f" -> {sorted(bad)}" if bad else ""))
+pbx_text = pbx
+check("relativePath = Packages/ArnomemoKit;" in pbx_text, "app links the local ArnomemoKit package")
+check("productName = ArnomemoTestSupport;" not in pbx_text, "test doubles are not linked into the app")
+
 print()
 if errors:
     print(f"{len(errors)} check(s) failed")

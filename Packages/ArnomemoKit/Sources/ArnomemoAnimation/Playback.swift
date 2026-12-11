@@ -1,0 +1,106 @@
+import Foundation
+import ArnomemoDomain
+import ArnomemoTemplates
+
+public enum AnimationModule {
+    public static let descriptor = ModuleDescriptor(name: "Animation", dependencies: ["Domain", "Templates"])
+}
+
+/// What to play: one template performed by one character.
+public struct AnimationRequest: Hashable, Sendable {
+    public let template: TemplateDescriptor
+    public let character: CharacterReference
+
+    public init(template: TemplateDescriptor, character: CharacterReference) {
+        self.template = template
+        self.character = character
+    }
+}
+
+public enum PlaybackState: Hashable, Sendable {
+    case idle
+    case ready
+    case playing(frame: Int)
+    case paused(frame: Int)
+    case finished
+}
+
+public enum PlaybackCommand: Hashable, Sendable {
+    case load, play, pause, advance, stop
+}
+
+public enum AnimationError: Error, Equatable, Sendable {
+    case nothingLoaded
+    case invalidTransition(from: PlaybackState, command: PlaybackCommand)
+    case frameOutOfRange(frame: Int, frameCount: Int)
+}
+
+/// Pure, deterministic playback rules shared by every `AnimationPlayer`
+/// (the SpriteKit player in M04+ and the test double).
+public struct PlaybackStateMachine: Sendable {
+    public private(set) var state: PlaybackState = .idle
+    public private(set) var request: AnimationRequest?
+
+    public init() {}
+
+    public mutating func load(_ request: AnimationRequest) throws(AnimationError) {
+        switch state {
+        case .idle, .ready, .finished:
+            self.request = request
+            state = .ready
+        case .playing, .paused:
+            throw .invalidTransition(from: state, command: .load)
+        }
+    }
+
+    public mutating func play() throws(AnimationError) {
+        guard request != nil else { throw .nothingLoaded }
+        switch state {
+        case .ready, .finished: state = .playing(frame: 0)
+        case .paused(let frame): state = .playing(frame: frame)
+        case .playing: break
+        case .idle: throw .nothingLoaded
+        }
+    }
+
+    public mutating func pause() throws(AnimationError) {
+        guard case .playing(let frame) = state else { throw .invalidTransition(from: state, command: .pause) }
+        state = .paused(frame: frame)
+    }
+
+    /// Moves playback to `frame`; reaching the last frame finishes playback.
+    public mutating func advance(to frame: Int) throws(AnimationError) {
+        guard let request else { throw .nothingLoaded }
+        guard case .playing = state else { throw .invalidTransition(from: state, command: .advance) }
+        let count = request.template.frameCount
+        guard (0..<count).contains(frame) else { throw .frameOutOfRange(frame: frame, frameCount: count) }
+        state = frame == count - 1 ? .finished : .playing(frame: frame)
+    }
+
+    /// Stops and rewinds; the loaded request is kept.
+    public mutating func stop() {
+        state = request == nil ? .idle : .ready
+    }
+}
+
+/// Maps elapsed time to a frame index. Deterministic: same input, same frame.
+public enum FrameClock {
+    /// Tolerance that absorbs floating-point error at exact frame boundaries.
+    static let epsilon = 1e-9
+
+    public static func frame(at elapsed: TimeInterval, frameRate: Int) -> Int {
+        guard elapsed > 0, frameRate > 0 else { return 0 }
+        return Int((elapsed * Double(frameRate) + epsilon).rounded(.down))
+    }
+}
+
+/// Plays an `AnimationRequest`. Rendering (SpriteKit) is an implementation
+/// detail of the app's Platform Integration layer; this contract stays
+/// free of UI frameworks.
+public protocol AnimationPlayer: Sendable {
+    var state: PlaybackState { get async }
+    func load(_ request: AnimationRequest) async throws(AnimationError)
+    func play() async throws(AnimationError)
+    func pause() async throws(AnimationError)
+    func stop() async
+}
