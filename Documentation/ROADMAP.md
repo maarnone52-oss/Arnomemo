@@ -2,7 +2,12 @@
 
 12 milestones (M00–M11) × 4 prompts = **48 prompts**. **MVP target: M08.**
 
-Milestone titles M01–M11 are a proposal written in M00-P01 and can be revised by the owner.
+> **Alignment pending (M00-P02):** the owner's approved 12-milestone list is
+> not yet available in this repository (no Notion access from development
+> sessions). Titles M01–M11 below are still the M00-P01 *proposal*; the
+> M00-P02 scope already reflects the approved prompt. Replace the titles
+> (here and in `Core/Roadmap.swift`, kept in sync by
+> `Scripts/verify_foundation.py`) as soon as the approved list is supplied.
 Every prompt must respect the permanent constraints in `ARCHITECTURE.md` (100% offline, native Swift, no AI/ML, no networking).
 
 Status legend: ✅ done · 🟡 partial · ⬜ planned
@@ -14,7 +19,7 @@ Repository, multiplatform Xcode project, development screen, docs, smoke tests, 
 | Prompt | Scope | Status |
 |---|---|---|
 | M00-P01 | Foundation: project, folders, dev screen, docs | ✅ |
-| M00-P02 | Build settings, signing notes, schemes & CI hardening | ⬜ |
+| M00-P02 | Module boundaries & contracts (ArnomemoKit package, domain types, service protocols, test doubles) | ✅ |
 | M00-P03 | Core utilities: logging (on-device), errors, identifiers | ⬜ |
 | M00-P04 | Foundation review & M01 readiness | ⬜ |
 

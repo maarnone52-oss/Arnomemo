@@ -25,7 +25,7 @@ struct ReminderLifecycleTests {
     }
 
     private func futureReminder() throws -> Reminder {
-        try Reminder(title: "Take a break", schedule: .once(now.addingTimeInterval(3_600)))
+        try Reminder(title: "Take a break", schedule: .once(at: now.addingTimeInterval(3_600)))
     }
 
     @Test("Activating schedules the next occurrence and stores the event ID")
@@ -43,7 +43,7 @@ struct ReminderLifecycleTests {
     @Test("Activating a reminder with no upcoming occurrence fails and stores nothing")
     func activateWithoutOccurrence() async throws {
         let (lifecycle, repository, scheduler) = makeLifecycle()
-        let reminder = try Reminder(title: "Old", schedule: .once(now.addingTimeInterval(-60)))
+        let reminder = try Reminder(title: "Old", schedule: .once(at: now.addingTimeInterval(-60)))
 
         await #expect(throws: ReminderLifecycleError.noUpcomingOccurrence) {
             try await lifecycle.activate(reminder)
@@ -73,6 +73,32 @@ struct ReminderLifecycleTests {
         }
         #expect(try await scheduler.scheduledEventIDs().isEmpty)
         #expect(await scheduler.cancelledEventIDs().count == 1)
+    }
+
+    @Test("Re-activating a reminder cancels its previous event")
+    func reactivateCancelsPrevious() async throws {
+        let (lifecycle, repository, scheduler) = makeLifecycle()
+        let reminder = try futureReminder()
+        let first = try await lifecycle.activate(reminder)
+
+        let second = try await lifecycle.activate(reminder)
+
+        #expect(first != second)
+        #expect(try await scheduler.scheduledEventIDs() == [second])
+        #expect(await scheduler.cancelledEventIDs() == [first])
+        #expect(try await repository.record(for: reminder.id).scheduledEventID == second)
+    }
+
+    @Test("Re-activating succeeds when the previous event already vanished")
+    func reactivateAfterVanished() async throws {
+        let (lifecycle, _, scheduler) = makeLifecycle()
+        let reminder = try futureReminder()
+        let first = try await lifecycle.activate(reminder)
+        try await scheduler.cancel(first)
+
+        let second = try await lifecycle.activate(reminder)
+
+        #expect(try await scheduler.scheduledEventIDs() == [second])
     }
 
     @Test("Deactivating cancels the event and deletes the record")

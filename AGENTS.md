@@ -37,6 +37,15 @@ Claude-specific notes and defers to this file.
 
 * Put code in the right layer: `App/`, `Core/`, `Features/<Name>/`,
   `Services/`, `Platform/`, `Resources/`. Tests in `Tests/ARNOMEMOTests/`.
+* Platform-independent code goes in `Packages/ArnomemoKit` (Domain,
+  Persistence, Scheduling, Templates, Characters, Animation). Package files
+  import **only** Foundation and the sibling modules allowed in
+  `Documentation/ARCHITECTURE.md`; Apple UI/platform frameworks belong in the
+  app (`Platform/`, `Features/`, `App/`). Run `swift test --package-path
+  Packages/ArnomemoKit` (CI also runs it on Linux).
+* Every real implementation of a contract must pass its contract suite in
+  `ArnomemoTestSupport`. Test doubles are never linked into the app.
+* Use typed throws for contract errors and inject time via `DateProvider`.
 * Files are picked up automatically (synchronized groups) — do not hand-edit
   `project.pbxproj` unless changing build settings.
 * Do not put non-Swift, non-asset files (README, .gitkeep…) inside target

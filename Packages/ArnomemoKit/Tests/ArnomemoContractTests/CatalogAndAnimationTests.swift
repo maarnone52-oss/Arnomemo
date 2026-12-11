@@ -111,6 +111,21 @@ struct AnimationPlaybackTests {
         #expect(FrameClock.frame(at: elapsed, frameRate: 30) == expected)
     }
 
+    @Test("A one-frame template finishes on its only frame")
+    func oneFrameTemplate() throws {
+        var machine = PlaybackStateMachine()
+        try machine.load(try request(frames: 1))
+        try machine.play()
+        try machine.advance(to: 0)
+        #expect(machine.state == .finished)
+    }
+
+    @Test("Frame clock never traps on extreme input", arguments: [Double.infinity, .nan, 1e300, -.infinity])
+    func frameClockExtremes(elapsed: Double) {
+        let frame = FrameClock.frame(at: elapsed, frameRate: 30)
+        #expect(frame >= 0)
+    }
+
     @Test("FakeAnimationPlayer exposes the contract through the state machine")
     func fakePlayer() async throws {
         let player = FakeAnimationPlayer()

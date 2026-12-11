@@ -22,10 +22,11 @@ public struct TimeOfDay: Hashable, Codable, Sendable {
 }
 
 /// When a reminder fires. Deliberately minimal; more rules arrive with the
-/// scheduling milestone.
+/// scheduling milestone. Associated values are labelled so the stored JSON
+/// uses stable keys (`{"once":{"at":…}}`, `{"daily":{"at":…}}`).
 public enum ReminderSchedule: Hashable, Codable, Sendable {
-    case once(Date)
-    case daily(TimeOfDay)
+    case once(at: Date)
+    case daily(at: TimeOfDay)
 
     /// The first fire date strictly after `date`, or `nil` if there is none.
     /// Pure and deterministic: time zone and DST come from `calendar`.

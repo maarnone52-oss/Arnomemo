@@ -24,7 +24,7 @@ public enum ReminderRepositoryContract {
     public static func verify<R: ReminderRepository>(make: () -> R) async throws {
         let repository = make()
         let first = ReminderRecord(
-            reminder: try Reminder(title: "First", schedule: .once(Date(timeIntervalSince1970: 2_000_000_000))),
+            reminder: try Reminder(title: "First", schedule: .once(at: Date(timeIntervalSince1970: 2_000_000_000))),
             scheduledEventID: nil
         )
 
@@ -61,7 +61,7 @@ public enum ReminderRepositoryContract {
 public enum ReminderSchedulerContract {
     public static func verify<S: ReminderScheduler>(now: Date, make: () -> S) async throws {
         let scheduler = make()
-        let reminder = try Reminder(title: "Contract", schedule: .once(now.addingTimeInterval(60)))
+        let reminder = try Reminder(title: "Contract", schedule: .once(at: now.addingTimeInterval(60)))
 
         try require(try await scheduler.scheduledEventIDs().isEmpty, "a new scheduler must have no events")
 

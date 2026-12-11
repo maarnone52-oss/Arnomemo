@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Reminder")
 struct ReminderTests {
-    private let schedule = ReminderSchedule.once(Date(timeIntervalSince1970: 1_800_000_000))
+    private let schedule = ReminderSchedule.once(at: Date(timeIntervalSince1970: 1_800_000_000))
 
     @Test("Title is stored trimmed")
     func titleIsTrimmed() throws {
@@ -40,7 +40,7 @@ struct ReminderTests {
     func codableRoundTrip() throws {
         let reminder = try Reminder(
             title: "Stretch",
-            schedule: .daily(TimeOfDay(hour: 7, minute: 15)),
+            schedule: .daily(at: TimeOfDay(hour: 7, minute: 15)),
             character: CharacterID(),
             template: TemplateID("jump")
         )

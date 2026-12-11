@@ -2,10 +2,11 @@
 
 ## Product in one line
 
-ARNOMEMO turns the user's own photos into short animated memories: the user
-manually maps part of a photo (for example a face) onto characters that move
-through deterministic animation templates — inspired by Nintendo's Face
-Raiders, but with manual mapping instead of automatic detection.
+ARNOMEMO is an offline reminder app whose reminders are performed by
+characters the user builds from their own photos: the user manually maps part
+of a photo (for example a face) onto a character that moves through
+deterministic animation templates — inspired by Nintendo's Face Raiders, but
+with manual mapping instead of automatic detection.
 
 ## Permanent constraints (apply to every milestone)
 
@@ -24,59 +25,152 @@ runs in CI on every push.
 ## Project layout
 
 ```
-ARNOMEMO.xcodeproj      Xcode 16 project (file-system synchronized groups)
-App/                    @main entry point, scenes, app-level wiring
-Core/                   Pure Swift models and rules (AppInfo, Roadmap, OfflinePolicy)
-Features/               One folder per feature (Development/ for now)
-Services/               On-device services (storage, export…) — from M02
-Platform/               iOS/macOS differences behind small abstractions
-Resources/              Assets.xcassets (AppIcon, AccentColor), later templates
-Tests/ARNOMEMOTests/    Swift Testing unit/smoke tests
-Config/                 Entitlements (macOS sandbox, no network)
-Documentation/          Architecture, roadmap, development log
-Scripts/                Platform-independent verification scripts
-.github/workflows/      CI (development only)
+ARNOMEMO.xcodeproj        Xcode 16 project (file-system synchronized groups)
+App/                      UI layer: @main, scenes, ArchitectureManifest (composition root later)
+Core/                     App metadata only (AppInfo, Roadmap, OfflinePolicy) — not the domain
+Features/                 UI layer: one folder per feature (Development/ for now)
+Services/                 App-side service composition (wiring real implementations, M02+)
+Platform/                 Platform Integration layer: iOS/macOS adapters
+Resources/                Assets.xcassets, later bundled templates
+Tests/ARNOMEMOTests/      App tests (Swift Testing), hosted by the app
+Packages/ArnomemoKit/     Local Swift package: platform-independent modules
+  Sources/ArnomemoDomain       Sources/ArnomemoPersistence  Sources/ArnomemoScheduling
+  Sources/ArnomemoTemplates    Sources/ArnomemoCharacters   Sources/ArnomemoAnimation
+  Sources/ArnomemoTestSupport  (doubles + contract suites, never linked into the app)
+  Tests/ArnomemoDomainTests    Tests/ArnomemoContractTests
+Config/                   Entitlements (macOS sandbox, no network)
+Documentation/            Architecture, roadmap, development log, plans
+Scripts/                  Platform-independent verification (structure, offline policy, boundaries)
+.github/workflows/        CI (development only)
 ```
 
-The project uses **file-system synchronized groups** (Xcode 16, objectVersion
-77): any Swift file added inside `App/ Core/ Features/ Services/ Platform/
-Resources/` is automatically part of the app target; files in `Tests/` belong
-to the test target. No manual project-file edits are needed to add files.
+Files added inside `App/ Core/ Features/ Services/ Platform/ Resources/`
+join the app target automatically; files in `Tests/` join the test target.
+Package modules are declared in `Packages/ArnomemoKit/Package.swift`.
 
 ## Targets
 
 | Target | Type | Platforms | Minimums |
 |---|---|---|---|
-| ARNOMEMO | Application (single multiplatform target) | iPhone, iPad, Mac (native, not Catalyst) | iOS 17.0, macOS 14.0 |
+| ARNOMEMO | Application (single multiplatform target), links product `ArnomemoKit` | iPhone, iPad, Mac (native, not Catalyst) | iOS 17.0, macOS 14.0 (provisional) |
 | ARNOMEMOTests | Unit tests, hosted by the app | same | same |
+| ArnomemoKit (package) | 6 library targets + TestSupport + 2 test targets | iOS, macOS, **and Linux in CI** | iOS 17, macOS 14 |
 
 Bundle ID `it.arnone.arnomemo` is a placeholder; set your own Team and bundle
 ID in *Signing & Capabilities* before running on a device.
 
-## Layering
+## Modules (M00-P02)
+
+The eight boundaries requested for M00-P02 map to code as follows.
+
+| Boundary | Where | Responsibility | May depend on |
+|---|---|---|---|
+| **Domain** | `ArnomemoDomain` | Value types and rules: `Reminder`, `ReminderSchedule` (`once`, `daily`) and `nextOccurrence`, `TimeOfDay`, identifiers (`ReminderID`, `ScheduledEventID`, `CharacterID`, `TemplateID`), `CharacterReference`, `DateProvider`, `DomainValidationError`, `ModuleDescriptor` | Foundation only |
+| **Persistence** | `ArnomemoPersistence` | `ReminderRecord`, `ReminderRepository` contract, `PersistenceError` | Domain |
+| **Scheduling** | `ArnomemoScheduling` | `ReminderScheduler` contract (schedule / cancel / list), `SchedulingError`, `ReminderLifecycle` (keeps stored records and scheduled events consistent) | Domain, Persistence |
+| **Template Catalog** | `ArnomemoTemplates` | `TemplateDescriptor` (frame rate, frame count), `TemplateCatalog` contract, errors | Domain |
+| **Character Editor** | `ArnomemoCharacters` | `CharacterLibrary` contract (read access to user characters), errors. The editor UI and texture storage come in M03 | Domain |
+| **Animation Engine** | `ArnomemoAnimation` | `AnimationRequest`, `PlaybackState`, deterministic `PlaybackStateMachine`, `FrameClock`, `AnimationPlayer` contract | Domain, Templates |
+| **Platform Integration** | app `Platform/` | Real implementations of the contracts using Apple frameworks (notifications, SwiftData/files, SpriteKit, PhotosUI). None yet | any ArnomemoKit module + Apple frameworks |
+| **UI** | app `App/`, `Features/` | SwiftUI screens and view state; talks only to contracts | any ArnomemoKit module + Platform |
+
+### Dependency directions
 
 ```
-App  ──▶  Features  ──▶  Services  ──▶  Core
-              │              │
-              └──▶ Platform ◀┘
+                 ┌──────────── UI (App/, Features/) ────────────┐
+                 ▼                                               ▼
+        Platform Integration (Platform/) ──implements──▶  contracts below
+                 │
+   ┌─────────────┼──────────────┬───────────────┬──────────────┐
+   ▼             ▼              ▼               ▼              ▼
+Scheduling ─▶ Persistence   Animation ─▶ Templates      Characters
+   │             │              │           │                │
+   └─────────────┴──────────────┴─────┬─────┴────────────────┘
+                                      ▼
+                                   Domain  (Foundation only)
 ```
 
-* **Core** has no SwiftUI/UIKit/AppKit imports beyond Foundation; it is fully
-  unit-testable.
-* **Features** own their views and view state; they talk to Services through
-  protocols introduced when needed (no speculative abstractions).
-* **Platform** isolates `#if os(...)` so features stay clean.
+Arrows point from the depending module to its dependency; there are no
+cycles. Enforcement, three layers deep:
 
-## Key technical decisions (M00-P01)
+1. **Compiler** — SPM targets can only import declared dependencies.
+2. **Script** — `Scripts/verify_foundation.py` fails if a package file
+   imports anything except Foundation and its allowed sibling modules
+   (so no SwiftUI, SpriteKit, SwiftData, UIKit, AppKit, UserNotifications).
+3. **Tests** — `ArchitectureTests` (app) checks the linked module graph on
+   iOS and macOS; the package's tests also run on **Linux**, which proves the
+   contracts use no Apple-only frameworks.
+
+### Data ownership
+
+| Data | Owner (source of truth) | Others hold |
+|---|---|---|
+| Reminder (title, schedule, character, template) | Persistence (`ReminderRecord`) | value copies |
+| Scheduled system event | the OS scheduler, reached only through `ReminderScheduler` | its `ScheduledEventID`, stored in `ReminderRecord` |
+| Consistency between the two | `ReminderLifecycle` | — |
+| Characters and their photo textures | Characters module (stored on device, M03) | `CharacterID` / `CharacterReference` |
+| Templates | Template Catalog (bundled read-only resources) | `TemplateID` / `TemplateDescriptor` |
+| Playback state | the `AnimationPlayer` instance (via `PlaybackStateMachine`) | snapshots of `PlaybackState` |
+| User photos | never leave the device; only the Characters module and the Character Editor UI read them | — |
+
+### Error handling
+
+* Every contract uses **typed throws** (`throws(PersistenceError)` etc.), so
+  callers see exactly which failures are possible.
+* Domain values validate in their initialisers and again when decoding, so
+  invalid data cannot exist in memory.
+* `ReminderLifecycle` maps lower-level errors into `ReminderLifecycleError`
+  and compensates: if saving fails after scheduling, the event is cancelled
+  so no orphan alarm remains; a system event that already vanished is not an
+  error on deactivation.
+
+### Dependency injection and test doubles
+
+* Services receive collaborators through initialisers (`ReminderLifecycle(
+  repository:scheduler:dateProvider:calendar:)`); time comes from
+  `DateProvider`, never `Date()` inside logic.
+* `ArnomemoTestSupport` provides `InMemoryReminderRepository`,
+  `RecordingReminderScheduler`, `FixedDateProvider`, `StubTemplateCatalog`,
+  `StubCharacterLibrary`, `FakeAnimationPlayer`.
+* **Contract suites** (`ReminderRepositoryContract`,
+  `ReminderSchedulerContract`) describe behaviour every implementation must
+  have. Real implementations must be added to the contract tests when they
+  arrive. A deliberately broken repository test proves the suite has teeth.
+
+### Extension points
+
+| To add… | Do this |
+|---|---|
+| Real local alarms (Scheduling milestone) | Implement `ReminderScheduler` in `Platform/` (e.g. UserNotifications); run it through `ReminderSchedulerContract` |
+| On-device storage (M02+) | Implement `ReminderRepository` in `Platform/` (SwiftData or files); run `ReminderRepositoryContract` |
+| Bundled templates (M05) | Implement `TemplateCatalog` reading app resources; extend `TemplateDescriptor` with keyframe data |
+| Character editor (M03) | Implement `CharacterLibrary`; texture types stay inside the Characters module |
+| SpriteKit playback (M04+) | Implement `AnimationPlayer` in `Platform/`, driving `PlaybackStateMachine` and `FrameClock` |
+| New schedule kinds (weekly, …) | Add a case to `ReminderSchedule` with tests for `nextOccurrence` (keep Codable compatible) |
+| A new module | Add a target in `Package.swift`, a `…Module.descriptor`, an entry in `verify_foundation.py` and `ArchitectureManifest`, and a row in this document |
+
+### Deliberately not done yet (no premature abstractions)
+
+No real alarms, persistence, rendering or photo editing; no app-wide DI
+container (the composition root arrives with the first real service); no
+weekly/custom recurrence; no keyframe model; no Swift 6 language mode in the
+app target (the package already uses it).
+
+## Key technical decisions
 
 1. **Single multiplatform target** (`SDKROOT = auto`, `SUPPORTED_PLATFORMS =
-   iphoneos iphonesimulator macosx`) instead of separate iOS/macOS targets —
-   one code base, fewer settings to keep in sync.
-2. **Minimum iOS 17 / macOS 14** — modern SwiftUI (Observation, SpriteView,
-   `scrollBounceBehavior`) while still covering most devices.
-3. **Swift Testing** for tests (requires Xcode 16+).
-4. **Swift 5 language mode** for now; strict Swift 6 concurrency is planned
-   once the engine shape is clear (M04).
-5. **macOS App Sandbox without network entitlements** enforces the offline
+   iphoneos iphonesimulator macosx`) — one code base, fewer settings to sync.
+2. **Minimum iOS 17 / macOS 14** (provisional) — modern SwiftUI while
+   covering most devices.
+3. **Swift Testing** for all tests (Xcode 16+ / Swift 6 toolchain).
+4. **macOS App Sandbox without network entitlements** enforces the offline
    rule at OS level on Mac.
-6. Generated Info.plist (`GENERATE_INFOPLIST_FILE = YES`).
+5. Generated Info.plist (`GENERATE_INFOPLIST_FILE = YES`).
+6. **(M00-P02) Local Swift package for boundaries** instead of folders only:
+   the compiler enforces dependency directions and the package tests can run
+   on Linux. One library product keeps the Xcode project simple.
+7. **(M00-P02) Swift 6 language mode + typed throws in the package** —
+   strict concurrency (`Sendable` values, actor doubles) and explicit errors
+   from the start, where the code is still small.
+8. **(M00-P02) Lifecycle compensation** rather than transactions: the OS
+   scheduler and on-device storage cannot share a transaction.
