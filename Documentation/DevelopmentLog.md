@@ -8,7 +8,7 @@ not actually observed.
 ## 2026-12-13 — M00-P03 Core Utilities (logging, errors, identifiers)
 
 **Branch:** `milestone/00-project-foundation` (continued from f6737e3)
-**Status:** see verification below.
+**Status:** ✅ PASS
 
 ### Process (Superpowers)
 * Plan: `Documentation/Plans/2026-12-13-M00-P03-core-utilities.md`.
@@ -40,6 +40,17 @@ not actually observed.
   tests updated to 7 modules, adapter tests; screen shows step M00-P03.
 * Verify script: Diagnostics in the allowed map; `OSLogStore`/MetricKit
   forbidden (logs are never read back or shipped).
+
+### Verification (observed)
+* Local: `python3 Scripts/verify_foundation.py` → all checks PASS.
+* GitHub Actions run 49091190577 (same code as the pushed branch head):
+  * Linux `swift:6.1-noble`: ArnomemoKit **65/65 tests passed**.
+  * macOS 15, Xcode 16.4: ArnomemoKit 65/65; app tests **15/15 passed**
+    (8 foundation + 5 architecture + 2 logging adapter), TEST SUCCEEDED.
+  * iOS device generic build: BUILD SUCCEEDED.
+  * iOS Simulator (iPhone 16 Pro): app tests **15/15 passed**.
+* Not verified: reading the unified log on a real device (no signed device
+  run possible while nothing is sent to Apple).
 
 ### Notes
 * Scratch branches `tdd/m00-p02-red` and `tdd/m00-p03` exist on GitHub;
