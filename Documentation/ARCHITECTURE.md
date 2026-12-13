@@ -213,6 +213,42 @@ container (the composition root arrives with the first real service); no
 weekly/custom recurrence; no keyframe model. (Since M00-P04 the app and test
 targets also use Swift 6 language mode, like the package.)
 
+## Design system (M01-P01)
+
+Lives in `Features/DesignSystem/`. Everything visual uses these tokens; no
+raw colors, sizes or fonts in feature code (except physical proportions such
+as the instant-print border, commented where used).
+
+* **Colors** — `ArnoColor` holds exact sRGB values and exposes `.color`.
+  The app keeps its own dark look on every device. App tests check every
+  text/background pair used in the UI against WCAG AA (4.5:1) and accents
+  against 3:1, and that the `AccentColor` asset equals `ArnoColor.accent`.
+
+  | Token | Hex | Use |
+  |---|---|---|
+  | background | 1B1F3B | screen background |
+  | surface | 272C4D | cards, rows |
+  | surfaceRaised | 323862 | inputs, chips |
+  | textPrimary | F6F7FB | main text |
+  | textSecondary | BFC4D9 | secondary text |
+  | inkOnLight | 1B1F3B | text on paper / accent / support |
+  | paper | F6F7FB | photo frames |
+  | accent | FFC94A | primary actions |
+  | support | 3FC1C9 | "on" states, landscapes |
+  | sky | 6B5BC8 | animation stage |
+  | danger | FF8A80 | destructive actions, errors |
+  | `Color.arnoHairline` | white 9 % | separators |
+
+* **Type** — `ArnoFont`: Dynamic Type text styles in the rounded design
+  (wordmark, title, subtitle, headline, body, bodyEmphasis, label, caption).
+* **Spacing** — `ArnoSpacing` 4 · 8 · 12 · 16 · 24 · 36 · 48 pt.
+  **Radii** — `ArnoRadius` photo 2 · print 6 · card 14 · sheet 20 pt.
+* **Strings** — `Resources/Localizable.xcstrings`, English source, complete
+  Italian translation; the app follows the device language. Literal text:
+  `Text("…")`/`LocalizedStringKey`; run-time keys (e.g. milestone titles):
+  `L10n.string(_:)`. `verify_foundation.py` fails CI if any entry lacks an
+  Italian translation or a milestone title is missing.
+
 ## M01 readiness (decided in M00-P04)
 
 | Topic | Decision |

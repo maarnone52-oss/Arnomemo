@@ -34,15 +34,18 @@ struct DesignTokenTests {
         #expect(white.contrastRatio(with: black) == black.contrastRatio(with: white))
     }
 
-    @Test("Text tokens reach WCAG AA (4.5:1) on every background they are used on", arguments: [
-        (ArnoColor.textPrimary, ArnoColor.background), (.textPrimary, .surface), (.textPrimary, .surfaceRaised),
-        (.textSecondary, .background), (.textSecondary, .surface), (.textSecondary, .surfaceRaised),
-        (.danger, .background), (.danger, .surface), (.danger, .surfaceRaised),
-        (.inkOnLight, .paper), (.inkOnLight, .accent), (.inkOnLight, .support), (.textPrimary, .sky),
-    ])
-    func textContrast(foreground: ArnoColor, background: ArnoColor) {
-        #expect(foreground.contrastRatio(with: background) >= 4.5,
-                "\(foreground.hex) on \(background.hex) is \(foreground.contrastRatio(with: background))")
+    @Test("Text tokens reach WCAG AA (4.5:1) on every background they are used on")
+    func textContrast() {
+        let pairs: [(ArnoColor, ArnoColor)] = [
+            (.textPrimary, .background), (.textPrimary, .surface), (.textPrimary, .surfaceRaised),
+            (.textSecondary, .background), (.textSecondary, .surface), (.textSecondary, .surfaceRaised),
+            (.danger, .background), (.danger, .surface), (.danger, .surfaceRaised),
+            (.inkOnLight, .paper), (.inkOnLight, .accent), (.inkOnLight, .support), (.textPrimary, .sky),
+        ]
+        for (foreground, background) in pairs {
+            #expect(foreground.contrastRatio(with: background) >= 4.5,
+                    "\(foreground.hex) on \(background.hex) is \(foreground.contrastRatio(with: background))")
+        }
     }
 
     @Test("Accent and support reach 3:1 against the background (non-text UI)")

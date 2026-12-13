@@ -1,0 +1,206 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Accessibility, Localization & Polish": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibilità, traduzioni e rifiniture"
+          }
+        }
+      }
+    },
+    "Design System & App Shell": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema grafico e struttura dell'app"
+          }
+        }
+      }
+    },
+    "Deterministic Animation Templates": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelli di animazione deterministici"
+          }
+        }
+      }
+    },
+    "Local Photo Import & Library": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importazione e libreria foto locali"
+          }
+        }
+      }
+    },
+    "MVP Integration: Animated Reminders": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Integrazione MVP: promemoria animati"
+          }
+        }
+      }
+    },
+    "Mac": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        }
+      }
+    },
+    "Manual Texture Mapping Editor": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor di mappatura manuale delle foto"
+          }
+        }
+      }
+    },
+    "Milestone": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Milestone"
+          }
+        }
+      }
+    },
+    "Project Foundation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fondamenta del progetto"
+          }
+        }
+      }
+    },
+    "Release Readiness": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparazione al rilascio"
+          }
+        }
+      }
+    },
+    "Reminders & Local Notifications": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria e notifiche locali"
+          }
+        }
+      }
+    },
+    "Reminders performed by your own characters": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria recitati dai tuoi personaggi"
+          }
+        }
+      }
+    },
+    "Running on": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In esecuzione su"
+          }
+        }
+      }
+    },
+    "SpriteKit Scene Engine": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motore delle scene SpriteKit"
+          }
+        }
+      }
+    },
+    "Step": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo"
+          }
+        }
+      }
+    },
+    "Template Library Expansion": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ampliamento della libreria di modelli"
+          }
+        }
+      }
+    },
+    "Textured Characters in Scenes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personaggi con foto nelle scene"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versione"
+          }
+        }
+      }
+    },
+    "Works fully offline. Your photos never leave this device.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona senza internet. Le tue foto non lasciano mai questo dispositivo."
+          }
+        }
+      }
+    },
+    "iPhone & iPad": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone e iPad"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -14,16 +14,16 @@ struct DevelopmentScreen: View {
 
     var body: some View {
         ZStack {
-            ArnoPalette.table.ignoresSafeArea()
+            ArnoColor.background.color.ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 36) {
+                VStack(spacing: ArnoSpacing.xxl) {
                     instantPrint
                     details
                 }
                 .frame(maxWidth: 460)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 48)
+                .padding(.horizontal, ArnoSpacing.xl)
+                .padding(.vertical, ArnoSpacing.xxxl)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -43,22 +43,24 @@ struct DevelopmentScreen: View {
         VStack(spacing: 0) {
             PhotoPlaceholder()
                 .aspectRatio(1, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: ArnoRadius.photo, style: .continuous))
                 .accessibilityHidden(true)
 
             Text(info.name)
-                .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                .font(ArnoFont.wordmark)
                 .kerning(3)
-                .foregroundStyle(ArnoPalette.ink)
+                .foregroundStyle(ArnoColor.inkOnLight.color)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+                // Print border proportions mimic a real instant photo, so they
+                // deliberately sit outside the spacing scale.
                 .padding(.top, 22)
                 .padding(.bottom, 26)
                 .accessibilityAddTraits(.isHeader)
         }
         .padding(.horizontal, 18)
         .padding(.top, 18)
-        .background(ArnoPalette.paper, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .background(ArnoColor.paper.color, in: RoundedRectangle(cornerRadius: ArnoRadius.print, style: .continuous))
         .shadow(color: .black.opacity(0.45), radius: 24, x: 0, y: 18)
         .rotationEffect(.degrees(settled ? -2.5 : -9))
         .offset(y: settled ? 0 : 12)
@@ -68,28 +70,28 @@ struct DevelopmentScreen: View {
     // MARK: - Quiet details
 
     private var details: some View {
-        VStack(spacing: 22) {
-            Text(info.subtitle)
-                .font(.system(.title3, design: .rounded, weight: .medium))
-                .foregroundStyle(ArnoPalette.paper)
+        VStack(spacing: ArnoSpacing.xl) {
+            Text(LocalizedStringKey(info.subtitle))
+                .font(ArnoFont.subtitle)
+                .foregroundStyle(ArnoColor.textPrimary.color)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: 0) {
                 DetailRow(label: "Version", value: info.versionDescription)
-                Divider().overlay(ArnoPalette.hairline)
-                DetailRow(label: "Milestone", value: "\(info.milestone.code) \(info.milestone.title)")
-                Divider().overlay(ArnoPalette.hairline)
+                Divider().overlay(Color.arnoHairline)
+                DetailRow(label: "Milestone", value: "\(info.milestone.code) \(L10n.string(info.milestone.title))")
+                Divider().overlay(Color.arnoHairline)
                 DetailRow(label: "Step", value: info.promptCode)
-                Divider().overlay(ArnoPalette.hairline)
-                DetailRow(label: "Running on", value: PlatformInfo.displayName)
+                Divider().overlay(Color.arnoHairline)
+                DetailRow(label: "Running on", value: L10n.string(PlatformInfo.displayName))
             }
-            .padding(.horizontal, 16)
-            .background(ArnoPalette.tableRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, ArnoSpacing.l)
+            .background(ArnoColor.surface.color, in: RoundedRectangle(cornerRadius: ArnoRadius.card, style: .continuous))
 
-            Label(OfflinePolicy.summary, systemImage: "lock.shield")
-                .font(.system(.footnote, design: .rounded))
-                .foregroundStyle(ArnoPalette.muted)
+            Label(LocalizedStringKey(OfflinePolicy.summary), systemImage: "lock.shield")
+                .font(ArnoFont.caption)
+                .foregroundStyle(ArnoColor.textSecondary.color)
                 .multilineTextAlignment(.center)
         }
     }
@@ -98,14 +100,14 @@ struct DevelopmentScreen: View {
 // MARK: - Components
 
 private struct DetailRow: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline) {
                 labelText
-                Spacer(minLength: 16)
+                Spacer(minLength: ArnoSpacing.l)
                 valueText.multilineTextAlignment(.trailing)
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -114,20 +116,20 @@ private struct DetailRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, ArnoSpacing.m)
         .accessibilityElement(children: .combine)
     }
 
     private var labelText: some View {
         Text(label)
-            .font(.system(.subheadline, design: .rounded))
-            .foregroundStyle(ArnoPalette.muted)
+            .font(ArnoFont.label)
+            .foregroundStyle(ArnoColor.textSecondary.color)
     }
 
     private var valueText: some View {
-        Text(value)
-            .font(.system(.body, design: .rounded, weight: .semibold))
-            .foregroundStyle(ArnoPalette.paper)
+        Text(verbatim: value)
+            .font(ArnoFont.bodyEmphasis)
+            .foregroundStyle(ArnoColor.textPrimary.color)
     }
 }
 
@@ -138,10 +140,10 @@ private struct PhotoPlaceholder: View {
         Canvas { context, size in
             let w = size.width
             let h = size.height
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ArnoPalette.sky))
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ArnoColor.sky.color))
 
             let sun = CGRect(x: w * 0.56, y: h * 0.16, width: w * 0.30, height: w * 0.30)
-            context.fill(Path(ellipseIn: sun), with: .color(ArnoPalette.flash))
+            context.fill(Path(ellipseIn: sun), with: .color(ArnoColor.accent.color))
 
             var back = Path()
             back.move(to: CGPoint(x: 0, y: h * 0.70))
@@ -151,7 +153,7 @@ private struct PhotoPlaceholder: View {
             back.addLine(to: CGPoint(x: w, y: h))
             back.addLine(to: CGPoint(x: 0, y: h))
             back.closeSubpath()
-            context.fill(back, with: .color(ArnoPalette.lagoon))
+            context.fill(back, with: .color(ArnoColor.support.color))
 
             var front = Path()
             front.move(to: CGPoint(x: 0, y: h * 0.86))
@@ -161,28 +163,9 @@ private struct PhotoPlaceholder: View {
             front.addLine(to: CGPoint(x: w, y: h))
             front.addLine(to: CGPoint(x: 0, y: h))
             front.closeSubpath()
-            context.fill(front, with: .color(ArnoPalette.table))
+            context.fill(front, with: .color(ArnoColor.background.color))
         }
     }
-}
-
-// MARK: - Palette
-
-/// Development palette. Formalised into a design system in M01.
-enum ArnoPalette {
-    /// Night-blue table the print rests on.
-    static let table = Color(red: 0.106, green: 0.122, blue: 0.231)       // #1B1F3B
-    static let tableRaised = Color(red: 0.153, green: 0.173, blue: 0.302) // #272C4D
-    /// Photo paper (cool white, not cream).
-    static let paper = Color(red: 0.965, green: 0.969, blue: 0.984)       // #F6F7FB
-    static let ink = Color(red: 0.106, green: 0.122, blue: 0.231)         // #1B1F3B
-    /// Camera-flash yellow.
-    static let flash = Color(red: 1.0, green: 0.788, blue: 0.290)         // #FFC94A
-    static let lagoon = Color(red: 0.247, green: 0.757, blue: 0.788)      // #3FC1C9
-    static let sky = Color(red: 0.420, green: 0.357, blue: 0.784)         // #6B5BC8
-    /// Secondary text on the table; ~7:1 contrast against `table`.
-    static let muted = Color(red: 0.749, green: 0.769, blue: 0.851)       // #BFC4D9
-    static let hairline = Color.white.opacity(0.08)
 }
 
 #Preview("Development screen") {

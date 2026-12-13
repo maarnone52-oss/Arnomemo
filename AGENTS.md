@@ -54,6 +54,11 @@ Claude-specific notes and defers to this file.
   `project.pbxproj` unless changing build settings.
 * Do not put non-Swift, non-asset files (README, .gitkeep…) inside target
   folders: they would be copied into the app bundle.
+* UI uses design-system tokens only (`ArnoColor`, `ArnoFont`, `ArnoSpacing`,
+  `ArnoRadius` in `Features/DesignSystem/`). New text/background pairs must
+  be added to the contrast test.
+* Every user-visible string goes into `Resources/Localizable.xcstrings`
+  with an Italian translation (English is the source language).
 * Accessibility is required: Dynamic Type text styles, VoiceOver labels,
   Reduce Motion respected, sufficient contrast.
 * Commands that adjust something visible live **below** the area they affect
