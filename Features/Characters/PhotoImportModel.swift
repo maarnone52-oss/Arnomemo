@@ -8,7 +8,7 @@ import ArnomemoPhotos
 /// Immutable; `CGImage` is thread-safe, so values can cross from the
 /// background reader to the main actor.
 struct ImportedPhoto: Identifiable, @unchecked Sendable {
-    let id: UUID
+    let id: PhotoID
     let data: Data
     let format: PhotoFormat
     let pixelWidth: Int
@@ -37,7 +37,7 @@ final class PhotoImportModel {
     private let logger: any EventLogger
     private let policy: PhotoImportPolicy
 
-    init(logger: any EventLogger, policy: PhotoImportPolicy = .standard) {
+    init(library: any PhotoLibrary, logger: any EventLogger, policy: PhotoImportPolicy = .standard) {
         self.logger = logger
         self.policy = policy
     }
@@ -83,7 +83,7 @@ final class PhotoImportModel {
         let candidate = try PhotoMetadataReader.candidate(from: data)
         let format = try policy.validate(candidate)
         return ImportedPhoto(
-            id: UUID(), data: data, format: format,
+            id: PhotoID(), data: data, format: format,
             pixelWidth: candidate.pixelWidth, pixelHeight: candidate.pixelHeight,
             thumbnail: PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
         )
@@ -95,8 +95,10 @@ final class PhotoImportModel {
                             metadata: ["code": .public(error.code.description)]))
     }
 
-    func remove(_ id: UUID) {
+    func remove(_ id: PhotoID) async {
         photos.removeAll { $0.id == id }
     }
+
+    func loadSavedPhotos() async {}
 
 }

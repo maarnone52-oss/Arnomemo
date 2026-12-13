@@ -8,12 +8,12 @@ import ArnomemoDiagnostics
 
 #Preview("Shell · English") {
     AppShell(startSection: .reminders)
-        .environment(PhotoImportModel(logger: NullLogger()))
+        .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
 }
 
 #Preview("Shell · Italiano") {
     AppShell(startSection: .characters)
-        .environment(PhotoImportModel(logger: NullLogger()))
+        .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
         .environment(\.locale, Locale(identifier: "it"))
 }
 
@@ -31,7 +31,7 @@ import ArnomemoDiagnostics
                 .tabItem { Label(section.title, systemImage: section.systemImage) }
         }
     }
-    .environment(PhotoImportModel(logger: NullLogger()))
+    .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
     .preferredColorScheme(.dark)
 }
 
@@ -47,6 +47,6 @@ import ArnomemoDiagnostics
 
 #Preview("iPad sidebar · Italiano", traits: .landscapeLeft) {
     AppShell(startSection: .settings)
-        .environment(PhotoImportModel(logger: NullLogger()))
+        .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
         .environment(\.locale, Locale(identifier: "it"))
 }

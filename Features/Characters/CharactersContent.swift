@@ -23,7 +23,7 @@ struct CharactersContent: View {
                 SectionLabel("Photos")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: ArnoSpacing.l)], spacing: ArnoSpacing.l) {
                     ForEach(model.photos) { photo in
-                        PhotoThumbnail(photo: photo) { model.remove(photo.id) }
+                        PhotoThumbnail(photo: photo) { Task { await model.remove(photo.id) } }
                     }
                 }
                 Text("Photos are not saved yet: saving arrives with the next step (M02-P02).")

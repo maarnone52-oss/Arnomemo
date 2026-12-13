@@ -69,7 +69,7 @@ struct PhotoImportTests {
     @Test("Importing keeps good photos, reports bad ones and logs only codes")
     func modelImport() async throws {
         let logger = RecordingTestLogger()
-        let model = PhotoImportModel(logger: logger)
+        let model = PhotoImportModel(library: FilePhotoLibrary(folder: temporaryFolder()), logger: logger)
         let good = try makePNG(width: 300, height: 300)
         let tiny = try makePNG(width: 10, height: 10)
 
@@ -79,15 +79,15 @@ struct PhotoImportTests {
         #expect(model.photos.first?.format == .png)
         #expect(model.photos.first?.pixelWidth == 300)
         #expect(model.rejections.map(\.code) == ["PHO-003", "PHO-005"])
-        #expect(logger.names == ["photo.import_accepted", "photo.import_rejected", "photo.import_rejected"])
-        #expect(logger.metadataKeys.isSubset(of: ["format", "code"]))
+        #expect(logger.names == ["photo.saved", "photo.import_rejected", "photo.import_rejected"])
+        #expect(logger.metadataKeys.isSubset(of: ["format", "code", "photo"]))
         #expect(!model.isImporting)
         #expect(model.lastAddedCount == 1)
     }
 
     @Test("A new import clears the previous rejections")
     func rejectionsReset() async throws {
-        let model = PhotoImportModel(logger: NullLogger())
+        let model = PhotoImportModel(library: FilePhotoLibrary(folder: temporaryFolder()), logger: NullLogger())
         await model.importPhotos([Data("junk".utf8)])
         #expect(model.rejections.count == 1)
         await model.importPhotos([try makePNG(width: 100, height: 100)])
@@ -97,17 +97,17 @@ struct PhotoImportTests {
 
     @Test("Removing a photo drops it from the list")
     func remove() async throws {
-        let model = PhotoImportModel(logger: NullLogger())
+        let model = PhotoImportModel(library: FilePhotoLibrary(folder: temporaryFolder()), logger: NullLogger())
         await model.importPhotos([try makePNG(width: 100, height: 100), try makePNG(width: 120, height: 100)])
         let first = try #require(model.photos.first)
-        model.remove(first.id)
+        await model.remove(first.id)
         #expect(model.photos.count == 1)
         #expect(model.photos.first?.pixelWidth == 120)
     }
 
     @Test("Items the picker could not deliver are reported as unreadable")
     func unreadableItems() async {
-        let model = PhotoImportModel(logger: NullLogger())
+        let model = PhotoImportModel(library: FilePhotoLibrary(folder: temporaryFolder()), logger: NullLogger())
         await model.importPhotos([], unreadableCount: 2)
         #expect(model.rejections.map(\.code) == ["PHO-005", "PHO-005"])
         #expect(model.lastAddedCount == 0)

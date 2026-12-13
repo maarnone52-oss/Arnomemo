@@ -8,7 +8,7 @@ import ArnomemoDiagnostics
 @main
 struct ArnomemoApp: App {
     /// App-level state, owned above the shell (survives iPad layout changes).
-    @State private var photoImport = PhotoImportModel(logger: OSLogEventLogger())
+    @State private var photoImport = PhotoImportModel(library: FilePhotoLibrary(folder: FilePhotoLibrary.defaultFolder), logger: OSLogEventLogger())
 
     init() {
         OSLogEventLogger().log(LogEvent(
