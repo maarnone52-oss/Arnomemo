@@ -42,12 +42,12 @@
         }
       }
     },
-    "Add photos from your library or from your files. They stay on this device.": {
+    "Add photos from your library or from your files. They are saved on this device only, without location.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi foto dalla tua libreria o dai tuoi file. Restano su questo dispositivo."
+            "value": "Aggiungi foto dalla tua libreria o dai tuoi file. Vengono salvate solo su questo dispositivo, senza posizione."
           }
         }
       }
@@ -360,16 +360,6 @@
         }
       }
     },
-    "Photos are not saved yet: saving arrives with the next step (M02-P02).": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le foto non sono ancora salvate: il salvataggio arriva con il prossimo passo (M02-P02)."
-          }
-        }
-      }
-    },
     "Play again": {
       "localizations": {
         "it": {
@@ -494,6 +484,16 @@
         }
       }
     },
+    "Saved on this device only, without location.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvate solo su questo dispositivo, senza posizione."
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "it": {
@@ -568,6 +568,26 @@
       },
       "extractionState": "manual"
     },
+    "The photo could not be saved on this device.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile salvare la foto su questo dispositivo."
+          }
+        }
+      }
+    },
+    "The saved photos could not be read.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere le foto salvate."
+          }
+        }
+      }
+    },
     "This file could not be read as a photo.": {
       "localizations": {
         "it": {
@@ -578,12 +598,32 @@
         }
       }
     },
+    "This photo is already in your library.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa foto è già nella tua libreria."
+          }
+        }
+      }
+    },
     "This photo is larger than 50 MB.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Questa foto supera i 50 MB."
+          }
+        }
+      }
+    },
+    "This photo is no longer available.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa foto non è più disponibile."
           }
         }
       }

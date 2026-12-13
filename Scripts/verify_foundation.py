@@ -92,7 +92,7 @@ allowed = {
     "ArnomemoAnimation": {D, "ArnomemoDomain", "ArnomemoTemplates"},
     "ArnomemoPhotos": {D, "ArnomemoDomain"},
     "ArnomemoTestSupport": {D, "ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
-                            "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation"},
+                            "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation", "ArnomemoPhotos"},
 }
 # Any attributes (@testable, @preconcurrency, @_exported…), access level and
 # import kind (`import struct X.Y`) are allowed before the module name.

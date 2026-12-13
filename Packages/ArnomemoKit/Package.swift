@@ -37,7 +37,7 @@ let package = Package(
             name: "ArnomemoTestSupport",
             dependencies: [
                 "ArnomemoDiagnostics", "ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
-                "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation",
+                "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation", "ArnomemoPhotos",
             ]
         ),
         .testTarget(name: "ArnomemoDiagnosticsTests", dependencies: ["ArnomemoDiagnostics"]),

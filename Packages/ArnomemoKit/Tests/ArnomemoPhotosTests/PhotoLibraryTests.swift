@@ -9,7 +9,7 @@ struct PhotoLibraryTypeTests {
     func codes() {
         let codes = PhotoLibraryError.allCases.map(\.code)
         #expect(codes.map(\.description) == ["PHL-001", "PHL-002", "PHL-003", "PHL-004"])
-        #expect(codes.allSatisfy(\.isWellFormed))
+        #expect(codes.allSatisfy { $0.isWellFormed })
     }
 
     @Test("Stored photos survive a Codable round trip")

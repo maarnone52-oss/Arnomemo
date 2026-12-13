@@ -27,13 +27,14 @@ struct ArnomemoApp: App {
             } else {
                 AppShell(startSection: options.startSection)
                     .environment(photoImport)
-                    #if DEBUG
                     .task {
+                        await photoImport.loadSavedPhotos()
+                        #if DEBUG
                         if options.loadsSamplePhotos, photoImport.photos.isEmpty {
                             await photoImport.importPhotos(SamplePhotos.make())
                         }
+                        #endif
                     }
-                    #endif
                     #if os(macOS)
                     .frame(minWidth: ArnoLayout.macMinimumWindow.width, minHeight: ArnoLayout.macMinimumWindow.height)
                     #endif

@@ -17,7 +17,7 @@ struct CharactersContent: View {
                 EmptyState(
                     systemImage: AppSection.characters.systemImage,
                     title: "No photos yet",
-                    message: "Add photos from your library or from your files. They stay on this device."
+                    message: "Add photos from your library or from your files. They are saved on this device only, without location."
                 )
             } else {
                 SectionLabel("Photos")
@@ -26,7 +26,7 @@ struct CharactersContent: View {
                         PhotoThumbnail(photo: photo) { Task { await model.remove(photo.id) } }
                     }
                 }
-                Text("Photos are not saved yet: saving arrives with the next step (M02-P02).")
+                Text("Saved on this device only, without location.")
                     .font(ArnoFont.caption)
                     .foregroundStyle(ArnoColor.textSecondary.color)
             }
@@ -50,7 +50,7 @@ struct CharactersContent: View {
             }
 
             ForEach(model.rejections) { rejection in
-                InlineError(rejection.error.message)
+                InlineError(rejection.message)
             }
         }
         .onChange(of: pickerItems) { _, items in
@@ -83,19 +83,26 @@ struct CharactersContent: View {
             Task { await model.importPhotos([], unreadableCount: 1) }
             return
         }
+        let maximumBytes = model.policy.maximumBytes
         Task {
-            // Read the files off the main thread.
-            let (loaded, failures) = await Task.detached(priority: .userInitiated) { () -> ([Data], Int) in
+            // Read the files off the main thread; refuse oversized files
+            // before reading them.
+            let (loaded, failures, tooLarge) = await Task.detached(priority: .userInitiated) { () -> ([Data], Int, Int) in
                 var loaded: [Data] = []
                 var failures = 0
+                var tooLarge = 0
                 for url in urls {
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maximumBytes {
+                        tooLarge += 1
+                        continue
+                    }
                     if let data = try? Data(contentsOf: url) { loaded.append(data) } else { failures += 1 }
                 }
-                return (loaded, failures)
+                return (loaded, failures, tooLarge)
             }.value
-            await model.importPhotos(loaded, unreadableCount: failures)
+            await model.importPhotos(loaded, unreadableCount: failures, tooLargeCount: tooLarge)
         }
     }
 }

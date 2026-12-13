@@ -99,6 +99,8 @@ jobs:
           shot settings-it it large "-ArnoSection settings"
           shot characters-en en large "-ArnoSection characters"
           shot characters-it-photos it large "-ArnoSection characters -ArnoSamplePhotos" 8
+          # Relaunch without samples: the saved photos must still be there.
+          shot characters-it-reopened it large "-ArnoSection characters" 8
           shot gallery-en en large "-ArnoComponentGallery"
           shot gallery-it-axxxl it accessibility-extra-extra-extra-large "-ArnoComponentGallery"
           shot gallery-it-axxxl-bottom it accessibility-extra-extra-extra-large "-ArnoComponentGallery -ArnoGalleryBottom"

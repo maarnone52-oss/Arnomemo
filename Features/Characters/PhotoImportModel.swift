@@ -1,104 +1,187 @@
 import CoreGraphics
 import Foundation
 import Observation
+import SwiftUI
 import ArnomemoDiagnostics
 import ArnomemoPhotos
 
-/// A photo accepted in this session (kept in memory; saving arrives in M02-P02).
-/// Immutable; `CGImage` is thread-safe, so values can cross from the
-/// background reader to the main actor.
+/// A saved photo as the UI needs it: id, upright size and a small preview.
+/// No photo bytes are kept in memory. Immutable; `CGImage` is thread-safe.
 struct ImportedPhoto: Identifiable, @unchecked Sendable {
     let id: PhotoID
-    let data: Data
     let format: PhotoFormat
     let pixelWidth: Int
     let pixelHeight: Int
-    /// Small preview made once at import (never the full image in lists).
     let thumbnail: CGImage?
 }
 
-/// A photo that was not imported, with its permanent error code.
-struct PhotoRejection: Identifiable, Sendable {
+/// A photo that was not added, with its permanent error code.
+struct PhotoRejection: Identifiable {
+    enum Reason: Equatable {
+        case importFailed(PhotoImportError)
+        case libraryFailed(PhotoLibraryError)
+    }
+
     let id = UUID()
-    let error: PhotoImportError
-    var code: String { error.code.description }
+    let reason: Reason
+
+    var code: String {
+        switch reason {
+        case .importFailed(let error): return error.code.description
+        case .libraryFailed(let error): return error.code.description
+        }
+    }
+
+    var message: LocalizedStringKey {
+        switch reason {
+        case .importFailed(let error): return error.message
+        case .libraryFailed(let error): return error.message
+        }
+    }
 }
 
-/// Imports picked photos: reads them, applies the import policy and keeps
-/// the accepted ones. Owned by the App (above the shell) and passed through
-/// the environment, so it survives layout changes.
+/// Adds, lists and removes the user's photos. Reading, checking, GPS removal
+/// and thumbnails run off the main thread; saving goes through the injected
+/// `PhotoLibrary`. Owned by the App (above the shell) and passed through the
+/// environment.
 @Observable
 @MainActor
 final class PhotoImportModel {
     private(set) var photos: [ImportedPhoto] = []
-    /// Rejections from the most recent import only.
+    /// Rejections from the most recent action only.
     private(set) var rejections: [PhotoRejection] = []
-
-    private let logger: any EventLogger
-    private let policy: PhotoImportPolicy
-
-    init(library: any PhotoLibrary, logger: any EventLogger, policy: PhotoImportPolicy = .standard) {
-        self.logger = logger
-        self.policy = policy
-    }
-
-    /// True while photos are being read (buttons are disabled meanwhile).
+    /// True while photos are being read or saved (buttons are disabled).
     private(set) var isImporting = false
     /// How many photos the most recent import added.
     private(set) var lastAddedCount = 0
 
-    /// Reads and checks photos off the main thread, then adds the accepted
-    /// ones. `unreadableCount` counts picked items whose data never arrived.
-    func importPhotos(_ items: [Data], unreadableCount: Int = 0) async {
+    let policy: PhotoImportPolicy
+    private let library: any PhotoLibrary
+    private let logger: any EventLogger
+    private var loadedSavedPhotos = false
+
+    init(library: any PhotoLibrary, logger: any EventLogger, policy: PhotoImportPolicy = .standard) {
+        self.library = library
+        self.logger = logger
+        self.policy = policy
+    }
+
+    /// Loads the saved photos once (at launch).
+    func loadSavedPhotos() async {
+        guard !loadedSavedPhotos else { return }
+        loadedSavedPhotos = true
+        do {
+            let stored = try await library.all()
+            var loaded: [ImportedPhoto] = []
+            for photo in stored {
+                let data = try? await library.data(for: photo.id)
+                let thumbnail = await Self.makeThumbnail(data).image
+                loaded.append(ImportedPhoto(id: photo.id, format: photo.format, pixelWidth: photo.pixelWidth,
+                                            pixelHeight: photo.pixelHeight, thumbnail: thumbnail))
+            }
+            photos = loaded
+            logger.log(LogEvent(level: .info, category: .characters, name: "photo.library_loaded",
+                                metadata: ["count": .public(String(loaded.count))]))
+        } catch {
+            reject(.libraryFailed(error))
+        }
+    }
+
+    /// Checks, cleans (no GPS) and saves picked photos.
+    /// `unreadableCount` / `tooLargeCount` count picked items that were
+    /// refused before their data was read.
+    func importPhotos(_ items: [Data], unreadableCount: Int = 0, tooLargeCount: Int = 0) async {
         isImporting = true
         defer { isImporting = false }
         rejections = []
+        loadedSavedPhotos = true
         let policy = self.policy
-        let results = await Task.detached(priority: .userInitiated) {
-            PhotoImportModel.process(items, policy: policy)
+        let prepared = await Task.detached(priority: .userInitiated) {
+            items.map { data in Result { () throws(PhotoImportError) -> PreparedPhoto in try Self.prepare(data, policy: policy) } }
         }.value
 
         var added = 0
-        for result in results {
+        for result in prepared {
             switch result {
             case .success(let photo):
-                photos.append(photo)
-                added += 1
-                logger.log(LogEvent(level: .info, category: .characters, name: "photo.import_accepted",
-                                    metadata: ["format": .public(photo.format.rawValue)]))
+                do {
+                    let stored = try await library.add(photo.newPhoto)
+                    photos.append(ImportedPhoto(id: stored.id, format: stored.format, pixelWidth: stored.pixelWidth,
+                                                pixelHeight: stored.pixelHeight, thumbnail: photo.thumbnail))
+                    added += 1
+                    logger.log(LogEvent(level: .info, category: .characters, name: "photo.saved",
+                                        metadata: ["format": .public(stored.format.rawValue),
+                                                   "photo": .public(stored.id.rawValue.uuidString)]))
+                } catch {
+                    reject(.libraryFailed(error))
+                }
             case .failure(let error):
-                reject(error)
+                reject(.importFailed(error))
             }
         }
-        for _ in 0..<unreadableCount { reject(.unreadable) }
+        for _ in 0..<unreadableCount { reject(.importFailed(.unreadable)) }
+        for _ in 0..<tooLargeCount { reject(.importFailed(.fileTooLarge)) }
         lastAddedCount = added
     }
 
-    /// Pure work, safe to run on any thread.
-    nonisolated static func process(_ items: [Data], policy: PhotoImportPolicy) -> [Result<ImportedPhoto, PhotoImportError>] {
-        items.map { data in Result { () throws(PhotoImportError) -> ImportedPhoto in try processOne(data, policy: policy) } }
+    func remove(_ id: PhotoID) async {
+        rejections = []
+        do {
+            try await library.delete(id)
+            photos.removeAll { $0.id == id }
+            logger.log(LogEvent(level: .info, category: .characters, name: "photo.deleted",
+                                metadata: ["photo": .public(id.rawValue.uuidString)]))
+        } catch {
+            reject(.libraryFailed(error))
+        }
     }
 
-    nonisolated static func processOne(_ data: Data, policy: PhotoImportPolicy) throws(PhotoImportError) -> ImportedPhoto {
+    // MARK: Off-main-thread work
+
+    struct PreparedPhoto: @unchecked Sendable {
+        let newPhoto: NewPhoto
+        let thumbnail: CGImage?
+    }
+
+    nonisolated static func prepare(_ data: Data, policy: PhotoImportPolicy) throws(PhotoImportError) -> PreparedPhoto {
         let candidate = try PhotoMetadataReader.candidate(from: data)
         let format = try policy.validate(candidate)
-        return ImportedPhoto(
-            id: PhotoID(), data: data, format: format,
-            pixelWidth: candidate.pixelWidth, pixelHeight: candidate.pixelHeight,
-            thumbnail: PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
+        let clean = try PhotoSanitizer.removingLocation(from: data)
+        return PreparedPhoto(
+            newPhoto: NewPhoto(data: clean, format: format, pixelWidth: candidate.pixelWidth,
+                               pixelHeight: candidate.pixelHeight, contentHash: PhotoHasher.hash(clean)),
+            thumbnail: PhotoMetadataReader.thumbnail(from: clean, maxPixelSize: 360)
         )
     }
 
-    private func reject(_ error: PhotoImportError) {
-        rejections.append(PhotoRejection(error: error))
+    nonisolated private static func makeThumbnail(_ data: Data?) async -> ThumbnailBox {
+        guard let data else { return ThumbnailBox(nil) }
+        return await Task.detached(priority: .utility) {
+            ThumbnailBox(PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360))
+        }.value
+    }
+
+    private func reject(_ reason: PhotoRejection.Reason) {
+        let rejection = PhotoRejection(reason: reason)
+        rejections.append(rejection)
         logger.log(LogEvent(level: .notice, category: .characters, name: "photo.import_rejected",
-                            metadata: ["code": .public(error.code.description)]))
+                            metadata: ["code": .public(rejection.code)]))
     }
+}
 
-    func remove(_ id: PhotoID) async {
-        photos.removeAll { $0.id == id }
+/// Carries a `CGImage` out of a detached task.
+private struct ThumbnailBox: @unchecked Sendable {
+    let image: CGImage?
+    init(_ image: CGImage?) { self.image = image }
+}
+
+extension PhotoLibraryError {
+    var message: LocalizedStringKey {
+        switch self {
+        case .duplicate: return LocalizedStringKey("This photo is already in your library.")
+        case .storageUnavailable: return LocalizedStringKey("The photo could not be saved on this device.")
+        case .corrupted: return LocalizedStringKey("The saved photos could not be read.")
+        case .notFound: return LocalizedStringKey("This photo is no longer available.")
+        }
     }
-
-    func loadSavedPhotos() async {}
-
 }
