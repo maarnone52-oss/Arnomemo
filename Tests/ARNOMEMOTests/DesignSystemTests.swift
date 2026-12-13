@@ -126,3 +126,37 @@ struct LocalizationTests {
         }
     }
 }
+
+@Suite("M01-P04 design review fixes")
+struct DesignReviewTests {
+    @Test("Sidebar token matches the approved preview and keeps text readable")
+    func sidebarToken() {
+        #expect(ArnoColor.sidebar.hex == "181C36")
+        #expect(ArnoColor.textPrimary.contrastRatio(with: .sidebar) >= 4.5)
+        #expect(ArnoColor.textSecondary.contrastRatio(with: .sidebar) >= 4.5)
+        #expect(ArnoColor.accent.contrastRatio(with: .sidebar) >= 4.5)
+    }
+
+    @Test("The LaunchBackground asset equals the background token")
+    func launchBackgroundAsset() throws {
+        #if canImport(UIKit)
+        let color = try #require(UIColor(named: "LaunchBackground"))
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        #expect(color.getRed(&r, green: &g, blue: &b, alpha: &a))
+        #elseif canImport(AppKit)
+        let named = try #require(NSColor(named: "LaunchBackground"))
+        let color = try #require(named.usingColorSpace(.sRGB))
+        let (r, g, b) = (color.redComponent, color.greenComponent, color.blueComponent)
+        #endif
+        let asset = ArnoColor(red: Int((r * 255).rounded()), green: Int((g * 255).rounded()), blue: Int((b * 255).rounded()))
+        #expect(asset == ArnoColor.background)
+    }
+
+    #if os(iOS)
+    @Test("The iOS launch screen uses the dark background, not white")
+    func launchScreen() throws {
+        let launch = try #require(Bundle.main.infoDictionary?["UILaunchScreen"] as? [String: Any])
+        #expect(launch["UIColorName"] as? String == "LaunchBackground")
+    }
+    #endif
+}
