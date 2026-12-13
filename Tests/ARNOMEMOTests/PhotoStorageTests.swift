@@ -80,10 +80,14 @@ struct PhotoStorageTests {
 
     @Test("The photo folder is excluded from iCloud backup")
     func excludedFromBackup() async throws {
-        let folder = temporaryFolder()
+        // Same kind of location the app uses (Application Support), not the
+        // system temporary folder, which macOS treats specially.
+        let base = try #require(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+        let folder = base.appendingPathComponent("ArnomemoTests-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         _ = try await FilePhotoLibrary(folder: folder).all()
-        let values = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        let fresh = URL(fileURLWithPath: folder.path, isDirectory: true) // no cached values
+        let values = try fresh.resourceValues(forKeys: [.isExcludedFromBackupKey])
         #expect(values.isExcludedFromBackup == true)
     }
 
