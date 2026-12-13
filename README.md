@@ -49,6 +49,7 @@ an unsigned iOS device build and iOS Simulator tests.
 * [Roadmap — 12 milestones, 48 prompts](Documentation/ROADMAP.md)
 * [Development log](Documentation/DevelopmentLog.md)
 * [Plans](Documentation/Plans/) — one implementation plan per prompt
+* [Screenshots](Documentation/Screenshots/) — captured by CI on the iOS Simulator
 * [Previews](Documentation/Previews/) — HTML previews approved by the owner
   (dev tools only: they load web fonts and are never part of the app)
 * [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) — rules for AI coding agents

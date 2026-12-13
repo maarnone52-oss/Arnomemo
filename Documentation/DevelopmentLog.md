@@ -8,10 +8,10 @@ not actually observed.
 ## 2026-12-13 — M01-P01 Design Tokens & String Catalog
 
 **Branch:** `milestone/01-design-system` (from f7d5a1b)
-**Status:** 🟡 PARTIAL — implemented and reviewed; the final commit could not
-be verified on iOS/macOS because GitHub Actions stopped starting jobs
-("recent account payments have failed or your spending limit needs to be
-increased"): the private repository's free Actions minutes are used up.
+**Status:** ✅ PASS (updated 2026-12-13 14:40). First PARTIAL because GitHub
+Actions stopped starting jobs (free minutes of the private repository used
+up); the owner then made the repository **public** and the final commit was
+verified.
 
 ### Process (Superpowers)
 * Plan: `Documentation/Plans/2026-12-13-M01-P01-tokens-and-strings.md`.
@@ -49,11 +49,18 @@ increased"): the private repository's free Actions minutes are used up.
   fully green run (49100005922) covers everything except the review fixes
   (small: one opacity value, catalog metadata, tests, step code, script).
 
-### Blocker
-* GitHub Actions minutes exhausted for the private repository. Options for
-  the owner: wait for the monthly reset, set a spending limit in GitHub
-  Billing, or make the repository public (free minutes, but the code becomes
-  visible).
+### Verification of the final commit (observed)
+* GitHub Actions run 49113756266 on c9ec963 (manual run, with screenshots):
+  Linux package 68/68; macOS package 68/68 + app **26/26**, TEST SUCCEEDED;
+  iOS device build BUILD SUCCEEDED; iOS Simulator app **26/26**.
+* Screenshots (iPhone 16 Pro simulator, decoded from the job log):
+  `Documentation/Screenshots/M01-P01-development-en.png` and `-it.png` —
+  English and Italian render correctly, layout unchanged.
+
+### Resolved blocker
+* Actions minutes: the repository was made public by the owner on
+  2026-12-13 (checked first: no secrets, keys or personal e-mail addresses
+  in the history; all commits authored as Claude).
 
 ---
 
