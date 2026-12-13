@@ -29,7 +29,7 @@ struct ComponentGallery: View {
                         GalleryStage(animation: animation)
                             .aspectRatio(4 / 3, contentMode: .fit)
                     }
-                    .frame(maxWidth: 320)
+                    .frame(maxWidth: ArnoLayout.printWidth)
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .combine)
 
@@ -67,7 +67,7 @@ struct ComponentGallery: View {
                     InlineError("Write the reminder text.")
                         .id(GalleryAnchor.bottom)
                 }
-                .frame(maxWidth: 560)
+                .frame(maxWidth: ArnoLayout.readableWidth)
                 .padding(ArnoSpacing.xl)
                 .frame(maxWidth: .infinity)
             }

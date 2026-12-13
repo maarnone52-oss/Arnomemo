@@ -80,10 +80,27 @@ enum ArnoSpacing {
     static let scale: [CGFloat] = [xs, s, m, l, xl, xxl, xxxl]
 }
 
+/// Layout sizes in points (readable columns, sidebar, windows).
+enum ArnoLayout {
+    /// Maximum width of a text column on iPad and Mac.
+    static let readableWidth: CGFloat = 640
+    /// Narrow column (development screen details).
+    static let narrowWidth: CGFloat = 460
+    /// Width of a photo print or preview frame.
+    static let printWidth: CGFloat = 340
+    static let sidebarMinWidth: CGFloat = 200
+    static let sidebarIdealWidth: CGFloat = 230
+    /// Gap between a label and its value in stacked rows.
+    static let tightGap: CGFloat = 2
+    static let macMinimumWindow = CGSize(width: 640, height: 480)
+}
+
 /// Corner radii in points.
 enum ArnoRadius {
     static let photo: CGFloat = 2
     static let print: CGFloat = 6
+    /// Sidebar rows.
+    static let row: CGFloat = 10
     static let card: CGFloat = 14
     static let sheet: CGFloat = 20
 }

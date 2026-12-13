@@ -111,6 +111,17 @@ jobs:
             shot ipad-sidebar-it it large "-ArnoSection characters" 12
           fi
           ls -la screenshots
+      - name: Mac screenshot (sidebar, Italian)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild build -project ARNOMEMO.xcodeproj -scheme ARNOMEMO -destination 'platform=macOS' \
+            -derivedDataPath build-mac CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" | tail -n 3
+          MACAPP=$(find build-mac/Build/Products -name ARNOMEMO.app -maxdepth 3 | head -1)
+          open -n "$MACAPP" --args -ArnoSection settings -AppleLanguages "(it)" -AppleLocale it
+          sleep 12
+          screencapture -x screenshots/mac-sidebar-it.png
+          ls -la screenshots
       - name: Print screenshots as text (for agents that cannot download artifacts)
         run: |
           for f in screenshots/*.png; do

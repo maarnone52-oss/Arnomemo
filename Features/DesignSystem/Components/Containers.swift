@@ -67,7 +67,7 @@ struct ArnoRow<Leading: View, Trailing: View>: View {
         layout {
             HStack(spacing: ArnoSpacing.m) {
                 leading
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: ArnoLayout.tightGap) {
                     Text(title)
                         .font(ArnoFont.bodyEmphasis)
                         .foregroundStyle(ArnoColor.textPrimary.color)

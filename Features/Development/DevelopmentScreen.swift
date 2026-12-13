@@ -21,7 +21,7 @@ struct DevelopmentScreen: View {
                     instantPrint
                     details
                 }
-                .frame(maxWidth: 460) // readable column on iPad/Mac
+                .frame(maxWidth: ArnoLayout.narrowWidth)
                 .padding(.horizontal, ArnoSpacing.xl)
                 .padding(.vertical, ArnoSpacing.xxxl)
                 .frame(maxWidth: .infinity)
@@ -64,7 +64,7 @@ struct DevelopmentScreen: View {
         .shadow(color: .black.opacity(0.45), radius: 24, x: 0, y: 18) // print-specific shadow, as approved in M00
         .rotationEffect(.degrees(settled ? -2.5 : -9))
         .offset(y: settled ? 0 : 12)
-        .frame(maxWidth: 340)
+        .frame(maxWidth: ArnoLayout.printWidth)
     }
 
     // MARK: - Quiet details
@@ -110,7 +110,7 @@ private struct DetailRow: View {
                 Spacer(minLength: ArnoSpacing.l)
                 valueText.multilineTextAlignment(.trailing)
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: ArnoLayout.tightGap) {
                 labelText
                 valueText
             }

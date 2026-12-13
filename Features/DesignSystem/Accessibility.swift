@@ -33,6 +33,9 @@ enum ArnoComponentColors {
         Pair(name: "inline error", foreground: .danger, background: .surface),
         Pair(name: "photo frame caption", foreground: .inkOnLight, background: .paper),
         Pair(name: "toggle on tint", foreground: .support, background: .surface),
+        Pair(name: "sidebar row", foreground: .textSecondary, background: .sidebar),
+        Pair(name: "sidebar row selected", foreground: .textPrimary, background: .surface),
+        Pair(name: "sidebar icon selected", foreground: .accent, background: .surface),
     ]
 }
 

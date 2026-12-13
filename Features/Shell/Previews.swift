@@ -1,7 +1,9 @@
 import SwiftUI
 
-// Xcode canvas previews ("snapshot previews"): every screen in English,
-// Italian and at an accessibility text size. No effect at run time.
+// Xcode canvas previews ("snapshot previews") of the shell, sections and
+// gallery in English, Italian and accessibility text sizes. No effect at run
+// time. Note: run-time keys looked up with `L10n.string` (development screen)
+// follow the canvas language, not the `locale` environment.
 
 #Preview("Shell · English") {
     AppShell(startSection: .reminders)
@@ -37,4 +39,9 @@ import SwiftUI
     ComponentGallery(startsAtBottom: true)
         .environment(\.locale, Locale(identifier: "it"))
         .dynamicTypeSize(.accessibility5)
+}
+
+#Preview("iPad sidebar · Italiano", traits: .landscapeLeft) {
+    AppShell(startSection: .settings)
+        .environment(\.locale, Locale(identifier: "it"))
 }

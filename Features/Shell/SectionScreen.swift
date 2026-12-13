@@ -12,7 +12,7 @@ struct SectionScreen: View {
                 VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
                     content
                 }
-                .frame(maxWidth: 640, alignment: .leading)
+                .frame(maxWidth: ArnoLayout.readableWidth, alignment: .leading)
                 .padding(ArnoSpacing.xl)
                 .frame(maxWidth: .infinity)
             }
@@ -62,6 +62,7 @@ struct EmptyState: View {
                 .font(ArnoFont.headline)
                 .foregroundStyle(ArnoColor.textPrimary.color)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text(message)
                 .font(ArnoFont.body)
                 .foregroundStyle(ArnoColor.textSecondary.color)
@@ -69,8 +70,6 @@ struct EmptyState: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, ArnoSpacing.xxxl)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -124,7 +123,7 @@ private struct InfoRow: View {
                 Spacer(minLength: ArnoSpacing.l)
                 valueText
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: ArnoLayout.tightGap) {
                 labelText
                 valueText
             }
