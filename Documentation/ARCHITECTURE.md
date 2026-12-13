@@ -74,6 +74,7 @@ added the cross-cutting **Diagnostics** root module.
 | **Scheduling** | `ArnomemoScheduling` | `ReminderScheduler` contract (schedule / cancel / list), `SchedulingError`, `ReminderLifecycle` (keeps stored records and scheduled events consistent, logs outcomes) | Diagnostics, Domain, Persistence |
 | **Template Catalog** | `ArnomemoTemplates` | `TemplateDescriptor` (frame rate, frame count), `TemplateCatalog` contract, errors | Diagnostics, Domain |
 | **Character Editor** | `ArnomemoCharacters` | `CharacterLibrary` contract (read access to user characters), errors. The editor UI and texture storage come in M03 | Diagnostics, Domain |
+| **Photos** (M02-P01) | `ArnomemoPhotos` | `PhotoFormat` (JPEG, HEIC, HEIF, PNG), `PhotoCandidate`, `PhotoImportPolicy` (≤ 50 MB, sides 64…12 000 px), `PhotoImportError` (`PHO-001…005`) | Diagnostics, Domain |
 | **Animation Engine** | `ArnomemoAnimation` | `AnimationRequest`, `PlaybackState`, deterministic `PlaybackStateMachine`, `FrameClock`, `AnimationPlayer` contract | Diagnostics, Domain, Templates |
 | **Platform Integration** | app `Platform/` | Real implementations of the contracts using Apple frameworks (notifications, SwiftData/files, SpriteKit, PhotosUI). So far: `OSLogEventLogger` (M00-P03) | any ArnomemoKit module + Apple frameworks |
 | **UI** | app `App/`, `Features/` | SwiftUI screens and view state; talks only to contracts | any ArnomemoKit module + Platform |
@@ -155,6 +156,7 @@ error payload. Codes are permanent: never renumber or reuse one.
 | TPL | `TemplateValidationError` / `TemplateCatalogError` | 001 empty name · 002 frame rate · 003 frame count / 101 not found · 102 unreadable |
 | CHR | `CharacterLibraryError` | 001 not found · 002 unreadable |
 | ANI | `AnimationError` | 001 nothing loaded · 002 invalid transition · 003 frame out of range |
+| PHO | `PhotoImportError` | 001 unsupported format · 002 file too large · 003 image too small · 004 image too large · 005 unreadable |
 
 ### Identifiers (M00-P03)
 
@@ -284,6 +286,21 @@ privacy facts and "About ARNOMEMO", which opens the development screen).
 `-ArnoSection <id>` opens a section (CI screenshots).
 Rule for later milestones: keep navigation and editor state in models owned
 above the shell, because an iPad width change rebuilds the layout.
+
+## Photo import (M02-P01)
+
+* Lives in **Characters** (decision applied from the M02 readiness proposal).
+  `PhotosPicker` (up to 20) and `fileImporter` (JPEG/HEIC/HEIF/PNG) on
+  iPhone, iPad and Mac.
+* `Platform/PhotoMetadataReader` (ImageIO) reads type and upright pixel size
+  (EXIF orientation) without decoding the full image, and makes thumbnails.
+* `Features/Characters/PhotoImportModel` (`@Observable`, main actor) is owned
+  by the App and injected through the environment. Reading and checking run
+  off the main thread; buttons are disabled with a progress indicator.
+* Logs: `photo.import_accepted` (format) and `photo.import_rejected` (code)
+  only — never image data, names, paths or locations.
+* Photos stay **in memory only** until M02-P02 (storage). Debug builds accept
+  `-ArnoSamplePhotos` (drawn squares) for CI screenshots.
 
 ## M02 readiness (recorded in M01-P04)
 

@@ -5,6 +5,41 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M02-P01 Photo Import
+
+**Branch:** `milestone/02-photo-library` (from `main` = 30107ac)
+**Status:** ✅ PASS
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M02-P01-photo-import.md`.
+* TDD: package RED run 49149481761 (7 policy tests failed, descriptor check
+  failed); package GREEN + app RED run 49149573179 (5 app tests failed as
+  expected); GREEN run 49149965643 (tests green).
+* Review (independent subagent): "with fixes". Fixed with tests: HEIF
+  accepted (`public.heif`); upright size from EXIF orientation (new oriented
+  JPEG test); reading/checking/thumbnails moved off the main thread with a
+  progress indicator and disabled buttons; visible "×" remove button (44 pt);
+  picker/file failures reported as PHO-005; primary image index for HEIC;
+  safer log check (only `format`/`code` keys). One compile error on CI
+  (typed throws inside a closure) fixed; CI now always prints compiler
+  errors and Swift warnings.
+* Carried into the M02-P02 plan: write photos to disk immediately (RAM),
+  GPS/MakerNote decision, file-size check before reading, duplicates,
+  grouped messages.
+
+### Verification (observed)
+* GitHub Actions run 49151555831 (manual, with screenshots): Linux package
+  75/75; macOS package 75/75 + app **49/49**; iOS device BUILD SUCCEEDED;
+  iOS Simulator app **50/50**; no Swift warnings; screenshots success.
+* Screenshots (`Documentation/Screenshots/M02-P01-*.png`): Characters empty
+  (en) with "Add photos" / "Choose from files"; Italian with four sample
+  photos in frames, each with a remove button, the "not saved yet" note,
+  the buttons below, and the error for the too-small sample.
+* Not verified: the real system photo picker and Files on a device (cannot
+  be driven in CI); real HEIC/Live Photo behaviour.
+
+---
+
 ## 2026-12-13 — M01-P04 Design System Review & Snapshot Previews — M01 complete
 
 **Branch:** `milestone/01-design-system`
