@@ -5,6 +5,58 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M01-P01 Design Tokens & String Catalog
+
+**Branch:** `milestone/01-design-system` (from f7d5a1b)
+**Status:** 🟡 PARTIAL — implemented and reviewed; the final commit could not
+be verified on iOS/macOS because GitHub Actions stopped starting jobs
+("recent account payments have failed or your spending limit needs to be
+increased"): the private repository's free Actions minutes are used up.
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M01-P01-tokens-and-strings.md`.
+* TDD: RED run 49099655930 (token, contrast, AccentColor and Italian tests
+  failed; catalog check failed). GREEN run 49099866110 showed one wrong test
+  assumption (no `en.lproj` is generated for the source language); test
+  fixed to check `developmentLocalization` → run **49100005922 all green**:
+  app 26/26 on macOS and iOS Simulator, package 68/68 on Linux and macOS,
+  iOS device build.
+* Screenshots: a CI job captured English and Italian simulator screenshots
+  (run 49100251498, success), but artifact downloads are blocked from this
+  session's network; a follow-up prints them into the job log.
+* Review (independent subagent): "ready with fixes". Fixed: CI now fails if
+  a literal UI string is missing from the catalog (proven by injecting an
+  untranslated label); run-time keys marked `extractionState: manual`;
+  hairline opacity restored to 8 %; test list cleaned; step code M01-P01
+  and current milestone M01. Kept, and disclosed: the details stack spacing
+  snapped from 22 to 24 pt (the spacing scale).
+
+### Done
+* `Features/DesignSystem/Tokens.swift`: `ArnoColor` (11 tokens, exact sRGB,
+  WCAG contrast), `ArnoFont` (Dynamic Type, rounded), `ArnoSpacing`,
+  `ArnoRadius`; `Features/DesignSystem/L10n.swift`.
+* `Resources/Localizable.xcstrings`: English source, 20 entries with Italian.
+* Development screen uses only tokens and catalog strings; `ArnoPalette`
+  deleted.
+* Verify script: catalog complete in Italian, every milestone title and
+  every literal UI string present.
+* CI: screenshot job now runs only on manual request (macOS minutes).
+
+### Verification
+* Local: `python3 Scripts/verify_foundation.py` → all checks PASS on the
+  final commit.
+* CI on the final commit: **not run** (Actions blocked by billing). The last
+  fully green run (49100005922) covers everything except the review fixes
+  (small: one opacity value, catalog metadata, tests, step code, script).
+
+### Blocker
+* GitHub Actions minutes exhausted for the private repository. Options for
+  the owner: wait for the monthly reset, set a spending limit in GitHub
+  Billing, or make the repository public (free minutes, but the code becomes
+  visible).
+
+---
+
 ## 2026-12-13 — Owner decisions after M00 (roadmap revision)
 
 * **Product:** ARNOMEMO is a reminder app (option "a"). ROADMAP M07 →
