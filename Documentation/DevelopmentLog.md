@@ -8,7 +8,9 @@ not actually observed.
 ## 2026-12-13 — M00-P04 Foundation Review & M01 Readiness
 
 **Branch:** `milestone/00-project-foundation` (continued from 3908b68)
-**Status:** see verification below.
+**Status:** ✅ PASS — milestone M00 complete. Two owner decisions are open
+(see below); they do not block M01-P01 tokens but must be settled before
+M01 copy and M02.
 
 ### Process (Superpowers)
 * Plan: `Documentation/Plans/2026-12-13-M00-P04-foundation-review.md`.
@@ -49,6 +51,15 @@ not actually observed.
   before M01 copy and M02.
 * **UI source language:** Italian (as in the approved preview) or English
   with Italian translation.
+
+### Verification (observed)
+* Local: `python3 Scripts/verify_foundation.py` → all checks PASS.
+* GitHub Actions run 49093604118 (same code as the pushed branch head):
+  * Linux `swift:6.1-noble`: ArnomemoKit **68/68 passed**.
+  * macOS 15, Xcode 16.4: ArnomemoKit 68/68; app **15/15 passed** in Swift 6
+    mode, TEST SUCCEEDED.
+  * iOS device generic build (Swift 6 mode): BUILD SUCCEEDED.
+  * iOS Simulator (iPhone 16 Pro): app **15/15 passed**.
 
 ### Main branch
 * Unchanged: no `main` yet; recommendation from M00-P02 still stands.
