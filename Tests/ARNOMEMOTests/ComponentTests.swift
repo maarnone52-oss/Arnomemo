@@ -3,6 +3,7 @@ import Testing
 @testable import ARNOMEMO
 
 @Suite("M01-P02 components & accessibility")
+@MainActor
 struct ComponentTests {
     @Test("Minimum tap target is 44 pt and every tappable component respects it")
     func tapTargets() {
@@ -55,7 +56,6 @@ struct ComponentTests {
     }
 
     @Test("Components can be constructed")
-    @MainActor
     func construction() {
         _ = ComponentGallery().body
         _ = ArnoRow(title: "Call mum", subtitle: "Every day at 08:30") { Color.clear } trailing: { EmptyView() }.body
