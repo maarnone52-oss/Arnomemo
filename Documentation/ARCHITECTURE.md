@@ -266,6 +266,19 @@ A development-only **component gallery** (`-ArnoComponentGallery`, plus
 runs) captures it in English and in Italian at the largest accessibility
 text size. Screenshots are kept in `Documentation/Screenshots/`.
 
+### App shell (M01-P03)
+
+`Features/Shell/`: `AppSection` (Reminders, Characters, Animations,
+Settings), `ShellLayout` (tabs on every iPhone; sidebar on a wide iPad and
+on Mac; tabs on a narrow iPad split), `AppShell` (`TabView` or
+`NavigationSplitView`, selection remembered per window with
+`@SceneStorage`, a fresh detail stack per section), `SectionScreen` (honest
+empty states that name the milestone bringing each feature; Settings shows
+privacy facts and "About ARNOMEMO", which opens the development screen).
+`-ArnoSection <id>` opens a section (CI screenshots).
+Rule for later milestones: keep navigation and editor state in models owned
+above the shell, because an iPad width change rebuilds the layout.
+
 ## M01 readiness (decided in M00-P04)
 
 | Topic | Decision |

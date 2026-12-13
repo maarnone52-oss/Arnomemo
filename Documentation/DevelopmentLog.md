@@ -5,6 +5,48 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M01-P03 App Shell & Navigation
+
+**Branch:** `milestone/01-design-system`
+**Status:** ✅ PASS
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M01-P03-app-shell-navigation.md`.
+* TDD: RED run 49121831282 (5 tests, 13 issues, as expected); GREEN run
+  49122224484 (tests green; screenshot step failed on the iPad lookup).
+* Review (independent subagent): "with fixes". Fixed: iPhones always keep
+  the tab bar (Plus/Max report a regular width in landscape — the owner's
+  iPhone 15 Plus would have switched to a sidebar); a fresh detail stack per
+  section; sidebar always visible on iPad (`columnVisibility .all`,
+  balanced); launch argument applied once; stored-id fallback moved into a
+  tested initializer; empty-state header trait; Characters copy now matches
+  the roadmap (photo import in M02); Mac minimum window size; iPad
+  simulator lookup fixed and made to fail loudly. These review fixes were
+  written together with their tests (no separate RED run).
+* iPad screenshot was blank the first time (captured before the first
+  launch finished on a freshly booted simulator); the job now warms up.
+
+### Done
+* `Features/Shell/` (AppSection, ShellLayout, AppShell, SectionScreen);
+  app opens on the shell; 17 new catalog entries (en/it); app tests 40.
+
+### Verification (observed)
+* GitHub Actions run 49126132584 (manual, with screenshots): Linux package
+  68/68; macOS package 68/68 + app **40/40**; iOS device BUILD SUCCEEDED;
+  iOS Simulator app **40/40**; screenshots job success.
+* Screenshots reviewed (`Documentation/Screenshots/M01-P03-*.png`): iPhone
+  Reminders (en) with the tab bar; iPhone Settings (it); iPad Pro 11"
+  portrait (it) with the sidebar visible and Characters selected.
+
+### Backlog (for M01-P04 design review)
+* The iPad sidebar uses the system's dark grey instead of the approved
+  night-blue sidebar (`#181C36` in the preview).
+* The launch screen is the system default (white flash before the dark
+  app); give it the background color.
+* Settings could also be a Mac Settings window (⌘,).
+
+---
+
 ## 2026-12-13 — M01-P02 Reusable Components & Accessibility Baseline
 
 **Branch:** `milestone/01-design-system`
