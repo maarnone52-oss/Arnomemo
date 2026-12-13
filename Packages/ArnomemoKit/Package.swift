@@ -12,6 +12,7 @@ let package = Package(
         .library(
             name: "ArnomemoKit",
             targets: [
+                "ArnomemoDiagnostics",
                 "ArnomemoDomain",
                 "ArnomemoPersistence",
                 "ArnomemoScheduling",
@@ -23,19 +24,21 @@ let package = Package(
         .library(name: "ArnomemoTestSupport", targets: ["ArnomemoTestSupport"]),
     ],
     targets: [
-        .target(name: "ArnomemoDomain"),
-        .target(name: "ArnomemoPersistence", dependencies: ["ArnomemoDomain"]),
-        .target(name: "ArnomemoScheduling", dependencies: ["ArnomemoDomain", "ArnomemoPersistence"]),
-        .target(name: "ArnomemoTemplates", dependencies: ["ArnomemoDomain"]),
-        .target(name: "ArnomemoCharacters", dependencies: ["ArnomemoDomain"]),
-        .target(name: "ArnomemoAnimation", dependencies: ["ArnomemoDomain", "ArnomemoTemplates"]),
+        .target(name: "ArnomemoDiagnostics"),
+        .target(name: "ArnomemoDomain", dependencies: ["ArnomemoDiagnostics"]),
+        .target(name: "ArnomemoPersistence", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain"]),
+        .target(name: "ArnomemoScheduling", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain", "ArnomemoPersistence"]),
+        .target(name: "ArnomemoTemplates", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain"]),
+        .target(name: "ArnomemoCharacters", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain"]),
+        .target(name: "ArnomemoAnimation", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain", "ArnomemoTemplates"]),
         .target(
             name: "ArnomemoTestSupport",
             dependencies: [
-                "ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
+                "ArnomemoDiagnostics", "ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
                 "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation",
             ]
         ),
+        .testTarget(name: "ArnomemoDiagnosticsTests", dependencies: ["ArnomemoDiagnostics"]),
         .testTarget(name: "ArnomemoDomainTests", dependencies: ["ArnomemoDomain"]),
         .testTarget(name: "ArnomemoContractTests", dependencies: ["ArnomemoTestSupport"]),
     ],

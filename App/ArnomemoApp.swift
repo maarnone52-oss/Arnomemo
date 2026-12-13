@@ -1,4 +1,5 @@
 import SwiftUI
+import ArnomemoDiagnostics
 
 /// Entry point of ARNOMEMO for iOS, iPadOS and macOS.
 ///
@@ -6,6 +7,15 @@ import SwiftUI
 /// See `Documentation/ARCHITECTURE.md` for the permanent constraints.
 @main
 struct ArnomemoApp: App {
+    init() {
+        OSLogEventLogger().log(LogEvent(
+            level: .notice,
+            category: .app,
+            name: "app.launched",
+            metadata: ["version": .public(AppInfo.current.versionDescription)]
+        ))
+    }
+
     var body: some Scene {
         WindowGroup {
             DevelopmentScreen(info: .current)

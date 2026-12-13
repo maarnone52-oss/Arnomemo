@@ -1,3 +1,4 @@
+import ArnomemoDiagnostics
 import ArnomemoDomain
 import ArnomemoPersistence
 import ArnomemoScheduling
@@ -16,6 +17,7 @@ enum ArchitectureManifest {
     }
 
     static let modules: [Module] = [
+        DiagnosticsModule.descriptor,
         DomainModule.descriptor,
         PersistenceModule.descriptor,
         SchedulingModule.descriptor,

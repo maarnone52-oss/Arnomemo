@@ -11,7 +11,3 @@ public struct ModuleDescriptor: Hashable, Sendable {
         self.dependencies = dependencies
     }
 }
-
-public enum DomainModule {
-    public static let descriptor = ModuleDescriptor(name: "Domain", dependencies: [])
-}

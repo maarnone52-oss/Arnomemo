@@ -1,8 +1,9 @@
 import Foundation
+import ArnomemoDiagnostics
 import ArnomemoDomain
 
 public enum SchedulingModule {
-    public static let descriptor = ModuleDescriptor(name: "Scheduling", dependencies: ["Domain", "Persistence"])
+    public static let descriptor = ModuleDescriptor(name: "Scheduling", dependencies: ["Diagnostics", "Domain", "Persistence"])
 }
 
 public enum SchedulingError: Error, Equatable, Sendable {
@@ -22,4 +23,15 @@ public protocol ReminderScheduler: Sendable {
     func schedule(_ reminder: Reminder, at fireDate: Date) async throws(SchedulingError) -> ScheduledEventID
     func cancel(_ eventID: ScheduledEventID) async throws(SchedulingError)
     func scheduledEventIDs() async throws(SchedulingError) -> Set<ScheduledEventID>
+}
+
+extension SchedulingError: CodedError {
+    public var code: ErrorCode {
+        switch self {
+        case .permissionDenied: return ErrorCode(domain: "SCH", number: 1)
+        case .fireDateInPast: return ErrorCode(domain: "SCH", number: 2)
+        case .unknownEvent: return ErrorCode(domain: "SCH", number: 3)
+        case .systemFailure: return ErrorCode(domain: "SCH", number: 4)
+        }
+    }
 }

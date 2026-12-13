@@ -1,8 +1,9 @@
 import Foundation
+import ArnomemoDiagnostics
 import ArnomemoDomain
 
 public enum TemplatesModule {
-    public static let descriptor = ModuleDescriptor(name: "Templates", dependencies: ["Domain"])
+    public static let descriptor = ModuleDescriptor(name: "Templates", dependencies: ["Diagnostics", "Domain"])
 }
 
 public enum TemplateValidationError: Error, Equatable, Sendable {
@@ -57,4 +58,23 @@ public enum TemplateCatalogError: Error, Equatable, Sendable {
 public protocol TemplateCatalog: Sendable {
     func allTemplates() async throws(TemplateCatalogError) -> [TemplateDescriptor]
     func template(for id: TemplateID) async throws(TemplateCatalogError) -> TemplateDescriptor
+}
+
+extension TemplateValidationError: CodedError {
+    public var code: ErrorCode {
+        switch self {
+        case .emptyName: return ErrorCode(domain: "TPL", number: 1)
+        case .invalidFrameRate: return ErrorCode(domain: "TPL", number: 2)
+        case .invalidFrameCount: return ErrorCode(domain: "TPL", number: 3)
+        }
+    }
+}
+
+extension TemplateCatalogError: CodedError {
+    public var code: ErrorCode {
+        switch self {
+        case .notFound: return ErrorCode(domain: "TPL", number: 101)
+        case .unreadable: return ErrorCode(domain: "TPL", number: 102)
+        }
+    }
 }

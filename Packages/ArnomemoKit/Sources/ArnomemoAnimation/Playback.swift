@@ -1,9 +1,10 @@
 import Foundation
+import ArnomemoDiagnostics
 import ArnomemoDomain
 import ArnomemoTemplates
 
 public enum AnimationModule {
-    public static let descriptor = ModuleDescriptor(name: "Animation", dependencies: ["Domain", "Templates"])
+    public static let descriptor = ModuleDescriptor(name: "Animation", dependencies: ["Diagnostics", "Domain", "Templates"])
 }
 
 /// What to play: one template performed by one character.
@@ -106,4 +107,14 @@ public protocol AnimationPlayer: Sendable {
     func play() async throws(AnimationError)
     func pause() async throws(AnimationError)
     func stop() async
+}
+
+extension AnimationError: CodedError {
+    public var code: ErrorCode {
+        switch self {
+        case .nothingLoaded: return ErrorCode(domain: "ANI", number: 1)
+        case .invalidTransition: return ErrorCode(domain: "ANI", number: 2)
+        case .frameOutOfRange: return ErrorCode(domain: "ANI", number: 3)
+        }
+    }
 }

@@ -44,9 +44,9 @@ struct IdentifierTests {
         }
     }
 
-    @Test("Module descriptors list their dependencies")
+    @Test("Domain depends only on Diagnostics")
     func moduleDescriptor() {
         #expect(DomainModule.descriptor.name == "Domain")
-        #expect(DomainModule.descriptor.dependencies.isEmpty)
+        #expect(DomainModule.descriptor.dependencies == ["Diagnostics"])
     }
 }

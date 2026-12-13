@@ -1,7 +1,8 @@
+import ArnomemoDiagnostics
 import ArnomemoDomain
 
 public enum PersistenceModule {
-    public static let descriptor = ModuleDescriptor(name: "Persistence", dependencies: ["Domain"])
+    public static let descriptor = ModuleDescriptor(name: "Persistence", dependencies: ["Diagnostics", "Domain"])
 }
 
 /// What is stored for a reminder: the reminder itself plus the identifier of
@@ -33,4 +34,14 @@ public protocol ReminderRepository: Sendable {
     func record(for id: ReminderID) async throws(PersistenceError) -> ReminderRecord
     func allRecords() async throws(PersistenceError) -> [ReminderRecord]
     func delete(_ id: ReminderID) async throws(PersistenceError)
+}
+
+extension PersistenceError: CodedError {
+    public var code: ErrorCode {
+        switch self {
+        case .notFound: return ErrorCode(domain: "PER", number: 1)
+        case .storageUnavailable: return ErrorCode(domain: "PER", number: 2)
+        case .corrupted: return ErrorCode(domain: "PER", number: 3)
+        }
+    }
 }

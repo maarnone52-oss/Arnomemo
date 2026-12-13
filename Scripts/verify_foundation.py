@@ -61,6 +61,10 @@ forbidden = [r"\bURLSession\b", r"\bimport\s+Network\b", r"\bimport\s+CoreML\b",
 swift_files = [p for p in ROOT.rglob("*.swift") if ".build" not in p.parts]
 hits = [f"{p.relative_to(ROOT)}: {pat}" for p in swift_files
         for pat in forbidden if re.search(pat, p.read_text(encoding="utf-8"))]
+# Logs must stay on the device: no log shipping or file-based log export.
+forbidden += [r"\bOSLogStore\b", r"\bMetricKit\b", r"\bMXMetricManager\b"]
+hits = [f"{p.relative_to(ROOT)}: {pat}" for p in swift_files
+        for pat in forbidden if re.search(pat, p.read_text(encoding="utf-8"))]
 check(not hits, f"no networking/AI APIs in {len(swift_files)} Swift files" + (f" -> {hits}" if hits else ""))
 
 # 5. Roadmap consistency between code and documentation.
@@ -75,14 +79,16 @@ check(len(set(prompts)) == 48, f"ROADMAP.md lists 48 distinct prompts (found {le
 
 # 6. Module boundaries in Packages/ArnomemoKit (M00-P02).
 PKG = ROOT / "Packages/ArnomemoKit"
+D = "ArnomemoDiagnostics"
 allowed = {
-    "ArnomemoDomain": set(),
-    "ArnomemoPersistence": {"ArnomemoDomain"},
-    "ArnomemoScheduling": {"ArnomemoDomain", "ArnomemoPersistence"},
-    "ArnomemoTemplates": {"ArnomemoDomain"},
-    "ArnomemoCharacters": {"ArnomemoDomain"},
-    "ArnomemoAnimation": {"ArnomemoDomain", "ArnomemoTemplates"},
-    "ArnomemoTestSupport": {"ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
+    "ArnomemoDiagnostics": set(),
+    "ArnomemoDomain": {D},
+    "ArnomemoPersistence": {D, "ArnomemoDomain"},
+    "ArnomemoScheduling": {D, "ArnomemoDomain", "ArnomemoPersistence"},
+    "ArnomemoTemplates": {D, "ArnomemoDomain"},
+    "ArnomemoCharacters": {D, "ArnomemoDomain"},
+    "ArnomemoAnimation": {D, "ArnomemoDomain", "ArnomemoTemplates"},
+    "ArnomemoTestSupport": {D, "ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
                             "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation"},
 }
 # Any attributes (@testable, @preconcurrency, @_exported…), access level and
