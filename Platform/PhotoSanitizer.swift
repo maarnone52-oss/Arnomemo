@@ -35,10 +35,11 @@ enum PhotoSanitizer {
     // MARK: Detection
 
     /// IPTC dictionary keys that describe a place.
-    private static let iptcLocationKeys: [CFString] = [
-        kCGImagePropertyIPTCCity, kCGImagePropertyIPTCProvinceState, kCGImagePropertyIPTCSubLocation,
-        kCGImagePropertyIPTCCountryPrimaryLocationName, kCGImagePropertyIPTCCountryPrimaryLocationCode,
-    ]
+    /// (Computed: `CFString` arrays are not `Sendable` in Swift 6.)
+    private static var iptcLocationKeys: [CFString] {
+        [kCGImagePropertyIPTCCity, kCGImagePropertyIPTCProvinceState, kCGImagePropertyIPTCSubLocation,
+         kCGImagePropertyIPTCCountryPrimaryLocationName, kCGImagePropertyIPTCCountryPrimaryLocationCode]
+    }
 
     /// XMP paths that describe a place (besides every `exif:GPS…` tag).
     private static let xmpLocationPaths: Set<String> = [
