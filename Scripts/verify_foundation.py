@@ -59,8 +59,6 @@ check(True, "asset catalog JSON parses")
 forbidden = [r"\bURLSession\b", r"\bimport\s+Network\b", r"\bimport\s+CoreML\b", r"\bimport\s+Vision\b",
              r"\bimport\s+CloudKit\b", r"\bNWConnection\b", r"\bURLRequest\b", r"https?://"]
 swift_files = [p for p in ROOT.rglob("*.swift") if ".build" not in p.parts]
-hits = [f"{p.relative_to(ROOT)}: {pat}" for p in swift_files
-        for pat in forbidden if re.search(pat, p.read_text(encoding="utf-8"))]
 # Logs must stay on the device: no log shipping or file-based log export.
 forbidden += [r"\bOSLogStore\b", r"\bMetricKit\b", r"\bMXMetricManager\b"]
 hits = [f"{p.relative_to(ROOT)}: {pat}" for p in swift_files

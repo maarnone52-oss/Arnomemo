@@ -46,6 +46,10 @@ Claude-specific notes and defers to this file.
 * Every real implementation of a contract must pass its contract suite in
   `ArnomemoTestSupport`. Test doubles are never linked into the app.
 * Use typed throws for contract errors and inject time via `DateProvider`.
+* Every error enum conforms to `CodedError` with a permanent code (see the
+  table in ARCHITECTURE.md). Log codes, never error payloads.
+* Never log user text (reminder titles, character names, photos). Log only
+  named `LogEvent`s with non-personal public metadata.
 * Files are picked up automatically (synchronized groups) — do not hand-edit
   `project.pbxproj` unless changing build settings.
 * Do not put non-Swift, non-asset files (README, .gitkeep…) inside target

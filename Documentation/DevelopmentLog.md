@@ -5,6 +5,51 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M00-P03 Core Utilities (logging, errors, identifiers)
+
+**Branch:** `milestone/00-project-foundation` (continued from f6737e3)
+**Status:** see verification below.
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M00-P03-core-utilities.md`.
+* TDD: RED pushed to scratch branch `tdd/m00-p02-red` → Linux run
+  49090427009 compiled and failed on assertions (levels, redaction, names,
+  categories, codes, identifiers, lifecycle logging); the boundary script
+  also failed on the not-yet-allowed Diagnostics imports. GREEN on scratch
+  branch `tdd/m00-p03`, run 49090679385.
+* Review (independent subagent): "ready with fixes". Fixed: scheduler
+  contract now requires event IDs without user text (they are logged as
+  public; a deliberately leaky scheduler proves the check), dead code in the
+  verify script, no empty `<private>` suffix in os_log lines, debug assert on
+  event names, comments/docs. Declined: assert in `ErrorCode.init` (tests
+  build malformed codes on purpose; uniqueness/format is covered by tests).
+
+### Done
+* New root module `ArnomemoDiagnostics` (Foundation only): structured
+  privacy-aware `LogEvent`s, `EventLogger`, `NullLogger`, `ErrorCode`,
+  `CodedError`; `ModuleDescriptor` moved here. All modules depend on it.
+* Error codes for every error enum (DOM, PER, SCH, LIF, TPL, CHR, ANI) —
+  table in ARCHITECTURE.md.
+* `IdentifierGenerator` + `SystemIdentifierGenerator`, `ReminderID(using:)`,
+  `CharacterID(using:)`; test doubles `SequentialIdentifierGenerator`,
+  `RecordingLogger`.
+* `ReminderLifecycle` logs activated / activation_failed / deactivated /
+  deactivation_failed with IDs and codes only — never titles.
+* App: `Platform/OSLogEventLogger` (unified logging, on-device only,
+  private values redacted), `app.launched` event at start, architecture
+  tests updated to 7 modules, adapter tests; screen shows step M00-P03.
+* Verify script: Diagnostics in the allowed map; `OSLogStore`/MetricKit
+  forbidden (logs are never read back or shipped).
+
+### Notes
+* Scratch branches `tdd/m00-p02-red` and `tdd/m00-p03` exist on GitHub;
+  this session cannot delete remote branches (HTTP 403). The owner can
+  delete them from GitHub → Branches.
+* Apple: nothing is sent to Apple while the owner's appeal is pending; CI
+  builds are unsigned, so this does not block M00–M07.
+
+---
+
 ## 2026-12-11 — M00-P02 Module Boundaries & Contracts
 
 **Branch:** `milestone/00-project-foundation` (continued from 33d0154)

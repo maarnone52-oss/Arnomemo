@@ -61,13 +61,18 @@ public enum ReminderRepositoryContract {
 public enum ReminderSchedulerContract {
     public static func verify<S: ReminderScheduler>(now: Date, make: () -> S) async throws {
         let scheduler = make()
-        let reminder = try Reminder(title: "Contract", schedule: .once(at: now.addingTimeInterval(60)))
+        let title = "Contract title Zq9"
+        let reminder = try Reminder(title: title, schedule: .once(at: now.addingTimeInterval(60)))
 
         try require(try await scheduler.scheduledEventIDs().isEmpty, "a new scheduler must have no events")
 
         let a = try await scheduler.schedule(reminder, at: now.addingTimeInterval(60))
         let b = try await scheduler.schedule(reminder, at: now.addingTimeInterval(120))
         try require(a != b, "each scheduling must return a distinct event ID")
+        try require(
+            !a.rawValue.localizedCaseInsensitiveContains(title) && !a.rawValue.localizedCaseInsensitiveContains("Zq9"),
+            "event IDs must never contain user text (they are logged as public)"
+        )
         try require(try await scheduler.scheduledEventIDs() == [a, b], "scheduled events must be listed")
 
         let past = now.addingTimeInterval(-1)

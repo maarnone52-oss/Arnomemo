@@ -47,13 +47,13 @@ struct FoundationSmokeTests {
         #expect(allPrompts.last == "M11-P04")
     }
 
-    @Test("MVP target is M08 and current step is M00-P02")
+    @Test("MVP target is M08 and current step is M00-P03")
     func milestoneTargets() {
         #expect(Roadmap.mvp.code == "M08")
         #expect(Roadmap.current.code == "M00")
         let info = AppInfo.make(infoDictionary: nil)
         #expect(info.milestone == Roadmap.current)
-        #expect(info.promptCode == "M00-P02")
+        #expect(info.promptCode == "M00-P03")
         #expect(Roadmap.current.promptCodes.contains(info.promptCode))
     }
 

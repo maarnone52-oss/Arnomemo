@@ -42,7 +42,8 @@ public struct TemplateID: Hashable, Codable, Sendable {
 }
 
 /// Identifier the system scheduler assigned to a scheduled event (for
-/// example a notification request identifier). Opaque to the domain.
+/// example a notification request identifier). Opaque to the domain, but it
+/// must never be built from user content: it appears in logs as public.
 public struct ScheduledEventID: Hashable, Codable, Sendable {
     public let rawValue: String
 

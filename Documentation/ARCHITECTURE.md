@@ -34,10 +34,11 @@ Platform/                 Platform Integration layer: iOS/macOS adapters
 Resources/                Assets.xcassets, later bundled templates
 Tests/ARNOMEMOTests/      App tests (Swift Testing), hosted by the app
 Packages/ArnomemoKit/     Local Swift package: platform-independent modules
+  Sources/ArnomemoDiagnostics  (logging contract, error codes — root module, M00-P03)
   Sources/ArnomemoDomain       Sources/ArnomemoPersistence  Sources/ArnomemoScheduling
   Sources/ArnomemoTemplates    Sources/ArnomemoCharacters   Sources/ArnomemoAnimation
   Sources/ArnomemoTestSupport  (doubles + contract suites, never linked into the app)
-  Tests/ArnomemoDomainTests    Tests/ArnomemoContractTests
+  Tests/ArnomemoDiagnosticsTests  Tests/ArnomemoDomainTests  Tests/ArnomemoContractTests
 Config/                   Entitlements (macOS sandbox, no network)
 Documentation/            Architecture, roadmap, development log, plans
 Scripts/                  Platform-independent verification (structure, offline policy, boundaries)
@@ -54,24 +55,26 @@ Package modules are declared in `Packages/ArnomemoKit/Package.swift`.
 |---|---|---|---|
 | ARNOMEMO | Application (single multiplatform target), links product `ArnomemoKit` | iPhone, iPad, Mac (native, not Catalyst) | iOS 17.0, macOS 14.0 (provisional) |
 | ARNOMEMOTests | Unit tests, hosted by the app | same | same |
-| ArnomemoKit (package) | 6 library targets + TestSupport + 2 test targets | iOS, macOS, **and Linux in CI** | iOS 17, macOS 14 |
+| ArnomemoKit (package) | 7 library targets + TestSupport + 2 test targets | iOS, macOS, **and Linux in CI** | iOS 17, macOS 14 |
 
 Bundle ID `it.arnone.arnomemo` is a placeholder; set your own Team and bundle
 ID in *Signing & Capabilities* before running on a device.
 
-## Modules (M00-P02)
+## Modules (M00-P02, extended in M00-P03)
 
-The eight boundaries requested for M00-P02 map to code as follows.
+The eight boundaries requested for M00-P02 map to code as follows; M00-P03
+added the cross-cutting **Diagnostics** root module.
 
 | Boundary | Where | Responsibility | May depend on |
 |---|---|---|---|
-| **Domain** | `ArnomemoDomain` | Value types and rules: `Reminder`, `ReminderSchedule` (`once`, `daily`) and `nextOccurrence`, `TimeOfDay`, identifiers (`ReminderID`, `ScheduledEventID`, `CharacterID`, `TemplateID`), `CharacterReference`, `DateProvider`, `DomainValidationError`, `ModuleDescriptor` | Foundation only |
-| **Persistence** | `ArnomemoPersistence` | `ReminderRecord`, `ReminderRepository` contract, `PersistenceError` | Domain |
-| **Scheduling** | `ArnomemoScheduling` | `ReminderScheduler` contract (schedule / cancel / list), `SchedulingError`, `ReminderLifecycle` (keeps stored records and scheduled events consistent) | Domain, Persistence |
-| **Template Catalog** | `ArnomemoTemplates` | `TemplateDescriptor` (frame rate, frame count), `TemplateCatalog` contract, errors | Domain |
-| **Character Editor** | `ArnomemoCharacters` | `CharacterLibrary` contract (read access to user characters), errors. The editor UI and texture storage come in M03 | Domain |
-| **Animation Engine** | `ArnomemoAnimation` | `AnimationRequest`, `PlaybackState`, deterministic `PlaybackStateMachine`, `FrameClock`, `AnimationPlayer` contract | Domain, Templates |
-| **Platform Integration** | app `Platform/` | Real implementations of the contracts using Apple frameworks (notifications, SwiftData/files, SpriteKit, PhotosUI). None yet | any ArnomemoKit module + Apple frameworks |
+| **Diagnostics** (M00-P03) | `ArnomemoDiagnostics` | Logging contract (`LogEvent`, `LogLevel`, `LogCategory`, `LogValue`, `EventLogger`, `NullLogger`), error codes (`ErrorCode`, `CodedError`), `ModuleDescriptor` | Foundation only |
+| **Domain** | `ArnomemoDomain` | Value types and rules: `Reminder`, `ReminderSchedule` (`once(at:)`, `daily(at:)`) and `nextOccurrence`, `TimeOfDay`, identifiers (`ReminderID`, `ScheduledEventID`, `CharacterID`, `TemplateID`) and `IdentifierGenerator`, `CharacterReference`, `DateProvider`, `DomainValidationError` | Diagnostics |
+| **Persistence** | `ArnomemoPersistence` | `ReminderRecord`, `ReminderRepository` contract, `PersistenceError` | Diagnostics, Domain |
+| **Scheduling** | `ArnomemoScheduling` | `ReminderScheduler` contract (schedule / cancel / list), `SchedulingError`, `ReminderLifecycle` (keeps stored records and scheduled events consistent, logs outcomes) | Diagnostics, Domain, Persistence |
+| **Template Catalog** | `ArnomemoTemplates` | `TemplateDescriptor` (frame rate, frame count), `TemplateCatalog` contract, errors | Diagnostics, Domain |
+| **Character Editor** | `ArnomemoCharacters` | `CharacterLibrary` contract (read access to user characters), errors. The editor UI and texture storage come in M03 | Diagnostics, Domain |
+| **Animation Engine** | `ArnomemoAnimation` | `AnimationRequest`, `PlaybackState`, deterministic `PlaybackStateMachine`, `FrameClock`, `AnimationPlayer` contract | Diagnostics, Domain, Templates |
+| **Platform Integration** | app `Platform/` | Real implementations of the contracts using Apple frameworks (notifications, SwiftData/files, SpriteKit, PhotosUI). So far: `OSLogEventLogger` (M00-P03) | any ArnomemoKit module + Apple frameworks |
 | **UI** | app `App/`, `Features/` | SwiftUI screens and view state; talks only to contracts | any ArnomemoKit module + Platform |
 
 ### Dependency directions
@@ -87,8 +90,13 @@ Scheduling ─▶ Persistence   Animation ─▶ Templates      Characters
    │             │              │           │                │
    └─────────────┴──────────────┴─────┬─────┴────────────────┘
                                       ▼
-                                   Domain  (Foundation only)
+                                   Domain
+                                      ▼
+                                 Diagnostics  (Foundation only)
 ```
+
+Every module above Domain also imports Diagnostics directly (for logging
+and error codes); the arrows are omitted for readability.
 
 Arrows point from the depending module to its dependency; there are no
 cycles. Enforcement, three layers deep:
@@ -112,6 +120,47 @@ cycles. Enforcement, three layers deep:
 | Templates | Template Catalog (bundled read-only resources) | `TemplateID` / `TemplateDescriptor` |
 | Playback state | the `AnimationPlayer` instance (via `PlaybackStateMachine`) | snapshots of `PlaybackState` |
 | User photos | never leave the device; only the Characters module and the Character Editor UI read them | — |
+
+### Logging and privacy (M00-P03)
+
+* Code logs **structured events** (`LogEvent`): a stable lowercase name such
+  as `reminder.activated`, a level, a category and metadata. There are no
+  free-form messages, so user text cannot slip in by accident.
+* Every metadata value is explicitly `.public` or `.private`. Public is
+  allowed only for non-personal values: random identifiers, error codes,
+  app version. **Reminder titles, character names, photo data and any user
+  text are never logged**, not even as private.
+* The app's `OSLogEventLogger` writes to Apple's unified log (`os.Logger`)
+  with `privacy: .private` for private values. Unified logs stay on the
+  device; the app never reads them back (`OSLogStore` is forbidden by the
+  verify script), exports or uploads them.
+* Public metadata includes `ScheduledEventID`s, so the scheduler contract
+  requires that event IDs never contain user text (checked by
+  `ReminderSchedulerContract`, proven by a deliberately leaky scheduler).
+* Services receive a logger by injection (default `NullLogger`); tests use
+  `RecordingLogger` and assert that sensitive text never reached it.
+
+### Error codes (M00-P03)
+
+Every error enum conforms to `CodedError`; logs carry the code, never the
+error payload. Codes are permanent: never renumber or reuse one.
+
+| Prefix | Errors | Codes |
+|---|---|---|
+| DOM | `DomainValidationError` | 001 empty title · 002 title too long · 003 invalid time · 004 invalid template ID · 005 invalid event ID · 006 empty display name |
+| PER | `PersistenceError` | 001 not found · 002 storage unavailable · 003 corrupted |
+| SCH | `SchedulingError` | 001 permission denied · 002 date in past · 003 unknown event · 004 system failure |
+| LIF | `ReminderLifecycleError` | 001 no upcoming occurrence; wrapped errors keep their cause's code |
+| TPL | `TemplateValidationError` / `TemplateCatalogError` | 001 empty name · 002 frame rate · 003 frame count / 101 not found · 102 unreadable |
+| CHR | `CharacterLibraryError` | 001 not found · 002 unreadable |
+| ANI | `AnimationError` | 001 nothing loaded · 002 invalid transition · 003 frame out of range |
+
+### Identifiers (M00-P03)
+
+Identifiers are random UUIDs (`SystemIdentifierGenerator`) — never device
+identifiers or anything derived from the user. Code that creates IDs can take
+an `IdentifierGenerator`; tests use `SequentialIdentifierGenerator` for
+deterministic values (`…0001`, `…0002`).
 
 ### Error handling
 
@@ -153,6 +202,8 @@ cycles. Enforcement, three layers deep:
 | Clock-driven playback (M04) | Add a frame-driving entry point to `AnimationPlayer` and a clamping advance so a dropped tick past the last frame still reaches `.finished` |
 | New schedule kinds (weekly, …) | Add a case to `ReminderSchedule` with tests for `nextOccurrence` (labelled associated values keep the stored JSON stable; add DST-gap / repeated-hour tests) |
 | A new module | Add a target in `Package.swift`, a `…Module.descriptor`, an entry in `verify_foundation.py` and `ArchitectureManifest`, and a row in this document |
+| A new error case | Give it the next free code in its prefix, add it to the table above and to `ModuleErrorCodeTests.allErrors()` |
+| Logging in a new service | Inject `any EventLogger` (default `NullLogger`), log named events with only public non-personal metadata, test with `RecordingLogger` |
 
 ### Deliberately not done yet (no premature abstractions)
 
@@ -179,3 +230,11 @@ app target (the package already uses it).
    from the start, where the code is still small.
 8. **(M00-P02) Lifecycle compensation** rather than transactions: the OS
    scheduler and on-device storage cannot share a transaction.
+9. **(M00-P03) Diagnostics as a separate root module** rather than inside
+   Domain: logging and error codes are cross-cutting, and keeping them out of
+   Domain keeps the domain about reminders, characters and templates.
+   `ModuleDescriptor` (architecture metadata) also lives there because it is
+   the only module every other module already imports; a dedicated module
+   for one struct would be premature.
+10. **(M00-P03) Structured events instead of message strings**, so privacy is
+    a property of the API, not of each call site.

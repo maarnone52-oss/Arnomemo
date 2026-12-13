@@ -26,7 +26,11 @@ struct OSLogEventLogger: EventLogger {
             if case .private(let value) = event.metadata[key]! { return "\(key)=\(value)" }
             return nil
         }.joined(separator: " ")
-        logger.log(level: type, "\(name, privacy: .public) \(publicPart, privacy: .public) \(privatePart, privacy: .private)")
+        if privatePart.isEmpty {
+            logger.log(level: type, "\(name, privacy: .public) \(publicPart, privacy: .public)")
+        } else {
+            logger.log(level: type, "\(name, privacy: .public) \(publicPart, privacy: .public) \(privatePart, privacy: .private)")
+        }
     }
 
     static func osLogType(for level: LogLevel) -> OSLogType {

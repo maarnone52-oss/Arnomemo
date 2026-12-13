@@ -17,8 +17,9 @@ public enum SchedulingError: Error, Equatable, Sendable {
 /// implementation (later milestone, e.g. local notifications) lives in the
 /// app's Platform Integration layer and must pass `ReminderSchedulerContract`.
 ///
-/// Contract: each `schedule` returns a distinct ID; dates not after "now"
-/// throw `.fireDateInPast`; cancelling an unknown ID throws `.unknownEvent`.
+/// Contract: each `schedule` returns a distinct ID that **never contains
+/// user text** (IDs are logged as public); dates not after "now" throw
+/// `.fireDateInPast`; cancelling an unknown ID throws `.unknownEvent`.
 public protocol ReminderScheduler: Sendable {
     func schedule(_ reminder: Reminder, at fireDate: Date) async throws(SchedulingError) -> ScheduledEventID
     func cancel(_ eventID: ScheduledEventID) async throws(SchedulingError)

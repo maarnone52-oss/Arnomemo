@@ -46,7 +46,8 @@ struct IdentifierGenerationTests {
 @Suite("Error codes across modules")
 struct ModuleErrorCodeTests {
     /// One value per case of every error enum in ArnomemoKit.
-    /// The count check in `unique()` must be updated when a case is added.
+    /// When you add an error case, add it here and update the count in
+    /// `unique()`; the exhaustive `code` switch already forces you to give it a code.
     static func allErrors() throws -> [any CodedError] {
         let reminderID = ReminderID()
         let eventID = try ScheduledEventID("e")

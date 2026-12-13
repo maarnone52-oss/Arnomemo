@@ -54,6 +54,7 @@ public struct LogEvent: Hashable, Sendable {
     public let metadata: [String: LogValue]
 
     public init(level: LogLevel, category: LogCategory, name: String, metadata: [String: LogValue] = [:]) {
+        assert(LogEvent.isValidName(name), "Invalid log event name: \(name)")
         self.level = level
         self.category = category
         self.name = name
