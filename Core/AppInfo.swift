@@ -13,7 +13,7 @@ struct AppInfo: Equatable, Sendable {
     let promptCode: String
 
     static let appName = "ARNOMEMO"
-    static let appSubtitle = "Animated photo memories, made on your device"
+    static let appSubtitle = "Reminders performed by your own characters"
     static let fallbackVersion = "0.1.0"
     static let fallbackBuild = "1"
 

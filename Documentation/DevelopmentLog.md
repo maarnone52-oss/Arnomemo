@@ -5,6 +5,20 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — Owner decisions after M00 (roadmap revision)
+
+* **Product:** ARNOMEMO is a reminder app (option "a"). ROADMAP M07 →
+  "Reminders & Local Notifications" (on-device storage, local
+  notifications, notification → animation, launch reconciliation); M08 →
+  "MVP Integration: Animated Reminders" (offline video sharing kept as
+  M08-P03; TestFlight only when the owner allows sending to Apple).
+  `Core/Roadmap.swift`, README, ARCHITECTURE and the app subtitle
+  ("Reminders performed by your own characters") updated.
+* **Languages:** English and Italian from M01-P01 (string catalog, English
+  source, full Italian translation); M10-P02 becomes a translation review.
+
+---
+
 ## 2026-12-13 — M00-P04 Foundation Review & M01 Readiness
 
 **Branch:** `milestone/00-project-foundation` (continued from 3908b68)

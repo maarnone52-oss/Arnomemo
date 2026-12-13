@@ -194,7 +194,7 @@ deterministic values (`…0001`, `…0002`).
 
 | To add… | Do this |
 |---|---|
-| Real local alarms (Scheduling milestone) | Implement `ReminderScheduler` in `Platform/` (e.g. UserNotifications); run it through `ReminderSchedulerContract` |
+| Real local alarms (M07-P02) | Implement `ReminderScheduler` in `Platform/` (e.g. UserNotifications); run it through `ReminderSchedulerContract` |
 | On-device storage (M02+) | Implement `ReminderRepository` in `Platform/` (SwiftData or files); run `ReminderRepositoryContract` |
 | Bundled templates (M05) | Implement `TemplateCatalog` reading app resources; extend `TemplateDescriptor` with keyframe data |
 | Character editor (M03) | Implement `CharacterLibrary`; texture types stay inside the Characters module |
@@ -220,10 +220,10 @@ targets also use Swift 6 language mode, like the package.)
 | Design-system code | `Features/DesignSystem/` (inside an existing synchronized group, so files compile into the app with no project edits). Tokens (color, type, spacing) replace `ArnoPalette`, which is then deleted so there is one source of truth; `DevelopmentScreen` switches to the tokens. |
 | Colors | Defined in code as tokens; the asset catalog keeps only `AppIcon` and `AccentColor` (which must equal the "flash" token). Light/dark/high-contrast variants are decided in M01-P01. |
 | Navigation | Four sections — Reminders, Characters, Animations, Settings — tab bar on iPhone, sidebar on iPad/Mac. Approved by the owner on 2026-12-13 from `Documentation/Previews/M01-navigation-preview.html`. Controls that adjust a live preview sit **below** it. |
-| Localization | Add `Resources/Localizable.xcstrings` in M01-P01; shared components take `LocalizedStringKey`/`LocalizedStringResource`, never plain `String` for UI text. Source language to be confirmed by the owner (the approved preview is in Italian; current code strings are English). |
+| Localization | **English and Italian** (owner decision, 2026-12-13). Add `Resources/Localizable.xcstrings` in M01-P01 with English as the development (source) language and a complete Italian translation; the app follows the device language. Shared components take `LocalizedStringKey`/`LocalizedStringResource`, never plain `String` for UI text. |
 | Swift mode | Swift 6 language mode everywhere (app, tests, package) from M00-P04, before view models and `@MainActor` state arrive. |
 | App test doubles | If app tests need `ArnomemoTestSupport`, link that product to the **test target only**. Preview-only fixtures live in the app. |
-| Product definition | **Open question for the owner**: the code and this document describe a reminder app with animated characters; the approved roadmap (M02–M08) describes photo → mapping → template → playback → export and has no milestone for real notifications. To be confirmed before M01 copy and before M02. |
+| Product definition | **Decided by the owner (2026-12-13): a reminder app.** Reminders are fired by local notifications and performed by the user's characters. ROADMAP M07 is now "Reminders & Local Notifications" and M08 integrates animated reminders; offline video sharing stays as M08-P03. |
 
 ## Key technical decisions
 

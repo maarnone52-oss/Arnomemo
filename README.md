@@ -1,11 +1,13 @@
 # ARNOMEMO
 
-Animated photo memories, made on your device.
+Reminders performed by your own characters.
 
-ARNOMEMO is a native SwiftUI + SpriteKit app for iPhone, iPad and Mac. You
-pick a photo, manually map part of it onto a character, and play it through
-deterministic animation templates. It works **100% offline**: no accounts,
-no cloud, no AI, no analytics.
+ARNOMEMO is a native SwiftUI + SpriteKit reminder app for iPhone, iPad and
+Mac. You build characters from your own photos (manual mapping, inspired by
+Face Raiders), and each reminder is announced by a local notification and
+performed by a character in a deterministic animation template. English and
+Italian. It works **100% offline**: no accounts, no cloud, no AI, no
+analytics.
 
 > Status: **M00 — Project Foundation complete** (M00-P04). The app shows a
 > development screen; platform-independent modules, contracts and tests are

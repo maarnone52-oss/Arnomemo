@@ -3,6 +3,10 @@
 12 milestones (M00–M11) × 4 prompts = **48 prompts**. **MVP target: M08.**
 
 Milestone titles M00–M11 were **approved by the owner on 2026-12-13**.
+Revised the same day after the owner's decisions: ARNOMEMO is a **reminder
+app** whose reminders are performed by the user's own characters (M07
+became "Reminders & Local Notifications", M08 now integrates animated
+reminders), and the app is **bilingual, English and Italian, from M01**.
 Keep them in sync with `Core/Roadmap.swift` (checked by
 `Scripts/verify_foundation.py`).
 
@@ -23,11 +27,11 @@ Repository, multiplatform Xcode project, development screen, docs, smoke tests, 
 
 ## M01 — Design System & App Shell
 
-Colors, type scale, spacing, components; navigation shell for iPhone, iPad and Mac.
+Colors, type scale, spacing, components; navigation shell for iPhone, iPad and Mac; English + Italian string catalog from the start.
 
 | Prompt | Scope | Status |
 |---|---|---|
-| M01-P01 | Design tokens (color, type, spacing) | ⬜ |
+| M01-P01 | Design tokens (color, type, spacing) & string catalog (en, it) | ⬜ |
 | M01-P02 | Reusable components & accessibility baseline | ⬜ |
 | M01-P03 | App shell & navigation (iOS/macOS) | ⬜ |
 | M01-P04 | Design system review & snapshot previews | ⬜ |
@@ -87,27 +91,27 @@ Apply user textures to sprites/characters (SKWarpGeometry, masks), Face Raiders-
 | M06-P03 | Character rigs per template | ⬜ |
 | M06-P04 | Visual QA & tests | ⬜ |
 
-## M07 — Playback, Timeline & Local Audio
+## M07 — Reminders & Local Notifications
 
-Play/pause/scrub, timeline, bundled or user-imported local audio (AVFoundation).
+Reminders stored on the device and fired by local notifications (UserNotifications, no push, no server); opening a reminder plays its character animation.
 
 | Prompt | Scope | Status |
 |---|---|---|
-| M07-P01 | Playback controller | ⬜ |
-| M07-P02 | Timeline UI | ⬜ |
-| M07-P03 | Local audio sync (AVFoundation) | ⬜ |
-| M07-P04 | Playback tests | ⬜ |
+| M07-P01 | On-device reminder storage (`ReminderRepository`) & reminder editor screens | ⬜ |
+| M07-P02 | Local notifications (`ReminderScheduler`), permission flow | ⬜ |
+| M07-P03 | Notification → open the app → play the reminder's animation (+ bundled sound) | ⬜ |
+| M07-P04 | Launch reconciliation (orphan / missing events) & notification tests | ⬜ |
 
-## M08 — MVP Integration & Offline Export — 🎯 MVP
+## M08 — MVP Integration: Animated Reminders — 🎯 MVP
 
-End-to-end flow: photo → mapping → template → playback → export video/image offline (AVAssetWriter). MVP TARGET.
+End-to-end flow: photo → character → template → reminder → local notification → animated playback, fully offline. MVP TARGET.
 
 | Prompt | Scope | Status |
 |---|---|---|
 | M08-P01 | End-to-end flow integration | ⬜ |
-| M08-P02 | Offline video export (AVAssetWriter) | ⬜ |
-| M08-P03 | Project save/load | ⬜ |
-| M08-P04 | MVP verification & TestFlight build | ⬜ |
+| M08-P02 | Playback controls & local audio (AVFoundation) | ⬜ |
+| M08-P03 | Share an animation as a video, offline (AVAssetWriter) | ⬜ |
+| M08-P04 | MVP verification (TestFlight only when the owner allows sending to Apple) | ⬜ |
 
 ## M09 — Template Library Expansion
 
@@ -122,12 +126,12 @@ More templates, template picker, per-template options.
 
 ## M10 — Accessibility, Localization & Polish
 
-VoiceOver, Dynamic Type, Reduce Motion, Italian/English localization, visual polish.
+VoiceOver, Dynamic Type, Reduce Motion, review of the English/Italian translations, visual polish.
 
 | Prompt | Scope | Status |
 |---|---|---|
 | M10-P01 | Accessibility audit & fixes | ⬜ |
-| M10-P02 | Localization (it, en) | ⬜ |
+| M10-P02 | Localization review & completeness (en, it) | ⬜ |
 | M10-P03 | Visual & motion polish | ⬜ |
 | M10-P04 | Polish review | ⬜ |
 
