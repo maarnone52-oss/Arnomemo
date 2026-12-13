@@ -1,0 +1,78 @@
+import CoreGraphics
+import Foundation
+import Observation
+import ArnomemoDiagnostics
+import ArnomemoPhotos
+
+/// A photo accepted in this session (kept in memory; saving arrives in M02-P02).
+struct ImportedPhoto: Identifiable {
+    let id: UUID
+    let data: Data
+    let format: PhotoFormat
+    let pixelWidth: Int
+    let pixelHeight: Int
+    /// Small preview made once at import (never the full image in lists).
+    let thumbnail: CGImage?
+}
+
+/// A photo that was not imported, with its permanent error code.
+struct PhotoRejection: Identifiable, Sendable {
+    let id = UUID()
+    let error: PhotoImportError
+    var code: String { error.code.description }
+}
+
+/// Imports picked photos: reads them, applies the import policy and keeps
+/// the accepted ones. Owned by the App (above the shell) and passed through
+/// the environment, so it survives layout changes.
+@Observable
+@MainActor
+final class PhotoImportModel {
+    private(set) var photos: [ImportedPhoto] = []
+    /// Rejections from the most recent import only.
+    private(set) var rejections: [PhotoRejection] = []
+
+    private let logger: any EventLogger
+    private let policy: PhotoImportPolicy
+
+    init(logger: any EventLogger, policy: PhotoImportPolicy = .standard) {
+        self.logger = logger
+        self.policy = policy
+    }
+
+    func importPhotos(_ items: [Data]) {
+        rejections = []
+        for data in items {
+            do {
+                let candidate = try PhotoMetadataReader.candidate(from: data)
+                let format = try policy.validate(candidate)
+                photos.append(ImportedPhoto(
+                    id: UUID(), data: data, format: format,
+                    pixelWidth: candidate.pixelWidth, pixelHeight: candidate.pixelHeight,
+                    thumbnail: PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
+                ))
+                logger.log(LogEvent(level: .info, category: .characters, name: "photo.import_accepted",
+                                    metadata: ["format": .public(format.rawValue)]))
+            } catch {
+                rejections.append(PhotoRejection(error: error))
+                logger.log(LogEvent(level: .notice, category: .characters, name: "photo.import_rejected",
+                                    metadata: ["code": .public(error.code.description)]))
+            }
+        }
+    }
+
+    /// Records a picked item that could not even be loaded (e.g. the picker
+    /// failed to deliver its data).
+    func recordUnreadable() {
+        rejections.append(PhotoRejection(error: .unreadable))
+        logger.log(LogEvent(level: .notice, category: .characters, name: "photo.import_rejected",
+                            metadata: ["code": .public(PhotoImportError.unreadable.code.description)]))
+    }
+
+    func remove(_ id: UUID) {
+        photos.removeAll { $0.id == id }
+    }
+
+    /// Clears messages before a new pick.
+    func clearRejections() { rejections = [] }
+}

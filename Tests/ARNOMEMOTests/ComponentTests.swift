@@ -11,6 +11,7 @@ struct ComponentTests {
         let sizes: [CGFloat] = [
             PrimaryButtonStyle.minimumHeight,
             DestructiveButtonStyle.minimumHeight,
+            SecondaryButtonStyle.minimumHeight,
             CircleIconButton.diameter,
             ArnoChip.minimumHeight,
         ]
@@ -49,6 +50,8 @@ struct ComponentTests {
         #expect(!LaunchOptions(arguments: ["ARNOMEMO", "-AppleLanguages", "(it)"]).showsComponentGallery)
         #expect(LaunchOptions(arguments: ["ARNOMEMO", "-ArnoComponentGallery", "-ArnoGalleryBottom"]).galleryStartsAtBottom)
         #expect(!LaunchOptions(arguments: ["ARNOMEMO", "-ArnoComponentGallery"]).galleryStartsAtBottom)
+        #expect(LaunchOptions(arguments: ["ARNOMEMO", "-ArnoSamplePhotos"]).loadsSamplePhotos)
+        #expect(!LaunchOptions(arguments: ["ARNOMEMO"]).loadsSamplePhotos)
     }
 
     @Test("Photo frame tilt stays small")

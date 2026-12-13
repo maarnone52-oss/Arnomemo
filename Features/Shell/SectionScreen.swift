@@ -29,11 +29,7 @@ struct SectionScreen: View {
                 message: "Your reminders will appear here, each one performed by a character. Creating them arrives with milestone M07."
             )
         case .characters:
-            EmptyState(
-                systemImage: AppSection.characters.systemImage,
-                title: "No characters yet",
-                message: "You will build characters from your own photos, which stay on this device. Photo import arrives with milestone M02."
-            )
+            CharactersContent()
         case .animations:
             EmptyState(
                 systemImage: AppSection.animations.systemImage,

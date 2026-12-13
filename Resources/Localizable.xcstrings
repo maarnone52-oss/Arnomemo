@@ -32,6 +32,26 @@
       },
       "extractionState": "manual"
     },
+    "Add photos": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi foto"
+          }
+        }
+      }
+    },
+    "Add photos from your library or from your files. They stay on this device.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi foto dalla tua libreria o dai tuoi file. Restano su questo dispositivo."
+          }
+        }
+      }
+    },
     "Add reminder": {
       "localizations": {
         "it": {
@@ -109,6 +129,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Personaggi"
+          }
+        }
+      }
+    },
+    "Choose from files": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli dai file"
           }
         }
       }
@@ -260,12 +290,12 @@
         }
       }
     },
-    "No characters yet": {
+    "No photos yet": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ancora nessun personaggio"
+            "value": "Ancora nessuna foto"
           }
         }
       }
@@ -286,6 +316,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nessuna"
+          }
+        }
+      }
+    },
+    "Only JPEG, HEIC and PNG photos can be added.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si possono aggiungere solo foto JPEG, HEIC e PNG."
+          }
+        }
+      }
+    },
+    "Photo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        }
+      }
+    },
+    "Photos": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        }
+      }
+    },
+    "Photos are not saved yet: saving arrives with the next step (M02-P02).": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le foto non sono ancora salvate: il salvataggio arriva con il prossimo passo (M02-P02)."
           }
         }
       }
@@ -384,6 +454,16 @@
       },
       "extractionState": "manual"
     },
+    "Remove photo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi foto"
+          }
+        }
+      }
+    },
     "Rows": {
       "localizations": {
         "it": {
@@ -478,6 +558,46 @@
       },
       "extractionState": "manual"
     },
+    "This file could not be read as a photo.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file non si può leggere come foto."
+          }
+        }
+      }
+    },
+    "This photo is larger than 50 MB.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa foto supera i 50 MB."
+          }
+        }
+      }
+    },
+    "This photo is too large (over 12,000 pixels on a side).": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa foto è troppo grande (oltre 12.000 pixel su un lato)."
+          }
+        }
+      }
+    },
+    "This photo is too small (under 64 pixels on a side).": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa foto è troppo piccola (meno di 64 pixel su un lato)."
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "it": {
@@ -526,16 +646,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scrivi il testo del promemoria."
-          }
-        }
-      }
-    },
-    "You will build characters from your own photos, which stay on this device. Photo import arrives with milestone M02.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creerai i personaggi dalle tue foto, che restano su questo dispositivo. L'importazione delle foto arriva con la milestone M02."
           }
         }
       }

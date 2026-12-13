@@ -33,6 +33,21 @@ struct DestructiveButtonStyle: ButtonStyle {
     }
 }
 
+/// Secondary action: yellow text, no fill.
+struct SecondaryButtonStyle: ButtonStyle {
+    static let minimumHeight: CGFloat = 48
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(ArnoFont.headline)
+            .foregroundStyle(ArnoColor.accent.color)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: Self.minimumHeight)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
 /// Round yellow icon button (e.g. "+" to add). An accessibility label is
 /// required because the button shows only a symbol.
 struct CircleIconButton: View {

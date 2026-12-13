@@ -94,6 +94,8 @@ jobs:
           shot launch-it it large "" 0.4
           shot reminders-en en large "-ArnoSection reminders"
           shot settings-it it large "-ArnoSection settings"
+          shot characters-en en large "-ArnoSection characters"
+          shot characters-it-photos it large "-ArnoSection characters -ArnoSamplePhotos" 8
           shot gallery-en en large "-ArnoComponentGallery"
           shot gallery-it-axxxl it accessibility-extra-extra-extra-large "-ArnoComponentGallery"
           shot gallery-it-axxxl-bottom it accessibility-extra-extra-extra-large "-ArnoComponentGallery -ArnoGalleryBottom"

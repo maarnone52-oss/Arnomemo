@@ -24,6 +24,7 @@ enum ArnoComponentColors {
         Pair(name: "primary button", foreground: .inkOnLight, background: .accent),
         Pair(name: "destructive button", foreground: .danger, background: .background),
         Pair(name: "destructive button on surface", foreground: .danger, background: .surface),
+        Pair(name: "secondary button", foreground: .accent, background: .background),
         Pair(name: "icon button", foreground: .inkOnLight, background: .accent),
         Pair(name: "row title", foreground: .textPrimary, background: .surface),
         Pair(name: "row subtitle", foreground: .textSecondary, background: .surface),
@@ -47,10 +48,13 @@ struct LaunchOptions {
     let galleryStartsAtBottom: Bool
     /// `-ArnoSection <id>` opens a given section (CI screenshots).
     let startSection: AppSection?
+    /// `-ArnoSamplePhotos` imports drawn sample photos at launch (CI screenshots, debug builds).
+    let loadsSamplePhotos: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         showsComponentGallery = arguments.contains("-ArnoComponentGallery")
         galleryStartsAtBottom = arguments.contains("-ArnoGalleryBottom")
         startSection = LaunchOptions.section(in: arguments)
+        loadsSamplePhotos = arguments.contains("-ArnoSamplePhotos")
     }
 }

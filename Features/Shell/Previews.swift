@@ -1,4 +1,5 @@
 import SwiftUI
+import ArnomemoDiagnostics
 
 // Xcode canvas previews ("snapshot previews") of the shell, sections and
 // gallery in English, Italian and accessibility text sizes. No effect at run
@@ -7,10 +8,12 @@ import SwiftUI
 
 #Preview("Shell · English") {
     AppShell(startSection: .reminders)
+        .environment(PhotoImportModel(logger: NullLogger()))
 }
 
 #Preview("Shell · Italiano") {
     AppShell(startSection: .characters)
+        .environment(PhotoImportModel(logger: NullLogger()))
         .environment(\.locale, Locale(identifier: "it"))
 }
 
@@ -28,6 +31,7 @@ import SwiftUI
                 .tabItem { Label(section.title, systemImage: section.systemImage) }
         }
     }
+    .environment(PhotoImportModel(logger: NullLogger()))
     .preferredColorScheme(.dark)
 }
 
@@ -43,5 +47,6 @@ import SwiftUI
 
 #Preview("iPad sidebar · Italiano", traits: .landscapeLeft) {
     AppShell(startSection: .settings)
+        .environment(PhotoImportModel(logger: NullLogger()))
         .environment(\.locale, Locale(identifier: "it"))
 }

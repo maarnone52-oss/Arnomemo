@@ -7,6 +7,9 @@ import ArnomemoDiagnostics
 /// See `Documentation/ARCHITECTURE.md` for the permanent constraints.
 @main
 struct ArnomemoApp: App {
+    /// App-level state, owned above the shell (survives iPad layout changes).
+    @State private var photoImport = PhotoImportModel(logger: OSLogEventLogger())
+
     init() {
         OSLogEventLogger().log(LogEvent(
             level: .notice,
@@ -23,6 +26,14 @@ struct ArnomemoApp: App {
                 ComponentGallery(startsAtBottom: options.galleryStartsAtBottom)
             } else {
                 AppShell(startSection: options.startSection)
+                    .environment(photoImport)
+                    #if DEBUG
+                    .task {
+                        if options.loadsSamplePhotos, photoImport.photos.isEmpty {
+                            photoImport.importPhotos(SamplePhotos.make())
+                        }
+                    }
+                    #endif
                     #if os(macOS)
                     .frame(minWidth: ArnoLayout.macMinimumWindow.width, minHeight: ArnoLayout.macMinimumWindow.height)
                     #endif
