@@ -249,6 +249,23 @@ as the instant-print border, commented where used).
   `L10n.string(_:)`. `verify_foundation.py` fails CI if any entry lacks an
   Italian translation or a milestone title is missing.
 
+### Components (M01-P02)
+
+`Features/DesignSystem/Components/`: `PrimaryButtonStyle`,
+`DestructiveButtonStyle`, `CircleIconButton` (label required, grows with
+Dynamic Type), `arnoCard()`, `ArnoRow` (stacks vertically at accessibility
+sizes), `ArnoChip` (`.isSelected` trait), `SectionLabel` (header trait),
+`InlineError`, `PhotoFrame`; toggles are the system `Toggle` tinted with
+`support`. `FlowRow` wraps chips. Accessibility baseline in
+`Features/DesignSystem/Accessibility.swift`: 44 pt targets,
+`ArnoAccessibility.animation(_:reduceMotion:)`, and `ArnoComponentColors`
+(every pair is contrast-tested).
+
+A development-only **component gallery** (`-ArnoComponentGallery`, plus
+`-ArnoGalleryBottom`) shows every component; the CI screenshot job (manual
+runs) captures it in English and in Italian at the largest accessibility
+text size. Screenshots are kept in `Documentation/Screenshots/`.
+
 ## M01 readiness (decided in M00-P04)
 
 | Topic | Decision |

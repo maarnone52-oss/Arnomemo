@@ -5,6 +5,43 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M01-P02 Reusable Components & Accessibility Baseline
+
+**Branch:** `milestone/01-design-system`
+**Status:** ✅ PASS
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M01-P02-components-accessibility.md`.
+* TDD: first RED run 49116098364 did not compile (component statics are
+  main-actor isolated in Swift 6; tests moved to `@MainActor`); RED run
+  49116317149 failed as expected (6 tests, 9 issues). GREEN run 49116679900.
+* Review (independent subagent): "with fixes". Fixed: `FlowRow` now wraps
+  items wider than a line; the "+" button grows with Dynamic Type; gallery
+  uses one enum instead of parallel arrays (verify-script special case
+  removed); second AX-size screenshot of the lower gallery; dead trait call,
+  test-only extension, caption line limit and unused parameter removed;
+  toggle tint added to the contrast pairs. Kept by design: the development
+  screen keeps its own approved print (plan updated).
+* Backlog from review: toggles in real lists must be labelled with the row
+  title (M07); render-based size tests (`ImageRenderer`) if components grow;
+  the catalog-check regex is an allowlist — extend it with new components.
+
+### Done
+* Components and accessibility helpers (see ARCHITECTURE › Components).
+* Component gallery + launch arguments; 17 new catalog entries (en/it).
+* App test count 33 (7 new component tests).
+
+### Verification (observed)
+* GitHub Actions run 49117894256 (manual, with screenshots): Linux package
+  68/68; macOS package 68/68 + app **33/33**, TEST SUCCEEDED; iOS device
+  BUILD SUCCEEDED; iOS Simulator app **33/33**; screenshots job success.
+* Screenshots reviewed (`Documentation/Screenshots/M01-P02-*.png`): gallery
+  in English at default size matches the approved preview; Italian at
+  accessibility XXXL — title, chips, row, "+" button, primary and
+  destructive buttons and the error message all wrap without clipping.
+
+---
+
 ## 2026-12-13 — M01-P01 Design Tokens & String Catalog
 
 **Branch:** `milestone/01-design-system` (from f7d5a1b)
