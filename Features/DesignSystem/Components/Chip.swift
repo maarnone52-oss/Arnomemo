@@ -28,7 +28,6 @@ struct ArnoChip: View {
                 .background((isSelected ? ArnoColor.accent : ArnoColor.surfaceRaised).color, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityRemoveTraits(isSelected ? [] : .isSelected)
         .accessibilityAddTraits(Self.traits(isSelected: isSelected))
     }
 }

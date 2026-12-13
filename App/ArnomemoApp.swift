@@ -19,7 +19,7 @@ struct ArnomemoApp: App {
     var body: some Scene {
         WindowGroup {
             if LaunchOptions().showsComponentGallery {
-                ComponentGallery()
+                ComponentGallery(startsAtBottom: LaunchOptions().galleryStartsAtBottom)
             } else {
                 DevelopmentScreen(info: .current)
             }

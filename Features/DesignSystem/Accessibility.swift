@@ -32,6 +32,7 @@ enum ArnoComponentColors {
         Pair(name: "section label", foreground: .textSecondary, background: .background),
         Pair(name: "inline error", foreground: .danger, background: .surface),
         Pair(name: "photo frame caption", foreground: .inkOnLight, background: .paper),
+        Pair(name: "toggle on tint", foreground: .support, background: .surface),
     ]
 }
 
@@ -39,8 +40,11 @@ enum ArnoComponentColors {
 struct LaunchOptions {
     /// `-ArnoComponentGallery` opens the component gallery (used by CI screenshots).
     let showsComponentGallery: Bool
+    /// `-ArnoGalleryBottom` starts the gallery scrolled to the end.
+    let galleryStartsAtBottom: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         showsComponentGallery = arguments.contains("-ArnoComponentGallery")
+        galleryStartsAtBottom = arguments.contains("-ArnoGalleryBottom")
     }
 }

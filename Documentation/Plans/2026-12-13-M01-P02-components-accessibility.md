@@ -18,7 +18,7 @@
 | `ArnoChip` | animation / character chips (selected = yellow) |
 | `SectionLabel` | "Avvisi", "Privacy" group labels |
 | `InlineError` | red message under a form field |
-| `PhotoFrame` | tilted paper frame for photos and characters (also used by the development screen) |
+| `PhotoFrame` | tilted paper frame for photos and characters (the development screen keeps its own approved print with the heavy wordmark; not migrated, by design) |
 | Toggle | system `Toggle` tinted with the support token (no custom control) |
 
 ## Accessibility baseline

@@ -47,12 +47,14 @@ struct ComponentTests {
         #expect(LaunchOptions(arguments: ["ARNOMEMO", "-ArnoComponentGallery"]).showsComponentGallery)
         #expect(!LaunchOptions(arguments: ["ARNOMEMO"]).showsComponentGallery)
         #expect(!LaunchOptions(arguments: ["ARNOMEMO", "-AppleLanguages", "(it)"]).showsComponentGallery)
+        #expect(LaunchOptions(arguments: ["ARNOMEMO", "-ArnoComponentGallery", "-ArnoGalleryBottom"]).galleryStartsAtBottom)
+        #expect(!LaunchOptions(arguments: ["ARNOMEMO", "-ArnoComponentGallery"]).galleryStartsAtBottom)
     }
 
     @Test("Photo frame tilt stays small")
     func photoFrame() {
-        #expect(abs(PhotoFrame.defaultTilt) <= 4)
-        #expect(PhotoFrame.defaultTilt != 0)
+        #expect(abs(PhotoFrameMetrics.tilt) <= 4)
+        #expect(PhotoFrameMetrics.tilt != 0)
     }
 
     @Test("Components can be constructed")

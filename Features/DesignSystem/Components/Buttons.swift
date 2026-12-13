@@ -36,7 +36,10 @@ struct DestructiveButtonStyle: ButtonStyle {
 /// Round yellow icon button (e.g. "+" to add). An accessibility label is
 /// required because the button shows only a symbol.
 struct CircleIconButton: View {
+    /// Diameter at the default text size; it grows with Dynamic Type so the
+    /// symbol never overflows the circle.
     static let diameter: CGFloat = 44
+    @ScaledMetric(relativeTo: .headline) private var scaledDiameter: CGFloat = CircleIconButton.diameter
 
     let systemImage: String
     let accessibilityLabel: LocalizedStringKey
@@ -53,7 +56,7 @@ struct CircleIconButton: View {
             Image(systemName: systemImage)
                 .font(ArnoFont.headline)
                 .foregroundStyle(ArnoColor.inkOnLight.color)
-                .frame(width: Self.diameter, height: Self.diameter)
+                .frame(width: max(Self.diameter, scaledDiameter), height: max(Self.diameter, scaledDiameter))
                 .background(ArnoColor.accent.color, in: Circle())
         }
         .buttonStyle(.plain)

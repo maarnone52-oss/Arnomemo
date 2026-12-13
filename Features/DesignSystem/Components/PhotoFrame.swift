@@ -21,7 +21,6 @@ struct PhotoFrame<Content: View>: View {
                 Text(caption)
                     .font(ArnoFont.headline)
                     .foregroundStyle(ArnoColor.inkOnLight.color)
-                    .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .padding(.vertical, ArnoSpacing.m)
             }
@@ -37,8 +36,4 @@ struct PhotoFrame<Content: View>: View {
 enum PhotoFrameMetrics {
     /// Degrees; small so the frame never looks broken.
     static let tilt: Double = -2.5
-}
-
-extension PhotoFrame where Content == EmptyView {
-    static var defaultTilt: Double { PhotoFrameMetrics.tilt }
 }

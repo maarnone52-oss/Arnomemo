@@ -94,6 +94,7 @@ jobs:
           shot development-it it large ""
           shot gallery-en en large "-ArnoComponentGallery"
           shot gallery-it-axxxl it accessibility-extra-extra-extra-large "-ArnoComponentGallery"
+          shot gallery-it-axxxl-bottom it accessibility-extra-extra-extra-large "-ArnoComponentGallery -ArnoGalleryBottom"
           ls -la screenshots
       - name: Print screenshots as text (for agents that cannot download artifacts)
         run: |

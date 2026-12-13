@@ -146,8 +146,6 @@ if catalog_path.is_file():
     literal_re = re.compile(
         r'(?:\b(?:Text|Label|LocalizedStringKey|SectionLabel|InlineError|Button|Toggle|ArnoChip)\s*\(\s*'
         r'|\b(?:label|title|subtitle|caption|accessibilityLabel):\s*)"((?:[^"\\]|\\.)+)"')
-    # Plain string arrays used as keys, e.g. `let animations: [LocalizedStringKey] = ["Wave", …]`.
-    key_array_re = re.compile(r'\[LocalizedStringKey\]\s*=\s*\[([^\]]*)\]')
     ui_files = [f for d in ("App", "Features") for f in (ROOT / d).rglob("*.swift")]
     def code_only(text):
         return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
@@ -155,8 +153,6 @@ if catalog_path.is_file():
     for f in ui_files:
         code = code_only(f.read_text(encoding="utf-8"))
         used |= set(literal_re.findall(code))
-        for group in key_array_re.findall(code):
-            used |= set(re.findall(r'"([^"]+)"', group))
     used |= {OFFLINE_SUMMARY, APP_SUBTITLE} | set(PLATFORM_NAMES)
     not_in_catalog = sorted(k for k in used if k not in strings and "\\(" not in k)
     check(not not_in_catalog, f"all {len(used)} UI strings are in the catalog" + (f" -> missing {not_in_catalog}" if not_in_catalog else ""))

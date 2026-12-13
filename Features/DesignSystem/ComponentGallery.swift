@@ -1,18 +1,20 @@
 import SwiftUI
 
 /// Development-only page that shows every design-system component.
-/// Opened with the launch argument `-ArnoComponentGallery` (CI screenshots).
+/// Opened with the launch argument `-ArnoComponentGallery` (CI screenshots);
+/// `-ArnoGalleryBottom` scrolls to the end so a second screenshot shows the
+/// lower components at large text sizes.
 struct ComponentGallery: View {
-    @State private var animation = "Wave"
+    var startsAtBottom = false
+
+    @State private var animation = GalleryAnimation.wave
     @State private var active = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private let animations: [LocalizedStringKey] = ["Wave", "Jump", "Spin", "Applause"]
-    private let animationKeys = ["Wave", "Jump", "Spin", "Applause"]
 
     var body: some View {
         ZStack {
             ArnoColor.background.color.ignoresSafeArea()
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
                     Text("Component gallery")
@@ -23,8 +25,8 @@ struct ComponentGallery: View {
                     // Live preview first, the controls that change it below
                     // (owner rule for live-adjusting controls).
                     SectionLabel("Preview")
-                    PhotoFrame(caption: LocalizedStringKey(animation)) {
-                        GalleryStage(animation: animation, reduceMotion: reduceMotion)
+                    PhotoFrame(caption: animation.title) {
+                        GalleryStage(animation: animation)
                             .aspectRatio(4 / 3, contentMode: .fit)
                     }
                     .frame(maxWidth: 320)
@@ -33,10 +35,10 @@ struct ComponentGallery: View {
 
                     SectionLabel("Animation")
                     FlowRow {
-                        ForEach(Array(animationKeys.enumerated()), id: \.offset) { index, key in
-                            ArnoChip(animations[index], isSelected: animation == key) {
+                        ForEach(GalleryAnimation.allCases) { item in
+                            ArnoChip(item.title, isSelected: animation == item) {
                                 withAnimation(ArnoAccessibility.animation(.easeInOut(duration: 0.2), reduceMotion: reduceMotion)) {
-                                    animation = key
+                                    animation = item
                                 }
                             }
                         }
@@ -63,21 +65,34 @@ struct ComponentGallery: View {
 
                     SectionLabel("Error")
                     InlineError("Write the reminder text.")
+                        .id(GalleryAnchor.bottom)
                 }
                 .frame(maxWidth: 560)
                 .padding(ArnoSpacing.xl)
                 .frame(maxWidth: .infinity)
+            }
+            .onAppear {
+                if startsAtBottom { proxy.scrollTo(GalleryAnchor.bottom, anchor: .bottom) }
+            }
             }
         }
         .preferredColorScheme(.dark)
     }
 }
 
+private enum GalleryAnchor: Hashable { case bottom }
+
+enum GalleryAnimation: String, CaseIterable, Identifiable {
+    case wave = "Wave", jump = "Jump", spin = "Spin", applause = "Applause"
+    var id: Self { self }
+    /// Catalog key (entries marked `extractionState: manual`).
+    var title: LocalizedStringKey { LocalizedStringKey(rawValue) }
+}
+
 /// Static stage for the preview: sky, sun and a face-like circle whose
 /// position depends on the selected animation (no movement needed).
 private struct GalleryStage: View {
-    let animation: String
-    let reduceMotion: Bool
+    let animation: GalleryAnimation
 
     var body: some View {
         Canvas { context, size in
@@ -88,7 +103,7 @@ private struct GalleryStage: View {
             var ground = Path()
             ground.addRect(CGRect(x: 0, y: h * 0.78, width: w, height: h * 0.22))
             context.fill(ground, with: .color(ArnoColor.support.color))
-            let lift: CGFloat = animation == "Jump" ? 0.18 : 0
+            let lift: CGFloat = animation == .jump ? 0.18 : 0
             let face = CGRect(x: w * 0.38, y: h * (0.42 - lift), width: w * 0.24, height: w * 0.24)
             context.fill(Path(ellipseIn: face), with: .color(ArnoColor.paper.color))
         }
@@ -103,7 +118,7 @@ struct FlowRow: Layout {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, maxX: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = Self.size(of: view, maxWidth: width)
             if x > 0, x + size.width > width { x = 0; y += lineHeight + spacing; lineHeight = 0 }
             x += size.width + spacing
             maxX = max(maxX, x - spacing)
@@ -115,11 +130,18 @@ struct FlowRow: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, lineHeight: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            let size = Self.size(of: view, maxWidth: bounds.width)
             if x > bounds.minX, x + size.width > bounds.maxX { x = bounds.minX; y += lineHeight + spacing; lineHeight = 0 }
             view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
             x += size.width + spacing
             lineHeight = max(lineHeight, size.height)
         }
+    }
+
+    /// Ideal size, but never wider than a line: long items wrap their text.
+    private static func size(of view: LayoutSubview, maxWidth: CGFloat) -> CGSize {
+        let ideal = view.sizeThatFits(.unspecified)
+        guard ideal.width > maxWidth, maxWidth.isFinite else { return ideal }
+        return view.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
     }
 }
