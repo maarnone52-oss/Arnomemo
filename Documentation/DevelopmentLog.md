@@ -5,6 +5,45 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M02-P02 Local Photo Storage
+
+**Branch:** `milestone/02-photo-library`
+**Status:** ✅ PASS
+**Owner decision:** photos are stored **without location** ("Si, no gps").
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M02-P02-photo-storage.md`.
+* CI now runs every test step even after an earlier one fails, so RED shows
+  package and app failures together.
+* TDD: RED run 49156436560 — app: 7 new/updated tests failed as expected;
+  package: a test did not compile (key-path argument inside `#expect`, a
+  macro limitation) and was rewritten. GREEN run 49158098797: one macOS
+  failure — backup exclusion read back as false from a temporary folder.
+  Investigated: same result from Application Support (run 49159051609);
+  hypothesis "on macOS the exclusion is an extended attribute and reading it
+  back via URL values needs Time Machine" confirmed by checking the
+  attribute (run 49159903357, green).
+* Review (independent subagent): "with fixes". Fixed with tests: location in
+  XMP/IPTC now detected and removed (new test with XMP-only GPS and an IPTC
+  city), refusal `PHO-006` instead of storing a location; launch-loading race
+  removed (model "busy", imports load first); one photo at a time (memory);
+  thumbnails saved to disk; damaged index rebuilt from files; FilePhotoLibrary
+  run through the library contract steps; `.notFound` on remove drops the
+  item. One Swift 6 compile error (non-Sendable static array) fixed.
+
+### Verification (observed)
+* GitHub Actions run 49162430666 (manual, with screenshots): Linux package
+  80/80; macOS package 80/80 + app **61/61**; iOS device BUILD SUCCEEDED;
+  iOS Simulator app **62/62**; screenshots success.
+* Screenshots (`Documentation/Screenshots/M02-P02-*.png`): Italian, four
+  sample photos saved with "Salvate solo su questo dispositivo, senza
+  posizione"; **after relaunching without sample photos, the same four
+  photos are still there** (persistence on the simulator).
+* Not verified: real iPhone HEIC/Live Photos (location removal on real
+  camera files), real Time Machine/iCloud behaviour.
+
+---
+
 ## 2026-12-13 — M02-P01 Photo Import
 
 **Branch:** `milestone/02-photo-library` (from `main` = 30107ac)

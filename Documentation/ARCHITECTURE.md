@@ -74,7 +74,7 @@ added the cross-cutting **Diagnostics** root module.
 | **Scheduling** | `ArnomemoScheduling` | `ReminderScheduler` contract (schedule / cancel / list), `SchedulingError`, `ReminderLifecycle` (keeps stored records and scheduled events consistent, logs outcomes) | Diagnostics, Domain, Persistence |
 | **Template Catalog** | `ArnomemoTemplates` | `TemplateDescriptor` (frame rate, frame count), `TemplateCatalog` contract, errors | Diagnostics, Domain |
 | **Character Editor** | `ArnomemoCharacters` | `CharacterLibrary` contract (read access to user characters), errors. The editor UI and texture storage come in M03 | Diagnostics, Domain |
-| **Photos** (M02-P01) | `ArnomemoPhotos` | `PhotoFormat` (JPEG, HEIC, HEIF, PNG), `PhotoCandidate`, `PhotoImportPolicy` (≤ 50 MB, sides 64…12 000 px), `PhotoImportError` (`PHO-001…005`) | Diagnostics, Domain |
+| **Photos** (M02-P01/P02) | `ArnomemoPhotos` | `PhotoFormat` (JPEG, HEIC, HEIF, PNG), `PhotoCandidate`, `PhotoImportPolicy` (≤ 50 MB, sides 64…12 000 px), `PhotoImportError` (`PHO-001…006`); `PhotoID`, `StoredPhoto`, `NewPhoto`, `PhotoLibrary` contract, `PhotoLibraryError` (`PHL-001…004`) | Diagnostics, Domain |
 | **Animation Engine** | `ArnomemoAnimation` | `AnimationRequest`, `PlaybackState`, deterministic `PlaybackStateMachine`, `FrameClock`, `AnimationPlayer` contract | Diagnostics, Domain, Templates |
 | **Platform Integration** | app `Platform/` | Real implementations of the contracts using Apple frameworks (notifications, SwiftData/files, SpriteKit, PhotosUI). So far: `OSLogEventLogger` (M00-P03) | any ArnomemoKit module + Apple frameworks |
 | **UI** | app `App/`, `Features/` | SwiftUI screens and view state; talks only to contracts | any ArnomemoKit module + Platform |
@@ -156,7 +156,8 @@ error payload. Codes are permanent: never renumber or reuse one.
 | TPL | `TemplateValidationError` / `TemplateCatalogError` | 001 empty name · 002 frame rate · 003 frame count / 101 not found · 102 unreadable |
 | CHR | `CharacterLibraryError` | 001 not found · 002 unreadable |
 | ANI | `AnimationError` | 001 nothing loaded · 002 invalid transition · 003 frame out of range |
-| PHO | `PhotoImportError` | 001 unsupported format · 002 file too large · 003 image too small · 004 image too large · 005 unreadable |
+| PHO | `PhotoImportError` | 001 unsupported format · 002 file too large · 003 image too small · 004 image too large · 005 unreadable · 006 location could not be removed |
+| PHL | `PhotoLibraryError` | 001 not found · 002 storage unavailable · 003 corrupted · 004 duplicate |
 
 ### Identifiers (M00-P03)
 
@@ -299,8 +300,30 @@ above the shell, because an iPad width change rebuilds the layout.
   off the main thread; buttons are disabled with a progress indicator.
 * Logs: `photo.import_accepted` (format) and `photo.import_rejected` (code)
   only — never image data, names, paths or locations.
-* Photos stay **in memory only** until M02-P02 (storage). Debug builds accept
-  `-ArnoSamplePhotos` (drawn squares) for CI screenshots.
+* Debug builds accept `-ArnoSamplePhotos` (drawn squares) for CI screenshots.
+
+## Photo storage (M02-P02)
+
+* **No location is ever stored** (owner decision, 2026-12-13).
+  `Platform/PhotoSanitizer` removes the EXIF GPS block, XMP `exif:GPS*` tags
+  and IPTC/XMP place fields (city, state, country, sub-location, location
+  created/shown). Lossless copy first; otherwise the image is re-written.
+  The result is re-checked; if a location remains, the photo is refused
+  (`PHO-006`). Photos without location are stored byte for byte.
+* `Platform/FilePhotoLibrary` (actor, one instance per folder):
+  `Application Support/Photos/<id>.<ext>`, `<id>.thumb.jpg`, `index.json`;
+  atomic writes; iOS file protection "until first unlock"; folder excluded
+  from iCloud/Time Machine backup; a damaged index is set aside and rebuilt
+  from the photo files. Duplicates are refused by SHA-256 of the saved
+  (location-free) bytes (`PHL-004`).
+* `PhotoImportModel` loads saved photos (with saved thumbnails) at launch,
+  imports one photo at a time (low memory), and is "busy" while loading or
+  saving so adding and removing cannot race. No photo bytes are kept in
+  memory after saving.
+* Known limits (backlog): orphan files after a crash mid-write are not swept;
+  re-writing drops HEIC auxiliary images (depth/gain map) and re-compresses
+  at 95 % (only when the lossless copy is impossible); the same photo with
+  and without location counts as two; rejections are not grouped.
 
 ## M02 readiness (recorded in M01-P04)
 

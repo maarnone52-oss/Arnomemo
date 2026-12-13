@@ -43,7 +43,7 @@ Import photos with PhotosPicker / file importer, store them locally, browse them
 | Prompt | Scope | Status |
 |---|---|---|
 | M02-P01 | Photo import (PhotosPicker, file importer) | ✅ |
-| M02-P02 | Local storage model (app container) | ⬜ |
+| M02-P02 | Local storage model (app container) | ✅ |
 | M02-P03 | Library browser UI | ⬜ |
 | M02-P04 | Import edge cases, memory limits, tests | ⬜ |
 
