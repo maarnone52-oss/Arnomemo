@@ -87,8 +87,16 @@ struct PhotoStorageTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         _ = try await FilePhotoLibrary(folder: folder).all()
         let fresh = URL(fileURLWithPath: folder.path, isDirectory: true) // no cached values
+        #if os(macOS)
+        // On macOS the exclusion is stored as an extended attribute; reading it
+        // back through URL resource values depends on Time Machine being set up
+        // (it is not on CI machines), so check the attribute itself.
+        let names = extendedAttributeNames(fresh.path)
+        #expect(names.contains("com.apple.metadata:com_apple_backup_excludeItem"), "attributes: \(names)")
+        #else
         let values = try fresh.resourceValues(forKeys: [.isExcludedFromBackupKey])
         #expect(values.isExcludedFromBackup == true)
+        #endif
     }
 
     @Test("Imported photos are saved without GPS and come back after a restart")
@@ -123,3 +131,13 @@ struct PhotoStorageTests {
         #expect(model.rejections.map(\.code) == ["PHL-004"])
     }
 }
+
+#if os(macOS)
+func extendedAttributeNames(_ path: String) -> [String] {
+    let size = listxattr(path, nil, 0, 0)
+    guard size > 0 else { return [] }
+    var buffer = [CChar](repeating: 0, count: size)
+    guard listxattr(path, &buffer, size, 0) == size else { return [] }
+    return buffer.split(separator: 0).map { String(decoding: $0.map { UInt8(bitPattern: $0) }, as: UTF8.self) }
+}
+#endif
