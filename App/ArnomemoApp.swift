@@ -23,6 +23,9 @@ struct ArnomemoApp: App {
                 ComponentGallery(startsAtBottom: options.galleryStartsAtBottom)
             } else {
                 AppShell(startSection: options.startSection)
+                    #if os(macOS)
+                    .frame(minWidth: 640, minHeight: 480)
+                    #endif
             }
         }
         #if os(macOS)

@@ -27,13 +27,22 @@ struct ShellTests {
         #expect(AppSection.default == .reminders)
     }
 
-    @Test("Tabs on a compact iPhone, sidebar on iPad and Mac")
+    @Test("Tabs on every iPhone (also Plus/Max in landscape), sidebar on a wide iPad and on Mac")
     func layoutRule() {
-        #expect(ShellLayout.style(sizeClass: .compact, isMac: false) == .tabs)
-        #expect(ShellLayout.style(sizeClass: nil, isMac: false) == .tabs)
-        #expect(ShellLayout.style(sizeClass: .regular, isMac: false) == .sidebar)
-        #expect(ShellLayout.style(sizeClass: .compact, isMac: true) == .sidebar)
-        #expect(ShellLayout.style(sizeClass: nil, isMac: true) == .sidebar)
+        #expect(ShellLayout.style(sizeClass: .compact, device: .phone) == .tabs)
+        #expect(ShellLayout.style(sizeClass: .regular, device: .phone) == .tabs)
+        #expect(ShellLayout.style(sizeClass: nil, device: .phone) == .tabs)
+        #expect(ShellLayout.style(sizeClass: .regular, device: .pad) == .sidebar)
+        #expect(ShellLayout.style(sizeClass: .compact, device: .pad) == .tabs)
+        #expect(ShellLayout.style(sizeClass: nil, device: .mac) == .sidebar)
+        #expect(ShellLayout.style(sizeClass: .compact, device: .mac) == .sidebar)
+    }
+
+    @Test("A stored section id falls back to the default when unknown")
+    func storedID() {
+        #expect(AppSection(storedID: "settings") == .settings)
+        #expect(AppSection(storedID: "removed-section") == .reminders)
+        #expect(AppSection(storedID: "") == .reminders)
     }
 
     @Test("-ArnoSection selects the start section")

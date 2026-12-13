@@ -32,7 +32,7 @@ struct SectionScreen: View {
             EmptyState(
                 systemImage: AppSection.characters.systemImage,
                 title: "No characters yet",
-                message: "You will build characters from your own photos. Photos stay on this device. This arrives with milestones M02 and M03."
+                message: "You will build characters from your own photos, which stay on this device. Photo import arrives with milestone M02."
             )
         case .animations:
             EmptyState(
@@ -70,6 +70,7 @@ struct EmptyState: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, ArnoSpacing.xxxl)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

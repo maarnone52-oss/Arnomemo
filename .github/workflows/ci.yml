@@ -97,7 +97,8 @@ jobs:
           shot gallery-it-axxxl-bottom it accessibility-extra-extra-extra-large "-ArnoComponentGallery -ArnoGalleryBottom"
           xcrun simctl ui "$SIM" content_size large
           # iPad: sidebar layout
-          IPAD=$(xcrun simctl list devices available | grep -m1 -oE 'iPad Pro[^(]*\(([A-F0-9-]+)\)' | grep -oE '[A-F0-9-]{36}')
+          IPAD=$(xcrun simctl list devices available | grep -E '^\s+iPad' | grep -m1 -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' || true)
+          if [ -z "$IPAD" ]; then echo "::error::No iPad simulator found"; exit 1; fi
           if [ -n "$IPAD" ]; then
             SIM="$IPAD"
             xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b

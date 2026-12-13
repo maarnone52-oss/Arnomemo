@@ -11,6 +11,10 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
 
     init?(id: String) { self.init(rawValue: id) }
 
+    /// Section for a value saved earlier; unknown values (e.g. a section that
+    /// no longer exists) fall back to the default.
+    init(storedID: String) { self = AppSection(id: storedID) ?? .default }
+
     var title: LocalizedStringKey {
         switch self {
         case .reminders: return LocalizedStringKey("Reminders")
@@ -34,13 +38,24 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
 /// Width class as the shell sees it (UIKit's size class is not on macOS).
 enum ShellSizeClass { case compact, regular }
 
-/// Decides between the iPhone tab bar and the iPad/Mac sidebar.
+/// Kind of device the shell runs on.
+enum ShellDevice { case phone, pad, mac }
+
+/// Decides between the tab bar and the sidebar.
+/// iPhones always use tabs (Plus/Max models report a regular width in
+/// landscape, but should not flip layout); iPads use the sidebar when wide
+/// and tabs in narrow Split View / Slide Over; the Mac always uses the sidebar.
+/// Rule for later milestones: keep navigation and editor state in models
+/// owned above the shell, because an iPad width change rebuilds the layout.
 enum ShellLayout {
     enum Style: Equatable { case tabs, sidebar }
 
-    static func style(sizeClass: ShellSizeClass?, isMac: Bool) -> Style {
-        if isMac { return .sidebar }
-        return sizeClass == .regular ? .sidebar : .tabs
+    static func style(sizeClass: ShellSizeClass?, device: ShellDevice) -> Style {
+        switch device {
+        case .mac: return .sidebar
+        case .phone: return .tabs
+        case .pad: return sizeClass == .regular ? .sidebar : .tabs
+        }
     }
 }
 
