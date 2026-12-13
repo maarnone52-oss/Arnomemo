@@ -2,12 +2,10 @@
 
 12 milestones (M00–M11) × 4 prompts = **48 prompts**. **MVP target: M08.**
 
-> **Alignment pending (M00-P02):** the owner's approved 12-milestone list is
-> not yet available in this repository (no Notion access from development
-> sessions). Titles M01–M11 below are still the M00-P01 *proposal*; the
-> M00-P02 scope already reflects the approved prompt. Replace the titles
-> (here and in `Core/Roadmap.swift`, kept in sync by
-> `Scripts/verify_foundation.py`) as soon as the approved list is supplied.
+Milestone titles M00–M11 were **approved by the owner on 2026-12-13**.
+Keep them in sync with `Core/Roadmap.swift` (checked by
+`Scripts/verify_foundation.py`).
+
 Every prompt must respect the permanent constraints in `ARCHITECTURE.md` (100% offline, native Swift, no AI/ML, no networking).
 
 Status legend: ✅ done · 🟡 partial · ⬜ planned
