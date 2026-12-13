@@ -19,7 +19,7 @@ Repository, multiplatform Xcode project, development screen, docs, smoke tests, 
 | M00-P01 | Foundation: project, folders, dev screen, docs | ✅ |
 | M00-P02 | Module boundaries & contracts (ArnomemoKit package, domain types, service protocols, test doubles) | ✅ |
 | M00-P03 | Core utilities: logging (on-device), errors, identifiers | ✅ |
-| M00-P04 | Foundation review & M01 readiness | ⬜ |
+| M00-P04 | Foundation review & M01 readiness | ✅ |
 
 ## M01 — Design System & App Shell
 

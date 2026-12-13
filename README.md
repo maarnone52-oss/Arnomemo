@@ -7,14 +7,17 @@ pick a photo, manually map part of it onto a character, and play it through
 deterministic animation templates. It works **100% offline**: no accounts,
 no cloud, no AI, no analytics.
 
-> Status: **M00-P01 — Project Foundation** (development screen only).
+> Status: **M00 — Project Foundation complete** (M00-P04). The app shows a
+> development screen; platform-independent modules, contracts and tests are
+> in `Packages/ArnomemoKit`. Next: **M01 — Design System & App Shell**.
 > MVP target: **M08**. See [Documentation/ROADMAP.md](Documentation/ROADMAP.md).
 
 ## Requirements
 
 * A Mac with **Xcode 16 or later** (macOS 14.5+). The project uses Xcode 16
   file-system synchronized groups and Swift Testing.
-* Runs on iOS/iPadOS 17+ and macOS 14+.
+* Runs on iOS/iPadOS 17+ and macOS 14+ (provisional minimums).
+* Nothing is signed or sent to Apple for now: CI builds are unsigned.
 
 ## Open and run
 
@@ -29,7 +32,13 @@ Command line:
 
 ```sh
 xcodebuild test -project ARNOMEMO.xcodeproj -scheme ARNOMEMO -destination 'platform=macOS'
-python3 Scripts/verify_foundation.py   # structure + offline-policy checks, no Xcode needed
+swift test --package-path Packages/ArnomemoKit   # module tests (also run on Linux in CI)
+python3 Scripts/verify_foundation.py             # structure, boundaries, offline policy; no Xcode needed
+```
+
+CI (GitHub Actions, development only) runs all of the above on every push
+to `milestone/**` branches: Linux package tests, macOS package + app tests,
+an unsigned iOS device build and iOS Simulator tests.
 ```
 
 ## Documentation
@@ -37,6 +46,9 @@ python3 Scripts/verify_foundation.py   # structure + offline-policy checks, no X
 * [Architecture & permanent constraints](Documentation/ARCHITECTURE.md)
 * [Roadmap — 12 milestones, 48 prompts](Documentation/ROADMAP.md)
 * [Development log](Documentation/DevelopmentLog.md)
+* [Plans](Documentation/Plans/) — one implementation plan per prompt
+* [Previews](Documentation/Previews/) — HTML previews approved by the owner
+  (dev tools only: they load web fonts and are never part of the app)
 * [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) — rules for AI coding agents
 
 ## License

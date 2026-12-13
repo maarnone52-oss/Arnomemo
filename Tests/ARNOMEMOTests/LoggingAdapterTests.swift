@@ -19,7 +19,7 @@ struct LoggingAdapterTests {
         let logger = OSLogEventLogger(subsystem: "it.arnone.arnomemo.tests")
         for level in LogLevel.allCases {
             logger.log(LogEvent(level: level, category: .app, name: "test.event",
-                                metadata: ["code": .public("SCH-001"), "title": .private("hidden")]))
+                                metadata: ["code": .public("SCH-001"), "note": .private("hidden")]))
         }
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ARNOMEMO
 
-/// Smoke tests for milestone M00-P01 (Swift Testing, Xcode 16+).
+/// Foundation smoke tests (Swift Testing, Xcode 16+).
 @Suite("M00 foundation smoke tests")
 struct FoundationSmokeTests {
 
@@ -47,13 +47,12 @@ struct FoundationSmokeTests {
         #expect(allPrompts.last == "M11-P04")
     }
 
-    @Test("MVP target is M08 and current step is M00-P03")
+    @Test("MVP target is M08 and the current step belongs to the current milestone")
     func milestoneTargets() {
         #expect(Roadmap.mvp.code == "M08")
         #expect(Roadmap.current.code == "M00")
         let info = AppInfo.make(infoDictionary: nil)
         #expect(info.milestone == Roadmap.current)
-        #expect(info.promptCode == "M00-P03")
         #expect(Roadmap.current.promptCodes.contains(info.promptCode))
     }
 

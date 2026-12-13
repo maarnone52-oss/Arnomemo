@@ -61,6 +61,10 @@ forbidden = [r"\bURLSession\b", r"\bimport\s+Network\b", r"\bimport\s+CoreML\b",
 swift_files = [p for p in ROOT.rglob("*.swift") if ".build" not in p.parts]
 # Logs must stay on the device: no log shipping or file-based log export.
 forbidden += [r"\bOSLogStore\b", r"\bMetricKit\b", r"\bMXMetricManager\b"]
+# No web content, remote push, or on-device/remote AI-ML frameworks.
+forbidden += [r"\bimport\s+WebKit\b", r"\bWKWebView\b", r"\bimport\s+SafariServices\b",
+              r"\bregisterForRemoteNotifications\b", r"\bimport\s+NaturalLanguage\b",
+              r"\bimport\s+Speech\b", r"\bimport\s+CreateML\b", r"\bimport\s+FoundationModels\b"]
 hits = [f"{p.relative_to(ROOT)}: {pat}" for p in swift_files
         for pat in forbidden if re.search(pat, p.read_text(encoding="utf-8"))]
 check(not hits, f"no networking/AI APIs in {len(swift_files)} Swift files" + (f" -> {hits}" if hits else ""))

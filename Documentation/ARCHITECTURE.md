@@ -28,7 +28,8 @@ runs in CI on every push.
 ARNOMEMO.xcodeproj        Xcode 16 project (file-system synchronized groups)
 App/                      UI layer: @main, scenes, ArchitectureManifest (composition root later)
 Core/                     App metadata only (AppInfo, Roadmap, OfflinePolicy) — not the domain
-Features/                 UI layer: one folder per feature (Development/ for now)
+Features/                 UI layer: one folder per feature (Development/ for now);
+                          Features/DesignSystem/ will hold tokens and shared components (M01)
 Services/                 App-side service composition (wiring real implementations, M02+)
 Platform/                 Platform Integration layer: iOS/macOS adapters
 Resources/                Assets.xcassets, later bundled templates
@@ -209,8 +210,20 @@ deterministic values (`…0001`, `…0002`).
 
 No real alarms, persistence, rendering or photo editing; no app-wide DI
 container (the composition root arrives with the first real service); no
-weekly/custom recurrence; no keyframe model; no Swift 6 language mode in the
-app target (the package already uses it).
+weekly/custom recurrence; no keyframe model. (Since M00-P04 the app and test
+targets also use Swift 6 language mode, like the package.)
+
+## M01 readiness (decided in M00-P04)
+
+| Topic | Decision |
+|---|---|
+| Design-system code | `Features/DesignSystem/` (inside an existing synchronized group, so files compile into the app with no project edits). Tokens (color, type, spacing) replace `ArnoPalette`, which is then deleted so there is one source of truth; `DevelopmentScreen` switches to the tokens. |
+| Colors | Defined in code as tokens; the asset catalog keeps only `AppIcon` and `AccentColor` (which must equal the "flash" token). Light/dark/high-contrast variants are decided in M01-P01. |
+| Navigation | Four sections — Reminders, Characters, Animations, Settings — tab bar on iPhone, sidebar on iPad/Mac. Approved by the owner on 2026-12-13 from `Documentation/Previews/M01-navigation-preview.html`. Controls that adjust a live preview sit **below** it. |
+| Localization | Add `Resources/Localizable.xcstrings` in M01-P01; shared components take `LocalizedStringKey`/`LocalizedStringResource`, never plain `String` for UI text. Source language to be confirmed by the owner (the approved preview is in Italian; current code strings are English). |
+| Swift mode | Swift 6 language mode everywhere (app, tests, package) from M00-P04, before view models and `@MainActor` state arrive. |
+| App test doubles | If app tests need `ArnomemoTestSupport`, link that product to the **test target only**. Preview-only fixtures live in the app. |
+| Product definition | **Open question for the owner**: the code and this document describe a reminder app with animated characters; the approved roadmap (M02–M08) describes photo → mapping → template → playback → export and has no milestone for real notifications. To be confirmed before M01 copy and before M02. |
 
 ## Key technical decisions
 
@@ -238,3 +251,7 @@ app target (the package already uses it).
    for one struct would be premature.
 10. **(M00-P03) Structured events instead of message strings**, so privacy is
     a property of the API, not of each call site.
+11. **(M00-P04) Safe re-activation order**: schedule the new event, save,
+    then cancel the old one, so a failure never removes the user's working
+    alarm; failed compensations and failed cancellations are logged.
+12. **(M00-P04) Swift 6 language mode in the app and test targets.**

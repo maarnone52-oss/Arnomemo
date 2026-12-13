@@ -5,6 +5,56 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M00-P04 Foundation Review & M01 Readiness
+
+**Branch:** `milestone/00-project-foundation` (continued from 3908b68)
+**Status:** see verification below.
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M00-P04-foundation-review.md`.
+* Whole-branch review by an independent reviewer subagent → "ready for M01
+  with fixes" (no critical issues).
+* TDD: RED on scratch branch `tdd/m00-p03`, Linux run 49093348989 — three
+  new tests failed as expected (re-activation lost the working alarm when
+  scheduling or saving failed; failed compensation was not logged).
+
+### Done
+* `ReminderLifecycle`: safe re-activation order (schedule → save → cancel
+  old); `reminder.compensation_failed` and `reminder.previous_cancel_failed`
+  events.
+* App and test targets switched to **Swift 6 language mode**.
+* Verify script also forbids WebKit, SafariServices, remote push
+  registration, NaturalLanguage, Speech, CreateML, FoundationModels.
+* CI uses `actions/checkout@v5` (Node 24) — resolves the Node 20 warning
+  noted in M00-P01.
+* Smoke test no longer hard-codes the step code; adapter test no longer logs
+  a "title" key. Development screen shows step M00-P04.
+* Docs: README (status, `swift test`, CI, previews), ARCHITECTURE "M01
+  readiness" table, plan, ROADMAP ✅. The two HTML previews the owner saw
+  (development screen, navigation — navigation approved "for now") are
+  stored in `Documentation/Previews/`.
+
+### Deferred (backlog, recorded by the reviewer)
+* `Reminder.init` default ID bypasses `IdentifierGenerator` (fine until IDs
+  must be deterministic in app code).
+* App test target links no package product yet (add TestSupport there when
+  view-model tests need it).
+
+### Open questions for the owner
+* **Product definition:** code and ARCHITECTURE describe a reminder app with
+  animated characters (and the owner approved a "Promemoria" section), but
+  the approved roadmap M02–M08 describes photo → mapping → template →
+  playback → export and has no milestone for real notifications; README and
+  the app subtitle describe "animated photo memories". Needs a decision
+  before M01 copy and M02.
+* **UI source language:** Italian (as in the approved preview) or English
+  with Italian translation.
+
+### Main branch
+* Unchanged: no `main` yet; recommendation from M00-P02 still stands.
+
+---
+
 ## 2026-12-13 — M00-P03 Core Utilities (logging, errors, identifiers)
 
 **Branch:** `milestone/00-project-foundation` (continued from f6737e3)

@@ -33,14 +33,17 @@ public struct ReminderLifecycle: Sendable {
         self.logger = logger
     }
 
-    /// Schedules the next occurrence, then stores the record.
+    /// Schedules the next occurrence, stores the record, and only then
+    /// cancels the reminder's previous event (if it was already active).
     ///
-    /// * If the reminder was already active, its previous event is cancelled
-    ///   first, so re-activating (edit, reschedule) never leaves an orphan.
+    /// * If scheduling or storing fails, the previous event and record stay
+    ///   untouched, so the user's working alarm is never lost.
     /// * If storing fails, the new event is cancelled again (compensation).
-    ///   Should that cancellation also fail, the event stays scheduled without
-    ///   a record; the real scheduler must reconcile `scheduledEventIDs()`
-    ///   against stored records at launch (see ARCHITECTURE.md, extension points).
+    ///   If that cancellation fails too, `reminder.compensation_failed` is
+    ///   logged; the real scheduler must reconcile `scheduledEventIDs()`
+    ///   against stored records at launch (see ARCHITECTURE.md).
+    /// * If cancelling the previous event fails after a successful save,
+    ///   `reminder.previous_cancel_failed` is logged; activation still succeeds.
     ///
     /// Logs `reminder.activated` or `reminder.activation_failed` (with the
     /// error code). Reminder titles are never logged.
@@ -60,10 +63,7 @@ public struct ReminderLifecycle: Sendable {
         guard let fireDate = reminder.schedule.nextOccurrence(after: dateProvider.now, calendar: calendar) else {
             throw .noUpcomingOccurrence
         }
-
-        if let previous = try await existingRecord(for: reminder.id)?.scheduledEventID {
-            try await cancelIfScheduled(previous)
-        }
+        let previous = try await existingRecord(for: reminder.id)?.scheduledEventID
 
         let eventID: ScheduledEventID
         do {
@@ -75,8 +75,24 @@ public struct ReminderLifecycle: Sendable {
         do {
             try await repository.save(ReminderRecord(reminder: reminder, scheduledEventID: eventID))
         } catch {
-            try? await scheduler.cancel(eventID)
+            do {
+                try await scheduler.cancel(eventID)
+            } catch let cancelError {
+                log(.error, "reminder.compensation_failed", reminder.id, [
+                    "event": .public(eventID.rawValue), "code": .public(cancelError.code.description),
+                ])
+            }
             throw .persistence(error)
+        }
+
+        if let previous, previous != eventID {
+            do {
+                try await cancelIfScheduled(previous)
+            } catch {
+                log(.error, "reminder.previous_cancel_failed", reminder.id, [
+                    "event": .public(previous.rawValue), "code": .public(error.code.description),
+                ])
+            }
         }
         return eventID
     }
