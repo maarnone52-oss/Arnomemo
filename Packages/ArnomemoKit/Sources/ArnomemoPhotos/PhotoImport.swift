@@ -39,6 +39,9 @@ public enum PhotoImportError: Error, Equatable, Sendable, CaseIterable, CodedErr
     case imageTooSmall
     case imageTooLarge
     case unreadable
+    /// The photo carries location data that could not be removed; it is
+    /// refused rather than stored with a location (owner decision).
+    case locationNotRemovable
 
     public var code: ErrorCode {
         switch self {
@@ -47,6 +50,7 @@ public enum PhotoImportError: Error, Equatable, Sendable, CaseIterable, CodedErr
         case .imageTooSmall: return ErrorCode(domain: "PHO", number: 3)
         case .imageTooLarge: return ErrorCode(domain: "PHO", number: 4)
         case .unreadable: return ErrorCode(domain: "PHO", number: 5)
+        case .locationNotRemovable: return ErrorCode(domain: "PHO", number: 6)
         }
     }
 }

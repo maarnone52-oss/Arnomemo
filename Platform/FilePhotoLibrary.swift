@@ -1,10 +1,18 @@
 import Foundation
 import ArnomemoPhotos
 
+/// Small previews kept next to the photos, so launch does not re-read every
+/// full photo.
+protocol PhotoThumbnailStore: Sendable {
+    func thumbnailData(for id: PhotoID) async -> Data?
+    func storeThumbnail(_ data: Data, for id: PhotoID) async
+}
+
 /// Photos saved as files in the app's private container:
-/// `Application Support/Photos/<id>.<ext>` plus `index.json`.
+/// `Application Support/Photos/<id>.<ext>`, `<id>.thumb.jpg` and `index.json`.
 /// The folder is excluded from iCloud/Time Machine backup and never synced.
-actor FilePhotoLibrary: PhotoLibrary {
+/// Use one instance per folder (the index is cached).
+actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore {
     static var defaultFolder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
@@ -22,6 +30,20 @@ actor FilePhotoLibrary: PhotoLibrary {
 
     private func fileURL(for photo: StoredPhoto) -> URL {
         folder.appendingPathComponent(StoredPhoto.fileName(for: photo.id, format: photo.format))
+    }
+
+    private func thumbnailURL(for id: PhotoID) -> URL {
+        folder.appendingPathComponent("\(id.rawValue.uuidString).thumb.jpg")
+    }
+
+    // MARK: PhotoThumbnailStore
+
+    func thumbnailData(for id: PhotoID) async -> Data? {
+        try? Data(contentsOf: thumbnailURL(for: id))
+    }
+
+    func storeThumbnail(_ data: Data, for id: PhotoID) async {
+        try? data.write(to: thumbnailURL(for: id), options: Self.writeOptions)
     }
 
     // MARK: PhotoLibrary
@@ -67,6 +89,7 @@ actor FilePhotoLibrary: PhotoLibrary {
         index.removeAll { $0.id == id }
         try saveIndex(index)
         try? FileManager.default.removeItem(at: fileURL(for: photo))
+        try? FileManager.default.removeItem(at: thumbnailURL(for: id))
     }
 
     // MARK: Storage
@@ -91,8 +114,33 @@ actor FilePhotoLibrary: PhotoLibrary {
             cachedIndex = index
             return index
         } catch {
-            throw .corrupted
+            return try rebuildIndex()
         }
+    }
+
+    /// The index could not be read: keep it aside for inspection and rebuild
+    /// the list from the photo files, so the library keeps working.
+    private func rebuildIndex() throws(PhotoLibraryError) -> [StoredPhoto] {
+        let aside = folder.appendingPathComponent("index-damaged-\(Int(Date().timeIntervalSince1970)).json")
+        try? FileManager.default.moveItem(at: indexURL, to: aside)
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        var rebuilt: [StoredPhoto] = []
+        for file in files {
+            let name = file.deletingPathExtension().lastPathComponent
+            guard let uuid = UUID(uuidString: name),
+                  let format = PhotoFormat.allCases.first(where: { $0.fileExtension == file.pathExtension }),
+                  let data = try? Data(contentsOf: file),
+                  let candidate = try? PhotoMetadataReader.candidate(from: data)
+            else { continue }
+            let added = (try? file.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? Date()
+            rebuilt.append(StoredPhoto(id: PhotoID(uuid), format: format, pixelWidth: candidate.pixelWidth,
+                                       pixelHeight: candidate.pixelHeight, byteCount: data.count,
+                                       addedAt: added, contentHash: PhotoHasher.hash(data)))
+        }
+        rebuilt.sort { $0.addedAt < $1.addedAt }
+        try saveIndex(rebuilt)
+        return rebuilt
     }
 
     private func saveIndex(_ index: [StoredPhoto]) throws(PhotoLibraryError) {

@@ -648,6 +648,16 @@
         }
       }
     },
+    "This photo's location could not be removed, so it was not added.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile togliere la posizione da questa foto, quindi non è stata aggiunta."
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "it": {

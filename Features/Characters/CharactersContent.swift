@@ -23,7 +23,7 @@ struct CharactersContent: View {
                 SectionLabel("Photos")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: ArnoSpacing.l)], spacing: ArnoSpacing.l) {
                     ForEach(model.photos) { photo in
-                        PhotoThumbnail(photo: photo) { Task { await model.remove(photo.id) } }
+                        PhotoThumbnail(photo: photo, isBusy: model.isBusy) { Task { await model.remove(photo.id) } }
                     }
                 }
                 Text("Saved on this device only, without location.")
@@ -40,9 +40,9 @@ struct CharactersContent: View {
                 Button("Choose from files") { showsFileImporter = true }
                     .buttonStyle(SecondaryButtonStyle())
             }
-            .disabled(model.isImporting)
+            .disabled(model.isBusy)
 
-            if model.isImporting {
+            if model.isBusy {
                 ProgressView { Text("Adding photos…") }
                     .tint(ArnoColor.accent.color)
                     .foregroundStyle(ArnoColor.textSecondary.color)
@@ -54,7 +54,7 @@ struct CharactersContent: View {
             }
         }
         .onChange(of: pickerItems) { _, items in
-            guard !items.isEmpty, !model.isImporting else { return }
+            guard !items.isEmpty, !model.isBusy else { return }
             Task { await importPicked(items) }
         }
         .fileImporter(isPresented: $showsFileImporter,
@@ -64,52 +64,64 @@ struct CharactersContent: View {
         }
     }
 
+    /// Loads and saves picked photos one at a time (low memory).
     private func importPicked(_ items: [PhotosPickerItem]) async {
-        var loaded: [Data] = []
+        pickerItems = []
+        await model.beginImport()
         var failures = 0
         for item in items {
             if let data = try? await item.loadTransferable(type: Data.self) {
-                loaded.append(data)
+                await model.importOne(data)
             } else {
                 failures += 1
             }
         }
-        pickerItems = []
-        await model.importPhotos(loaded, unreadableCount: failures)
+        model.endImport(unreadableCount: failures)
     }
 
+    /// Reads and saves chosen files one at a time; oversized files are
+    /// refused before they are read.
     private func importFiles(_ result: Result<[URL], Error>) {
-        guard case .success(let urls) = result else {
-            Task { await model.importPhotos([], unreadableCount: 1) }
-            return
-        }
         let maximumBytes = model.policy.maximumBytes
         Task {
-            // Read the files off the main thread; refuse oversized files
-            // before reading them.
-            let (loaded, failures, tooLarge) = await Task.detached(priority: .userInitiated) { () -> ([Data], Int, Int) in
-                var loaded: [Data] = []
-                var failures = 0
-                var tooLarge = 0
-                for url in urls {
+            await model.beginImport()
+            guard case .success(let urls) = result else {
+                model.endImport(unreadableCount: 1)
+                return
+            }
+            var failures = 0
+            var tooLarge = 0
+            for url in urls {
+                let outcome = await Task.detached(priority: .userInitiated) { () -> FileRead in
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                     if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maximumBytes {
-                        tooLarge += 1
-                        continue
+                        return .tooLarge
                     }
-                    if let data = try? Data(contentsOf: url) { loaded.append(data) } else { failures += 1 }
+                    guard let data = try? Data(contentsOf: url) else { return .unreadable }
+                    return .data(data)
+                }.value
+                switch outcome {
+                case .data(let data): await model.importOne(data)
+                case .tooLarge: tooLarge += 1
+                case .unreadable: failures += 1
                 }
-                return (loaded, failures, tooLarge)
-            }.value
-            await model.importPhotos(loaded, unreadableCount: failures, tooLargeCount: tooLarge)
+            }
+            model.endImport(unreadableCount: failures, tooLargeCount: tooLarge)
         }
     }
+}
+
+private enum FileRead: Sendable {
+    case data(Data)
+    case tooLarge
+    case unreadable
 }
 
 /// One imported photo in a paper frame, with a way to remove it.
 private struct PhotoThumbnail: View {
     let photo: ImportedPhoto
+    var isBusy = false
     let remove: () -> Void
 
     var body: some View {
@@ -138,6 +150,7 @@ private struct PhotoThumbnail: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(isBusy)
             .offset(x: ArnoSpacing.m, y: -ArnoSpacing.m)
             .accessibilityHidden(true) // the photo exposes "Remove photo" as an action
         }
@@ -160,6 +173,7 @@ extension PhotoImportError {
         case .imageTooSmall: return LocalizedStringKey("This photo is too small (under 64 pixels on a side).")
         case .imageTooLarge: return LocalizedStringKey("This photo is too large (over 12,000 pixels on a side).")
         case .unreadable: return LocalizedStringKey("This file could not be read as a photo.")
+        case .locationNotRemovable: return LocalizedStringKey("This photo's location could not be removed, so it was not added.")
         }
     }
 }

@@ -44,10 +44,11 @@ struct PhotoImportPolicyTests {
     @Test("Error codes are well-formed and unique")
     func codes() {
         let codes = PhotoImportError.allCases.map(\.code)
-        #expect(codes.count == 5)
-        #expect(Set(codes).count == 5)
+        #expect(codes.count == 6)
+        #expect(Set(codes).count == 6)
         #expect(codes.allSatisfy { $0.isWellFormed && $0.domain == "PHO" })
         #expect(PhotoImportError.unreadable.code.description == "PHO-005")
+        #expect(PhotoImportError.locationNotRemovable.code.description == "PHO-006")
     }
 
     @Test("Photos module depends on Diagnostics and Domain")

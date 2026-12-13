@@ -79,9 +79,10 @@ struct PhotoImportTests {
         #expect(model.photos.first?.format == .png)
         #expect(model.photos.first?.pixelWidth == 300)
         #expect(model.rejections.map(\.code) == ["PHO-003", "PHO-005"])
-        #expect(logger.names == ["photo.saved", "photo.import_rejected", "photo.import_rejected"])
-        #expect(logger.metadataKeys.isSubset(of: ["format", "code", "photo"]))
-        #expect(!model.isImporting)
+        // An import first loads the saved photos (so nothing can race), then saves.
+        #expect(logger.names == ["photo.library_loaded", "photo.saved", "photo.import_rejected", "photo.import_rejected"])
+        #expect(logger.metadataKeys.isSubset(of: ["format", "code", "photo", "count"]))
+        #expect(!model.isBusy)
         #expect(model.lastAddedCount == 1)
     }
 
