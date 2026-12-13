@@ -18,7 +18,11 @@ struct ArnomemoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            DevelopmentScreen(info: .current)
+            if LaunchOptions().showsComponentGallery {
+                ComponentGallery()
+            } else {
+                DevelopmentScreen(info: .current)
+            }
         }
         #if os(macOS)
         .defaultSize(width: 720, height: 560)

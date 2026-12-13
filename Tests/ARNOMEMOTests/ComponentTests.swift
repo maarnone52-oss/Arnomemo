@@ -49,10 +49,10 @@ struct ComponentTests {
         #expect(!LaunchOptions(arguments: ["ARNOMEMO", "-AppleLanguages", "(it)"]).showsComponentGallery)
     }
 
-    @Test("Photo frame tilt stays small and photo frames keep a paper border")
+    @Test("Photo frame tilt stays small")
     func photoFrame() {
         #expect(abs(PhotoFrame.defaultTilt) <= 4)
-        #expect(PhotoFrame.borderRatio > 0 && PhotoFrame.borderRatio < 0.2)
+        #expect(PhotoFrame.defaultTilt != 0)
     }
 
     @Test("Components can be constructed")

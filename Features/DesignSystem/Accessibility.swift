@@ -1,0 +1,46 @@
+import SwiftUI
+
+/// Accessibility baseline shared by every component.
+enum ArnoAccessibility {
+    /// Apple's minimum comfortable tap target.
+    static let minimumTapTarget: CGFloat = 44
+
+    /// Returns `nil` under Reduce Motion so state changes happen without movement.
+    static func animation(_ animation: Animation, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : animation
+    }
+}
+
+/// Foreground/background pairs used by the components. The contrast test
+/// checks every pair against WCAG AA; add a pair when a component gains one.
+enum ArnoComponentColors {
+    struct Pair: Sendable {
+        let name: String
+        let foreground: ArnoColor
+        let background: ArnoColor
+    }
+
+    static let pairs: [Pair] = [
+        Pair(name: "primary button", foreground: .inkOnLight, background: .accent),
+        Pair(name: "destructive button", foreground: .danger, background: .background),
+        Pair(name: "destructive button on surface", foreground: .danger, background: .surface),
+        Pair(name: "icon button", foreground: .inkOnLight, background: .accent),
+        Pair(name: "row title", foreground: .textPrimary, background: .surface),
+        Pair(name: "row subtitle", foreground: .textSecondary, background: .surface),
+        Pair(name: "chip", foreground: .textPrimary, background: .surfaceRaised),
+        Pair(name: "chip selected", foreground: .inkOnLight, background: .accent),
+        Pair(name: "section label", foreground: .textSecondary, background: .background),
+        Pair(name: "inline error", foreground: .danger, background: .surface),
+        Pair(name: "photo frame caption", foreground: .inkOnLight, background: .paper),
+    ]
+}
+
+/// Parsed launch arguments (development aids only).
+struct LaunchOptions {
+    /// `-ArnoComponentGallery` opens the component gallery (used by CI screenshots).
+    let showsComponentGallery: Bool
+
+    init(arguments: [String] = ProcessInfo.processInfo.arguments) {
+        showsComponentGallery = arguments.contains("-ArnoComponentGallery")
+    }
+}

@@ -83,12 +83,17 @@ jobs:
           APP=$(find build/Build/Products -name ARNOMEMO.app -path '*iphonesimulator*' | head -1)
           xcrun simctl install "$SIM" "$APP"
           mkdir -p screenshots
-          for LANG in en it; do
+          shot() { # name, language, content size, extra launch args
+            xcrun simctl ui "$SIM" content_size "$3"
             xcrun simctl terminate "$SIM" it.arnone.arnomemo 2>/dev/null || true
-            xcrun simctl launch "$SIM" it.arnone.arnomemo -AppleLanguages "($LANG)" -AppleLocale "$LANG"
+            xcrun simctl launch "$SIM" it.arnone.arnomemo -AppleLanguages "($2)" -AppleLocale "$2" $4
             sleep 6
-            xcrun simctl io "$SIM" screenshot "screenshots/development-$LANG.png"
-          done
+            xcrun simctl io "$SIM" screenshot "screenshots/$1.png"
+          }
+          shot development-en en large ""
+          shot development-it it large ""
+          shot gallery-en en large "-ArnoComponentGallery"
+          shot gallery-it-axxxl it accessibility-extra-extra-extra-large "-ArnoComponentGallery"
           ls -la screenshots
       - name: Print screenshots as text (for agents that cannot download artifacts)
         run: |

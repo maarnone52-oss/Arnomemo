@@ -12,6 +12,67 @@
       },
       "extractionState": "manual"
     },
+    "Add reminder": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi promemoria"
+          }
+        }
+      }
+    },
+    "Animation": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Animazione"
+          }
+        }
+      }
+    },
+    "Applause": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applauso"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Buttons": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulsanti"
+          }
+        }
+      }
+    },
+    "Component gallery": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galleria dei componenti"
+          }
+        }
+      }
+    },
+    "Delete reminder": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina promemoria"
+          }
+        }
+      }
+    },
     "Design System & App Shell": {
       "localizations": {
         "it": {
@@ -29,6 +90,37 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modelli di animazione deterministici"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Error": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Errore"
+          }
+        }
+      }
+    },
+    "Every day at 08:30": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni giorno alle 08:30"
+          }
+        }
+      }
+    },
+    "Jump": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salto"
           }
         }
       },
@@ -88,6 +180,26 @@
         }
       }
     },
+    "Play again": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduci di nuovo"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anteprima"
+          }
+        }
+      }
+    },
     "Project Foundation": {
       "localizations": {
         "it": {
@@ -109,6 +221,16 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Reminder active": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria attivo"
+          }
+        }
+      }
     },
     "Reminders & Local Notifications": {
       "localizations": {
@@ -132,6 +254,16 @@
       },
       "extractionState": "manual"
     },
+    "Rows": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Righe"
+          }
+        }
+      }
+    },
     "Running on": {
       "localizations": {
         "it": {
@@ -141,6 +273,17 @@
           }
         }
       }
+    },
+    "Spin": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giravolta"
+          }
+        }
+      },
+      "extractionState": "manual"
     },
     "SpriteKit Scene Engine": {
       "localizations": {
@@ -159,6 +302,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passo"
+          }
+        }
+      }
+    },
+    "Take your medicine": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendere le medicine"
           }
         }
       }
@@ -195,6 +348,17 @@
         }
       }
     },
+    "Wave": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saluto"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
     "Works fully offline. Your photos never leave this device.": {
       "localizations": {
         "it": {
@@ -205,6 +369,16 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Write the reminder text.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi il testo del promemoria."
+          }
+        }
+      }
     },
     "iPhone & iPad": {
       "localizations": {
