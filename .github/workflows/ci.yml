@@ -90,6 +90,8 @@ jobs:
             sleep "${5:-6}"
             xcrun simctl io "$SIM" screenshot "screenshots/$1.png"
           }
+          # Right after launch: must be the dark launch screen, never white.
+          shot launch-it it large "" 0.4
           shot reminders-en en large "-ArnoSection reminders"
           shot settings-it it large "-ArnoSection settings"
           shot gallery-en en large "-ArnoComponentGallery"

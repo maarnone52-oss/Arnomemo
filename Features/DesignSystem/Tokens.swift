@@ -58,8 +58,8 @@ struct ArnoColor: Hashable, Sendable {
     static let sky = ArnoColor(red: 0x6B, green: 0x5B, blue: 0xC8)
     /// Destructive actions and errors.
     static let danger = ArnoColor(red: 0xFF, green: 0x8A, blue: 0x80)
-    // RED: sidebar token missing value
-    static let sidebar = ArnoColor(red: 0, green: 0, blue: 0)
+    /// iPad/Mac sidebar: a shade darker than the background (approved preview).
+    static let sidebar = ArnoColor(red: 0x18, green: 0x1C, blue: 0x36)
 }
 
 extension Color {

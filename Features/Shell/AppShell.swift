@@ -54,6 +54,8 @@ struct AppShell: View {
                         .font(ArnoFont.body)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ArnoColor.sidebar.color)
             .navigationTitle(Text(verbatim: "ARNOMEMO"))
             #if os(macOS)
             .navigationSplitViewColumnWidth(min: 200, ideal: 230)
