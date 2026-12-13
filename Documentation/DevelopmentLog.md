@@ -5,6 +5,52 @@ not actually observed.
 
 ---
 
+## 2026-12-13 — M01-P04 Design System Review & Snapshot Previews — M01 complete
+
+**Branch:** `milestone/01-design-system`
+**Status:** ✅ PASS — milestone **M01 complete**.
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-13-M01-P04-design-review.md`.
+* TDD: RED run 49136535443 (sidebar token and LaunchBackground tests failed
+  as expected). GREEN commit's run was cancelled while queued (macOS runner
+  queue) and superseded by the run below.
+* Whole-M01 review (independent subagent): "with fixes". Fixed: sidebar
+  rows rebuilt like the approved preview (dark selected row, light text,
+  yellow icon only when selected — the system List selection could show
+  white on yellow on Mac); `ArnoLayout` tokens replace raw layout numbers;
+  `ArnoRadius.row`; empty-state header trait on the title only; previews
+  comment corrected and iPad preview added; first Mac screenshot in CI;
+  README/ARCHITECTURE/ROADMAP updated; "M02 readiness" recorded.
+  Deferred: navigation titles in the rounded font (needs UIKit appearance),
+  Settings as a Mac ⌘, window, removing milestone codes from user-facing
+  copy (before release).
+
+### Done
+* `ArnoColor.sidebar` (#181C36), `ArnoLayout`, `ArnoRadius.row`.
+* Dark launch screen: `LaunchBackground` asset + `Config/Info-iOS.plist`
+  merged into the generated Info.plist (replaces the generic generation key).
+* `Features/Shell/Previews.swift`: Xcode canvas previews (en, it, AX sizes,
+  iPad).
+* Sidebar uses custom `SidebarRow`s with the `.isSelected` trait.
+
+### Verification (observed)
+* GitHub Actions run 49138005560 (manual, with screenshots): Linux package
+  68/68; macOS package 68/68 + app **42/42**; iOS device BUILD SUCCEEDED;
+  iOS Simulator app **43/43** (includes the iOS-only launch-screen test);
+  screenshots job success, Mac screenshot step success.
+* Screenshots reviewed (`Documentation/Screenshots/M01-P04-*.png`):
+  iPhone 0.4 s after launch already shows the dark app (no white); iPad
+  sidebar night-blue with the preview's selected style; **Mac** window in
+  Italian with the same sidebar, Settings selected and readable.
+
+### Milestone M01 summary
+Tokens + string catalog (P01), components + accessibility (P02), app shell
+with tabs/sidebar (P03), design review (P04). English and Italian throughout;
+every step verified on CI with screenshots on iPhone, iPad and Mac.
+
+---
+
 ## 2026-12-13 — M01-P03 App Shell & Navigation
 
 **Branch:** `milestone/01-design-system`

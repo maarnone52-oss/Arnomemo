@@ -237,12 +237,18 @@ as the instant-print border, commented where used).
   | support | 3FC1C9 | "on" states, landscapes |
   | sky | 6B5BC8 | animation stage |
   | danger | FF8A80 | destructive actions, errors |
+  | sidebar | 181C36 | iPad/Mac sidebar (M01-P04) |
   | `Color.arnoHairline` | white 8 % | separators |
 
 * **Type** — `ArnoFont`: Dynamic Type text styles in the rounded design
   (wordmark, title, subtitle, headline, body, bodyEmphasis, label, caption).
 * **Spacing** — `ArnoSpacing` 4 · 8 · 12 · 16 · 24 · 36 · 48 pt.
-  **Radii** — `ArnoRadius` photo 2 · print 6 · card 14 · sheet 20 pt.
+  **Radii** — `ArnoRadius` photo 2 · print 6 · row 10 · card 14 · sheet 20 pt.
+  **Layout** — `ArnoLayout` readable column 640, narrow 460, print 340,
+  sidebar 200–230, tight gap 2, Mac minimum window 640 × 480 pt.
+* **Launch screen** — iOS uses the `LaunchBackground` color (= background
+  token) via `Config/Info-iOS.plist`, merged into the generated Info.plist
+  (`INFOPLIST_FILE[sdk=iphone*]`), so the app never flashes white.
 * **Strings** — `Resources/Localizable.xcstrings`, English source, complete
   Italian translation; the app follows the device language. Literal text:
   `Text("…")`/`LocalizedStringKey`; run-time keys (e.g. milestone titles):
@@ -279,12 +285,23 @@ privacy facts and "About ARNOMEMO", which opens the development screen).
 Rule for later milestones: keep navigation and editor state in models owned
 above the shell, because an iPad width change rebuilds the layout.
 
+## M02 readiness (recorded in M01-P04)
+
+| Topic | Proposal (confirm at M02-P01) |
+|---|---|
+| Where photo import lives | Inside **Characters**: the empty state becomes "Add photos" and the library is the first step of making a character (the approved preview has a "New character" card there). No new top-level section. |
+| Storage | Photos are copied into the app container (`Application Support/Photos`), excluded from iCloud backup, never synced; no security-scoped bookmarks. |
+| Ownership | M02 adds a `PhotoLibrary` contract in ArnomemoKit (Foundation-only) with an on-device implementation in `Platform/`; Characters (M03) reference photos by identifier. |
+| State | An app-level `@Observable` model, created by the App and injected through the environment, before the import UI — so state survives the iPad layout rebuild. `LaunchOptions` is read once there. |
+| macOS | `PhotosPicker` (macOS 13+) and `fileImporter` (already allowed by `files.user-selected.read-only`); no photo-library usage text needed for the picker. |
+| Copy | User-facing text currently names milestones ("M02", "M07"); rewrite before release (backlog, M11). |
+
 ## M01 readiness (decided in M00-P04)
 
 | Topic | Decision |
 |---|---|
 | Design-system code | `Features/DesignSystem/` (inside an existing synchronized group, so files compile into the app with no project edits). Tokens (color, type, spacing) replace `ArnoPalette`, which is then deleted so there is one source of truth; `DevelopmentScreen` switches to the tokens. |
-| Colors | Defined in code as tokens; the asset catalog keeps only `AppIcon` and `AccentColor` (which must equal the "flash" token). Light/dark/high-contrast variants are decided in M01-P01. |
+| Colors | Defined in code as tokens; the asset catalog keeps only `AppIcon`, `AccentColor` (= accent token) and `LaunchBackground` (= background token), both checked by tests. The app keeps its own dark look on every device. |
 | Navigation | Four sections — Reminders, Characters, Animations, Settings — tab bar on iPhone, sidebar on iPad/Mac. Approved by the owner on 2026-12-13 from `Documentation/Previews/M01-navigation-preview.html`. Controls that adjust a live preview sit **below** it. |
 | Localization | **English and Italian** (owner decision, 2026-12-13). Add `Resources/Localizable.xcstrings` in M01-P01 with English as the development (source) language and a complete Italian translation; the app follows the device language. Shared components take `LocalizedStringKey`/`LocalizedStringResource`, never plain `String` for UI text. |
 | Swift mode | Swift 6 language mode everywhere (app, tests, package) from M00-P04, before view models and `@MainActor` state arrive. |

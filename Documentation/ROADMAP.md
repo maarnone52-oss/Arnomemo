@@ -34,7 +34,7 @@ Colors, type scale, spacing, components; navigation shell for iPhone, iPad and M
 | M01-P01 | Design tokens (color, type, spacing) & string catalog (en, it) | ✅ |
 | M01-P02 | Reusable components & accessibility baseline | ✅ |
 | M01-P03 | App shell & navigation (iOS/macOS) | ✅ |
-| M01-P04 | Design system review & snapshot previews | ⬜ |
+| M01-P04 | Design system review & snapshot previews | ✅ |
 
 ## M02 — Local Photo Import & Library
 

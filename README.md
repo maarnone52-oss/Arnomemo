@@ -9,10 +9,12 @@ performed by a character in a deterministic animation template. English and
 Italian. It works **100% offline**: no accounts, no cloud, no AI, no
 analytics.
 
-> Status: **M00 — Project Foundation complete** (M00-P04). The app shows a
-> development screen; platform-independent modules, contracts and tests are
-> in `Packages/ArnomemoKit`. Next: **M01 — Design System & App Shell**.
-> MVP target: **M08**. See [Documentation/ROADMAP.md](Documentation/ROADMAP.md).
+> Status: **M01 — Design System & App Shell complete** (M01-P04). The app
+> opens on its shell — Reminders, Characters, Animations, Settings — with
+> honest empty states, in English and Italian. Platform-independent modules,
+> contracts and tests are in `Packages/ArnomemoKit`. Next: **M02 — Local
+> Photo Import & Library**. MVP target: **M08**. See
+> [Documentation/ROADMAP.md](Documentation/ROADMAP.md).
 
 ## Requirements
 
