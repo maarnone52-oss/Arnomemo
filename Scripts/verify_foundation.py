@@ -124,6 +124,22 @@ pbx_text = pbx
 check("relativePath = Packages/ArnomemoKit;" in pbx_text, "app links the local ArnomemoKit package")
 check("productName = ArnomemoTestSupport;" not in pbx_text, "test doubles are not linked into the app")
 
+# 7. Localization (M01-P01): English source, complete Italian translation.
+catalog_path = ROOT / "Resources/Localizable.xcstrings"
+check(catalog_path.is_file(), "Resources/Localizable.xcstrings exists")
+if catalog_path.is_file():
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    check(catalog.get("sourceLanguage") == "en", "string catalog source language is English")
+    strings = catalog.get("strings", {})
+    check(len(strings) > 0, f"string catalog has entries ({len(strings)})")
+    missing = [k for k, v in strings.items()
+               if (v.get("localizations", {}).get("it", {}).get("stringUnit", {}).get("state") != "translated"
+                   or not v["localizations"]["it"]["stringUnit"].get("value", "").strip())]
+    check(not missing, "every string has a translated Italian value" + (f" -> missing {missing}" if missing else ""))
+    roadmap_titles = [t for _, t in titles]
+    absent = [t for t in roadmap_titles if t not in strings]
+    check(not absent, "every milestone title is in the catalog" + (f" -> {absent}" if absent else ""))
+
 print()
 if errors:
     print(f"{len(errors)} check(s) failed")
