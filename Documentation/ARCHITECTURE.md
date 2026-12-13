@@ -237,7 +237,7 @@ as the instant-print border, commented where used).
   | support | 3FC1C9 | "on" states, landscapes |
   | sky | 6B5BC8 | animation stage |
   | danger | FF8A80 | destructive actions, errors |
-  | `Color.arnoHairline` | white 9 % | separators |
+  | `Color.arnoHairline` | white 8 % | separators |
 
 * **Type** — `ArnoFont`: Dynamic Type text styles in the rounded design
   (wordmark, title, subtitle, headline, body, bodyEmphasis, label, caption).

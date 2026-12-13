@@ -62,7 +62,7 @@ struct ArnoColor: Hashable, Sendable {
 
 extension Color {
     /// Separators on dark surfaces.
-    static let arnoHairline = Color.white.opacity(0.09)
+    static let arnoHairline = Color.white.opacity(0.08)
 }
 
 /// Spacing scale in points (4-point grid).

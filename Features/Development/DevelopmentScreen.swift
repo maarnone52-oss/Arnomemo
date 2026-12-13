@@ -21,7 +21,7 @@ struct DevelopmentScreen: View {
                     instantPrint
                     details
                 }
-                .frame(maxWidth: 460)
+                .frame(maxWidth: 460) // readable column on iPad/Mac
                 .padding(.horizontal, ArnoSpacing.xl)
                 .padding(.vertical, ArnoSpacing.xxxl)
                 .frame(maxWidth: .infinity)
@@ -61,7 +61,7 @@ struct DevelopmentScreen: View {
         .padding(.horizontal, 18)
         .padding(.top, 18)
         .background(ArnoColor.paper.color, in: RoundedRectangle(cornerRadius: ArnoRadius.print, style: .continuous))
-        .shadow(color: .black.opacity(0.45), radius: 24, x: 0, y: 18)
+        .shadow(color: .black.opacity(0.45), radius: 24, x: 0, y: 18) // print-specific shadow, as approved in M00
         .rotationEffect(.degrees(settled ? -2.5 : -9))
         .offset(y: settled ? 0 : 12)
         .frame(maxWidth: 340)

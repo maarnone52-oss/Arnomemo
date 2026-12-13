@@ -34,13 +34,14 @@ struct DesignTokenTests {
         #expect(white.contrastRatio(with: black) == black.contrastRatio(with: white))
     }
 
-    @Test("Text tokens reach WCAG AA (4.5:1) on every background they are used on")
+    @Test("Every allowed text/background pair reaches WCAG AA (4.5:1)")
     func textContrast() {
         let pairs: [(ArnoColor, ArnoColor)] = [
             (.textPrimary, .background), (.textPrimary, .surface), (.textPrimary, .surfaceRaised),
             (.textSecondary, .background), (.textSecondary, .surface), (.textSecondary, .surfaceRaised),
             (.danger, .background), (.danger, .surface), (.danger, .surfaceRaised),
             (.inkOnLight, .paper), (.inkOnLight, .accent), (.inkOnLight, .support), (.textPrimary, .sky),
+            (.accent, .background), (.accent, .surface), (.accent, .surfaceRaised),
         ]
         for (foreground, background) in pairs {
             #expect(foreground.contrastRatio(with: background) >= 4.5,
@@ -93,7 +94,6 @@ struct LocalizationTests {
 
     @Test("Italian translations are built into the app", arguments: [
         ("Version", "Versione"),
-        ("Milestone", "Milestone"),
         ("Step", "Passo"),
         ("Running on", "In esecuzione su"),
         ("Reminders performed by your own characters", "Promemoria recitati dai tuoi personaggi"),

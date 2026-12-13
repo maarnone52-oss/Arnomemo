@@ -9,7 +9,8 @@
             "value": "Accessibilità, traduzioni e rifiniture"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Design System & App Shell": {
       "localizations": {
@@ -19,7 +20,8 @@
             "value": "Sistema grafico e struttura dell'app"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Deterministic Animation Templates": {
       "localizations": {
@@ -29,7 +31,8 @@
             "value": "Modelli di animazione deterministici"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Local Photo Import & Library": {
       "localizations": {
@@ -39,7 +42,8 @@
             "value": "Importazione e libreria foto locali"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "MVP Integration: Animated Reminders": {
       "localizations": {
@@ -49,7 +53,8 @@
             "value": "Integrazione MVP: promemoria animati"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Mac": {
       "localizations": {
@@ -59,7 +64,8 @@
             "value": "Mac"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Manual Texture Mapping Editor": {
       "localizations": {
@@ -69,7 +75,8 @@
             "value": "Editor di mappatura manuale delle foto"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Milestone": {
       "localizations": {
@@ -89,7 +96,8 @@
             "value": "Fondamenta del progetto"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Release Readiness": {
       "localizations": {
@@ -99,7 +107,8 @@
             "value": "Preparazione al rilascio"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Reminders & Local Notifications": {
       "localizations": {
@@ -109,7 +118,8 @@
             "value": "Promemoria e notifiche locali"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Reminders performed by your own characters": {
       "localizations": {
@@ -119,7 +129,8 @@
             "value": "Promemoria recitati dai tuoi personaggi"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Running on": {
       "localizations": {
@@ -139,7 +150,8 @@
             "value": "Motore delle scene SpriteKit"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Step": {
       "localizations": {
@@ -159,7 +171,8 @@
             "value": "Ampliamento della libreria di modelli"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Textured Characters in Scenes": {
       "localizations": {
@@ -169,7 +182,8 @@
             "value": "Personaggi con foto nelle scene"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "Version": {
       "localizations": {
@@ -189,7 +203,8 @@
             "value": "Funziona senza internet. Le tue foto non lasciano mai questo dispositivo."
           }
         }
-      }
+      },
+      "extractionState": "manual"
     },
     "iPhone & iPad": {
       "localizations": {
@@ -199,7 +214,8 @@
             "value": "iPhone e iPad"
           }
         }
-      }
+      },
+      "extractionState": "manual"
     }
   },
   "version": "1.0"

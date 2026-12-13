@@ -125,6 +125,12 @@ check("relativePath = Packages/ArnomemoKit;" in pbx_text, "app links the local A
 check("productName = ArnomemoTestSupport;" not in pbx_text, "test doubles are not linked into the app")
 
 # 7. Localization (M01-P01): English source, complete Italian translation.
+def swift_string(path, name):
+    m = re.search(name + r'\s*=\s*"([^"]+)"', (ROOT / path).read_text(encoding="utf-8"))
+    return m.group(1) if m else ""
+OFFLINE_SUMMARY = swift_string("Core/OfflinePolicy.swift", r"static let summary")
+APP_SUBTITLE = swift_string("Core/AppInfo.swift", r"static let appSubtitle")
+PLATFORM_NAMES = re.findall(r'return "([^"]+)"', (ROOT / "Platform/PlatformInfo.swift").read_text(encoding="utf-8"))
 catalog_path = ROOT / "Resources/Localizable.xcstrings"
 check(catalog_path.is_file(), "Resources/Localizable.xcstrings exists")
 if catalog_path.is_file():
@@ -136,6 +142,15 @@ if catalog_path.is_file():
                if (v.get("localizations", {}).get("it", {}).get("stringUnit", {}).get("state") != "translated"
                    or not v["localizations"]["it"]["stringUnit"].get("value", "").strip())]
     check(not missing, "every string has a translated Italian value" + (f" -> missing {missing}" if missing else ""))
+    # Literal UI text in Swift must be in the catalog (CI never writes keys back).
+    literal_re = re.compile(r'(?:\bText|\bLabel|LocalizedStringKey|\blabel:)\s*\(?\s*"((?:[^"\\]|\\.)+)"')
+    ui_files = [f for d in ("App", "Features") for f in (ROOT / d).rglob("*.swift")]
+    def code_only(text):
+        return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
+    used = {m for f in ui_files for m in literal_re.findall(code_only(f.read_text(encoding="utf-8")))}
+    used |= {OFFLINE_SUMMARY, APP_SUBTITLE} | set(PLATFORM_NAMES)
+    not_in_catalog = sorted(k for k in used if k not in strings and "\\(" not in k)
+    check(not not_in_catalog, f"all {len(used)} UI strings are in the catalog" + (f" -> missing {not_in_catalog}" if not_in_catalog else ""))
     roadmap_titles = [t for _, t in titles]
     absent = [t for t in roadmap_titles if t not in strings]
     check(not absent, "every milestone title is in the catalog" + (f" -> {absent}" if absent else ""))

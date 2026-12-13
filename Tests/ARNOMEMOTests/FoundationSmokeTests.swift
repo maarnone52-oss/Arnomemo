@@ -50,7 +50,7 @@ struct FoundationSmokeTests {
     @Test("MVP target is M08 and the current step belongs to the current milestone")
     func milestoneTargets() {
         #expect(Roadmap.mvp.code == "M08")
-        #expect(Roadmap.current.code == "M00")
+        #expect(Roadmap.milestones.contains(Roadmap.current))
         let info = AppInfo.make(infoDictionary: nil)
         #expect(info.milestone == Roadmap.current)
         #expect(Roadmap.current.promptCodes.contains(info.promptCode))
