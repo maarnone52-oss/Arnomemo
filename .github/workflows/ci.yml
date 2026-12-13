@@ -83,11 +83,11 @@ jobs:
           APP=$(find build/Build/Products -name ARNOMEMO.app -path '*iphonesimulator*' | head -1)
           xcrun simctl install "$SIM" "$APP"
           mkdir -p screenshots
-          shot() { # name, language, content size, extra launch args
+          shot() { # name, language, content size, extra launch args, [seconds to wait]
             xcrun simctl ui "$SIM" content_size "$3"
             xcrun simctl terminate "$SIM" it.arnone.arnomemo 2>/dev/null || true
             xcrun simctl launch "$SIM" it.arnone.arnomemo -AppleLanguages "($2)" -AppleLocale "$2" $4
-            sleep 6
+            sleep "${5:-6}"
             xcrun simctl io "$SIM" screenshot "screenshots/$1.png"
           }
           shot reminders-en en large "-ArnoSection reminders"
@@ -104,7 +104,9 @@ jobs:
             xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b
             xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100
             xcrun simctl install "$SIM" "$APP"
-            shot ipad-sidebar-it it large "-ArnoSection characters"
+            # A freshly booted iPad is slow on first launch: warm up, then capture.
+            xcrun simctl launch "$SIM" it.arnone.arnomemo; sleep 20
+            shot ipad-sidebar-it it large "-ArnoSection characters" 12
           fi
           ls -la screenshots
       - name: Print screenshots as text (for agents that cannot download artifacts)
