@@ -76,19 +76,17 @@ final class PhotoImportModel {
 
     /// Pure work, safe to run on any thread.
     nonisolated static func process(_ items: [Data], policy: PhotoImportPolicy) -> [Result<ImportedPhoto, PhotoImportError>] {
-        items.map { data in
-            do {
-                let candidate = try PhotoMetadataReader.candidate(from: data)
-                let format = try policy.validate(candidate)
-                return .success(ImportedPhoto(
-                    id: UUID(), data: data, format: format,
-                    pixelWidth: candidate.pixelWidth, pixelHeight: candidate.pixelHeight,
-                    thumbnail: PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
-                ))
-            } catch {
-                return .failure(error)
-            }
-        }
+        items.map { data in Result { () throws(PhotoImportError) -> ImportedPhoto in try processOne(data, policy: policy) } }
+    }
+
+    nonisolated static func processOne(_ data: Data, policy: PhotoImportPolicy) throws(PhotoImportError) -> ImportedPhoto {
+        let candidate = try PhotoMetadataReader.candidate(from: data)
+        let format = try policy.validate(candidate)
+        return ImportedPhoto(
+            id: UUID(), data: data, format: format,
+            pixelWidth: candidate.pixelWidth, pixelHeight: candidate.pixelHeight,
+            thumbnail: PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
+        )
     }
 
     private func reject(_ error: PhotoImportError) {
