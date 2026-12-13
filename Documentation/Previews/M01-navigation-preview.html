@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1B1F3B">
+<title>ARNOMEMO navigazione</title>
+<meta name="claude:search" content="Clickable HTML preview of the ARNOMEMO app structure for iPhone, iPad and Mac. Four sections — reminders, characters, animations and settings — switch with a bottom tab bar on phones and a sidebar on wide screens. Reminders can be added in a sheet and opened to play a sample character animation. It resembles an iOS app prototype or wireframe.">
+<style>
+:root{color-scheme:dark;--bg:#1B1F3B;--raised:#272C4D;--raised2:#323862;--paper:#F6F7FB;--ink:#1B1F3B;--muted:#BFC4D9;--line:rgba(255,255,255,.09);--flash:#FFC94A;--lagoon:#3FC1C9;--sky:#6B5BC8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--paper)}
+body{font:17px/1.4 ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;min-height:100dvh;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--flash);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;800;900&display=swap">
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:1fr;min-height:100dvh}
+nav{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:rgba(27,31,59,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav .brand{display:none}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;min-height:48px;color:var(--muted);font-size:11px;font-weight:700}
+nav button svg{width:26px;height:26px}
+nav button[aria-current=page]{color:var(--flash)}
+.view{padding:calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));max-width:760px;width:100%;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 18px}
+.head h1{margin:0;font-size:34px;font-weight:900;line-height:1.05}
+.add{width:44px;height:44px;border-radius:50%;border:0;background:var(--flash);color:var(--ink);display:grid;place-items:center;flex:none}
+.add svg{width:22px;height:22px}
+.sample{color:var(--muted);font-size:13px;margin:-8px 0 16px}
+@media (min-width:760px){
+  .app{grid-template-columns:240px minmax(0,1fr)}
+  nav{position:sticky;top:0;inset:auto;height:100dvh;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:calc(24px + env(safe-area-inset-top)) 12px 24px;background:#181C36}
+  nav .brand{display:block;font-weight:900;letter-spacing:2px;font-size:20px;padding:0 12px 18px}
+  nav button{flex-direction:row;gap:12px;justify-content:flex-start;padding:10px 12px;border-radius:10px;font-size:16px;min-height:44px}
+  nav button svg{width:22px;height:22px}
+  nav button[aria-current=page]{background:var(--raised);color:var(--paper)}
+  nav button[aria-current=page] svg{color:var(--flash)}
+  .view{padding:32px 40px 48px}
+}
+</style>
+<div class="app">
+  <nav aria-label="Sezioni">
+    <div class="brand">ARNOMEMO</div>
+    <button data-tab="promemoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/></svg>Promemoria</button>
+    <button data-tab="personaggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M6 21c1-3.5 3.5-5 6-5s5 1.5 6 5"/></svg>Personaggi</button>
+    <button data-tab="animazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Animazioni</button>
+    <button data-tab="impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Impostazioni</button>
+  </nav>
+  <main id="main">
+
+<style>
+.list{display:flex;flex-direction:column;gap:10px}
+.rem{display:flex;align-items:center;gap:14px;background:var(--raised);border-radius:16px;padding:12px 14px;border:0;text-align:start;width:100%}
+.rem .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.rem b{font-weight:800;font-size:17px}
+.rem small{color:var(--muted);font-size:14px}
+.rem.off b,.rem.off small{opacity:.5}
+.face{flex:none;width:52px;height:52px;border-radius:12px;background:var(--paper);padding:4px;transform:rotate(-3deg)}
+.face svg{display:block;width:100%;height:100%;border-radius:8px}
+.tog{flex:none;width:52px;height:32px;border-radius:16px;border:0;background:#4A507A;position:relative}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog[aria-checked=true]{background:var(--lagoon)}
+.tog[aria-checked=true]::after{transform:translateX(20px)}
+.empty{text-align:center;color:var(--muted);padding:40px 12px}
+</style>
+    <section class="view" id="promemoria" hidden>
+      <div class="head"><h1>Promemoria</h1><button class="add" id="addBtn" aria-label="Nuovo promemoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <p class="sample">Contenuti di esempio. Niente viene salvato o inviato.</p>
+      <div class="list" id="remList"></div>
+    </section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}
+.char{background:var(--paper);border-radius:6px;padding:10px 10px 0;color:var(--ink);border:0;text-align:center}
+.char:nth-child(odd){transform:rotate(-2deg)}.char:nth-child(even){transform:rotate(1.5deg)}
+.char svg{display:block;width:100%;aspect-ratio:1;border-radius:2px}
+.char b{display:block;padding:10px 0 12px;font-weight:900;font-size:16px}
+.newc{border:2px dashed #4A507A;border-radius:10px;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:180px;padding:12px;font-size:14px}
+.newc svg{width:30px;height:30px;color:var(--flash)}
+</style>
+    <section class="view" id="personaggi" hidden>
+      <div class="head"><h1>Personaggi</h1></div>
+      <p class="sample">Volti disegnati di esempio: nell'app saranno ritagli delle tue foto.</p>
+      <div class="grid" id="charGrid"></div>
+    </section>
+
+<style>
+.tpl{display:flex;align-items:center;gap:16px;background:var(--raised);border-radius:16px;padding:14px}
+.stage{flex:none;width:72px;height:72px;border-radius:14px;background:var(--sky);display:grid;place-items:center;overflow:hidden}
+.stage .face{width:44px;height:44px;transform:none}
+.tpl .txt{flex:1}
+.tpl b{display:block;font-weight:800}
+.tpl small{color:var(--muted);font-size:14px}
+.a-saluto{animation:saluto 1.2s ease-in-out infinite;transform-origin:50% 90%}
+.a-salto{animation:salto .9s cubic-bezier(.3,0,.4,1) infinite}
+.a-giravolta{animation:giravolta 1.6s linear infinite}
+.a-applauso{animation:applauso .6s ease-in-out infinite}
+@keyframes saluto{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes salto{0%,100%{transform:translateY(8px)}50%{transform:translateY(-12px)}}
+@keyframes giravolta{to{transform:rotate(360deg)}}
+@keyframes applauso{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+</style>
+    <section class="view" id="animazioni" hidden>
+      <div class="head"><h1>Animazioni</h1></div>
+      <p class="sample">Modelli di esempio. Ogni animazione è sempre identica a ogni riproduzione.</p>
+      <div class="list" id="tplList"></div>
+    </section>
+
+<style>
+.group{background:var(--raised);border-radius:14px;padding:0 16px;margin-bottom:22px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;min-height:52px}
+.set+.set{border-top:1px solid var(--line)}
+.set span{display:flex;flex-direction:column}
+.set small{color:var(--muted);font-size:13px}
+.gl{color:var(--muted);font-size:14px;margin:0 4px 8px}
+</style>
+    <section class="view" id="impostazioni" hidden>
+      <div class="head"><h1>Impostazioni</h1></div>
+      <p class="gl">Avvisi</p>
+      <div class="group">
+        <div class="set"><span>Avvisi dei promemoria<small>Simulato in questa anteprima</small></span><button class="tog" role="switch" aria-checked="true" aria-label="Avvisi dei promemoria"></button></div>
+        <div class="set"><span>Suono</span><button class="tog" role="switch" aria-checked="true" aria-label="Suono"></button></div>
+      </div>
+      <p class="gl">Privacy</p>
+      <div class="group">
+        <div class="set"><span>Funziona senza internet<small>Le foto non lasciano mai il dispositivo</small></span><b style="color:var(--lagoon)">Sempre</b></div>
+        <div class="set"><span>Raccolta dati</span><b>Nessuna</b></div>
+      </div>
+      <p class="gl">Informazioni</p>
+      <div class="group">
+        <div class="set"><span>Versione</span><b>0.1.0 (1)</b></div>
+        <div class="set"><span>Passo di sviluppo</span><b>M00-P03</b></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,10,25,.6)}
+.sheet[hidden]{display:none}
+.panel{width:100%;max-width:560px;max-height:92dvh;overflow:auto;background:var(--raised);border-radius:20px 20px 0 0;padding:14px 18px calc(22px + env(safe-area-inset-bottom));animation:up .28s ease-out}
+@media (min-width:760px){.sheet{align-items:center}.panel{border-radius:20px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bar h2{margin:0;font-size:18px;font-weight:800}
+.link{background:none;border:0;color:var(--flash);font-weight:800;min-height:44px;padding:0 4px}
+.preview{height:180px;border-radius:16px;background:var(--sky);display:grid;place-items:center;margin-bottom:16px;position:relative;overflow:hidden}
+.preview::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:var(--lagoon);border-radius:50% 50% 0 0/30% 30% 0 0}
+.preview .face{width:96px;height:96px;z-index:1;padding:6px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{color:var(--muted);font-size:14px}
+.field input,.field select{background:var(--raised2);border:0;border-radius:12px;padding:12px;font-size:16px;min-height:48px;width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:0;border-radius:999px;background:var(--raised2);padding:10px 16px;min-height:44px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--flash);color:var(--ink)}
+.err{color:#FF8A80;font-size:14px;min-height:20px;margin:-6px 0 8px}
+.play{width:100%;border:0;border-radius:14px;background:var(--flash);color:var(--ink);font-weight:900;min-height:52px;font-size:17px}
+.del{width:100%;border:0;border-radius:14px;background:none;color:#FF8A80;font-weight:800;min-height:48px;margin-top:8px}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="bar"><button class="link" id="cancel">Annulla</button><h2 id="sheetTitle">Nuovo promemoria</h2><button class="link" id="save">Salva</button></div>
+    <div class="preview" id="prev"></div>
+    <div class="field"><label>Animazione</label><div class="chips" id="tplChips"></div></div>
+    <div class="field"><label>Personaggio</label><div class="chips" id="charChips"></div></div>
+    <div class="field"><label for="fTitle">Testo</label><input id="fTitle" maxlength="120" placeholder="Es. Prendere le medicine"></div>
+    <div class="field"><label for="fWhen">Quando</label><select id="fWhen"><option value="daily">Ogni giorno</option><option value="once">Una volta</option></select></div>
+    <div class="field"><label for="fTime">Ora</label><input id="fTime" type="time" value="08:30"></div>
+    <p class="err" id="err" aria-live="polite"></p>
+    <button class="play" id="playBtn" hidden>Riproduci di nuovo</button>
+    <button class="del" id="delBtn" hidden>Elimina promemoria</button>
+  </div>
+</div>
+
+<script>
+{
+  const chars = [
+    {id:'nonna', name:'Nonna', skin:'#F2C9A0', hair:'#D9D9DE', bg:'#FFC94A'},
+    {id:'luca', name:'Luca', skin:'#E0A97E', hair:'#3B2A20', bg:'#3FC1C9'},
+    {id:'io', name:'Io', skin:'#F5D3B5', hair:'#7A4A2A', bg:'#F28CA8'}
+  ];
+  const tpls = [
+    {id:'saluto', name:'Saluto', secs:2},
+    {id:'salto', name:'Salto', secs:1.5},
+    {id:'giravolta', name:'Giravolta', secs:3},
+    {id:'applauso', name:'Applauso', secs:2}
+  ];
+  let rems = [
+    {id:1, title:'Prendere le medicine', when:'daily', time:'08:30', char:'nonna', tpl:'saluto', on:true},
+    {id:2, title:'Chiamare Luca', when:'once', time:'18:00', char:'luca', tpl:'salto', on:true},
+    {id:3, title:'Annaffiare le piante', when:'daily', time:'20:00', char:'io', tpl:'applauso', on:false}
+  ];
+  let nextId = 4, editing = null, draft = null;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cById = id => chars.find(c => c.id === id);
+  const tById = id => tpls.find(t => t.id === id);
+
+  const faceSVG = c => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${c.bg}"/><ellipse cx="50" cy="40" rx="30" ry="27" fill="${c.hair}"/><ellipse cx="50" cy="56" rx="25" ry="28" fill="${c.skin}"/><circle cx="41" cy="52" r="3.4" fill="#1B1F3B"/><circle cx="59" cy="52" r="3.4" fill="#1B1F3B"/><path d="M40 66 Q50 74 60 66" stroke="#1B1F3B" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="35" cy="62" r="4" fill="#F28C8C" opacity=".5"/><circle cx="65" cy="62" r="4" fill="#F28C8C" opacity=".5"/></svg>`;
+  const face = (c, anim) => `<div class="face ${anim ? 'a-' + anim : ''}">${faceSVG(c)}</div>`;
+  const whenText = r => (r.when === 'daily' ? 'Ogni giorno alle ' : 'Una volta alle ') + r.time;
+
+  function renderRems() {
+    const el = $('#remList');
+    if (!rems.length) { el.innerHTML = '<p class="empty">Nessun promemoria. Tocca + per crearne uno.</p>'; return; }
+    el.innerHTML = rems.map(r => `<div class="rem ${r.on ? '' : 'off'}">
+      <button class="rem" style="padding:0;background:none" data-open="${r.id}" aria-label="Apri ${esc(r.title)}">${face(cById(r.char))}<span class="txt"><b>${esc(r.title)}</b><small>${whenText(r)} · ${esc(tById(r.tpl).name)}</small></span></button>
+      <button class="tog" role="switch" aria-checked="${r.on}" data-tog="${r.id}" aria-label="Attivo"></button></div>`).join('');
+  }
+  function renderChars() {
+    $('#charGrid').innerHTML = chars.map(c => `<div class="char">${faceSVG(c)}<b>${esc(c.name)}</b></div>`).join('') +
+      `<button class="newc" id="newChar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuovo personaggio<br><small>Editor foto in arrivo (M03)</small></button>`;
+  }
+  function renderTpls() {
+    $('#tplList').innerHTML = tpls.map((t, i) => `<div class="tpl"><div class="stage">${face(chars[i % chars.length], t.id)}</div><div class="txt"><b>${t.name}</b><small>${String(t.secs).replace(".", ",")} secondi</small></div></div>`).join('');
+  }
+
+  function chips() {
+    $('#tplChips').innerHTML = tpls.map(t => `<button data-tpl="${t.id}" aria-pressed="${draft.tpl === t.id}">${t.name}</button>`).join('');
+    $('#charChips').innerHTML = chars.map(c => `<button data-char="${c.id}" aria-pressed="${draft.char === c.id}">${esc(c.name)}</button>`).join('');
+    playPreview();
+  }
+  function playPreview() {
+    const p = $('#prev');
+    p.innerHTML = face(cById(draft.char), '');
+    requestAnimationFrame(() => { p.firstElementChild.classList.add('a-' + draft.tpl); });
+  }
+  function openSheet(rem) {
+    editing = rem;
+    draft = rem ? {...rem} : {title:'', when:'daily', time:'08:30', char:'nonna', tpl:'saluto', on:true};
+    $('#sheetTitle').textContent = rem ? 'Promemoria' : 'Nuovo promemoria';
+    $('#fTitle').value = draft.title; $('#fWhen').value = draft.when; $('#fTime').value = draft.time;
+    $('#err').textContent = '';
+    $('#playBtn').hidden = !rem; $('#delBtn').hidden = !rem;
+    $('#sheet').hidden = false;
+    chips();
+    setTimeout(() => (rem ? $('#playBtn') : $('#fTitle')).focus(), 50);
+  }
+  const closeSheet = () => { $('#sheet').hidden = true; editing = null; };
+
+  function show(tab) {
+    if (!['promemoria','personaggi','animazioni','impostazioni'].includes(tab)) tab = 'promemoria';
+    document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== tab);
+    document.querySelectorAll('nav button').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelector('nav').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    if (location.hash !== '#' + b.dataset.tab) location.hash = b.dataset.tab; else show(b.dataset.tab);
+  });
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+  $('#remList').addEventListener('click', e => {
+    const t = e.target.closest('[data-tog]');
+    if (t) { const r = rems.find(x => x.id == t.dataset.tog); r.on = !r.on; renderRems(); return; }
+    const o = e.target.closest('[data-open]');
+    if (o) openSheet(rems.find(x => x.id == o.dataset.open));
+  });
+  $('#addBtn').addEventListener('click', () => openSheet(null));
+  $('#charGrid').addEventListener('click', e => { if (e.target.closest('#newChar')) e.target.closest('#newChar').querySelector('small').textContent = 'Arriva con la milestone M03'; });
+  document.querySelectorAll('#impostazioni .tog').forEach(t => t.addEventListener('click', () => t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true')));
+
+  $('#tplChips').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) { draft.tpl = b.dataset.tpl; chips(); } });
+  $('#charChips').addEventListener('click', e => { const b = e.target.closest('[data-char]'); if (b) { draft.char = b.dataset.char; chips(); } });
+  $('#playBtn').addEventListener('click', playPreview);
+  $('#cancel').addEventListener('click', closeSheet);
+  $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+  $('#delBtn').addEventListener('click', () => { rems = rems.filter(r => r !== editing); closeSheet(); renderRems(); });
+  $('#save').addEventListener('click', () => {
+    const title = $('#fTitle').value.trim();
+    if (!title) { $('#err').textContent = 'Scrivi il testo del promemoria.'; $('#fTitle').focus(); return; }
+    Object.assign(draft, {title, when: $('#fWhen').value, time: $('#fTime').value || '08:30'});
+    if (editing) Object.assign(editing, draft); else rems.unshift({...draft, id: nextId++});
+    closeSheet(); renderRems();
+  });
+
+  renderRems(); renderChars(); renderTpls();
+  show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

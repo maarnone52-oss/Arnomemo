@@ -101,6 +101,36 @@ struct ReminderLifecycleTests {
         #expect(try await scheduler.scheduledEventIDs() == [second])
     }
 
+    @Test("If re-scheduling fails, the previous event keeps working")
+    func reactivateSchedulingFailureKeepsOldEvent() async throws {
+        let (lifecycle, repository, scheduler) = makeLifecycle()
+        let reminder = try futureReminder()
+        let first = try await lifecycle.activate(reminder)
+        await scheduler.failNextSchedule(with: .systemFailure("busy"))
+
+        await #expect(throws: ReminderLifecycleError.scheduling(.systemFailure("busy"))) {
+            try await lifecycle.activate(reminder)
+        }
+
+        #expect(try await scheduler.scheduledEventIDs() == [first])
+        #expect(try await repository.record(for: reminder.id).scheduledEventID == first)
+    }
+
+    @Test("If saving the re-activation fails, the previous event keeps working")
+    func reactivateSaveFailureKeepsOldEvent() async throws {
+        let (lifecycle, repository, scheduler) = makeLifecycle()
+        let reminder = try futureReminder()
+        let first = try await lifecycle.activate(reminder)
+        await repository.failNextSave(with: .storageUnavailable("full"))
+
+        await #expect(throws: ReminderLifecycleError.persistence(.storageUnavailable("full"))) {
+            try await lifecycle.activate(reminder)
+        }
+
+        #expect(try await scheduler.scheduledEventIDs() == [first])
+        #expect(try await repository.record(for: reminder.id).scheduledEventID == first)
+    }
+
     @Test("Deactivating cancels the event and deletes the record")
     func deactivate() async throws {
         let (lifecycle, repository, scheduler) = makeLifecycle()

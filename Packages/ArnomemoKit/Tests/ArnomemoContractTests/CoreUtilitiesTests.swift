@@ -168,6 +168,28 @@ struct LifecycleLoggingTests {
         #expect(!logger.allText.contains(title))
     }
 
+    @Test("A failed compensation is logged")
+    func compensationFailureLogged() async throws {
+        let logger = RecordingLogger()
+        let clock = FixedDateProvider(now)
+        let repository = InMemoryReminderRepository()
+        let scheduler = CancelRefusingScheduler(base: RecordingReminderScheduler(dateProvider: clock))
+        let lifecycle = ReminderLifecycle(
+            repository: repository, scheduler: scheduler, dateProvider: clock,
+            calendar: Calendar(identifier: .gregorian), logger: logger
+        )
+        await repository.failNextSave(with: .storageUnavailable("full"))
+
+        await #expect(throws: ReminderLifecycleError.self) {
+            try await lifecycle.activate(try Reminder(title: title, schedule: .once(at: now.addingTimeInterval(60))))
+        }
+
+        let names = logger.events.map(\.name)
+        #expect(names == ["reminder.compensation_failed", "reminder.activation_failed"])
+        #expect(logger.events.first?.metadata["code"] == .public(SchedulingError.systemFailure("").code.description))
+        #expect(!logger.allText.contains(title))
+    }
+
     @Test("Lifecycle without a logger still works (NullLogger default)")
     func defaultLogger() async throws {
         let clock = FixedDateProvider(now)
@@ -179,4 +201,15 @@ struct LifecycleLoggingTests {
         )
         try await lifecycle.activate(try Reminder(title: title, schedule: .once(at: now.addingTimeInterval(60))))
     }
+}
+
+/// Schedules normally but refuses every cancellation.
+private actor CancelRefusingScheduler: ReminderScheduler {
+    let base: RecordingReminderScheduler
+    init(base: RecordingReminderScheduler) { self.base = base }
+    func schedule(_ reminder: Reminder, at fireDate: Date) async throws(SchedulingError) -> ScheduledEventID {
+        try await base.schedule(reminder, at: fireDate)
+    }
+    func cancel(_ eventID: ScheduledEventID) async throws(SchedulingError) { throw .systemFailure("refused") }
+    func scheduledEventIDs() async throws(SchedulingError) -> Set<ScheduledEventID> { try await base.scheduledEventIDs() }
 }
