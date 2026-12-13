@@ -18,14 +18,15 @@ struct ArnomemoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if LaunchOptions().showsComponentGallery {
-                ComponentGallery(startsAtBottom: LaunchOptions().galleryStartsAtBottom)
+            let options = LaunchOptions()
+            if options.showsComponentGallery {
+                ComponentGallery(startsAtBottom: options.galleryStartsAtBottom)
             } else {
-                DevelopmentScreen(info: .current)
+                AppShell(startSection: options.startSection)
             }
         }
         #if os(macOS)
-        .defaultSize(width: 720, height: 560)
+        .defaultSize(width: 960, height: 640)
         .windowResizability(.contentMinSize)
         #endif
     }

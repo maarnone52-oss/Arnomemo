@@ -29,11 +29,11 @@ struct ShellTests {
 
     @Test("Tabs on a compact iPhone, sidebar on iPad and Mac")
     func layoutRule() {
-        #expect(ShellLayout.style(horizontalSizeClass: .compact, isMac: false) == .tabs)
-        #expect(ShellLayout.style(horizontalSizeClass: nil, isMac: false) == .tabs)
-        #expect(ShellLayout.style(horizontalSizeClass: .regular, isMac: false) == .sidebar)
-        #expect(ShellLayout.style(horizontalSizeClass: .compact, isMac: true) == .sidebar)
-        #expect(ShellLayout.style(horizontalSizeClass: nil, isMac: true) == .sidebar)
+        #expect(ShellLayout.style(sizeClass: .compact, isMac: false) == .tabs)
+        #expect(ShellLayout.style(sizeClass: nil, isMac: false) == .tabs)
+        #expect(ShellLayout.style(sizeClass: .regular, isMac: false) == .sidebar)
+        #expect(ShellLayout.style(sizeClass: .compact, isMac: true) == .sidebar)
+        #expect(ShellLayout.style(sizeClass: nil, isMac: true) == .sidebar)
     }
 
     @Test("-ArnoSection selects the start section")

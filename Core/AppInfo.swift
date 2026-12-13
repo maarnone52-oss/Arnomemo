@@ -18,7 +18,7 @@ struct AppInfo: Equatable, Sendable {
     static let fallbackBuild = "1"
 
     /// The milestone and prompt this build was produced for.
-    static let currentPromptCode = "M01-P02"
+    static let currentPromptCode = "M01-P03"
 
     /// Info for the running app, read from `Bundle.main`.
     static var current: AppInfo {

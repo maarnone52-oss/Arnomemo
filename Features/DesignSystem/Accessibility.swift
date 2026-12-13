@@ -42,9 +42,12 @@ struct LaunchOptions {
     let showsComponentGallery: Bool
     /// `-ArnoGalleryBottom` starts the gallery scrolled to the end.
     let galleryStartsAtBottom: Bool
+    /// `-ArnoSection <id>` opens a given section (CI screenshots).
+    let startSection: AppSection?
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         showsComponentGallery = arguments.contains("-ArnoComponentGallery")
         galleryStartsAtBottom = arguments.contains("-ArnoGalleryBottom")
+        startSection = LaunchOptions.section(in: arguments)
     }
 }

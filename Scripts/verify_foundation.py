@@ -145,7 +145,7 @@ if catalog_path.is_file():
     # Literal UI text in Swift must be in the catalog (CI never writes keys back).
     literal_re = re.compile(
         r'(?:\b(?:Text|Label|LocalizedStringKey|SectionLabel|InlineError|Button|Toggle|ArnoChip)\s*\(\s*'
-        r'|\b(?:label|title|subtitle|caption|accessibilityLabel):\s*)"((?:[^"\\]|\\.)+)"')
+        r'|\b(?:label|title|subtitle|caption|message|value|accessibilityLabel):\s*)"((?:[^"\\]|\\.)+)"')
     ui_files = [f for d in ("App", "Features") for f in (ROOT / d).rglob("*.swift")]
     def code_only(text):
         return "\n".join(line.split("//", 1)[0] for line in text.splitlines())
