@@ -19,6 +19,7 @@ let package = Package(
                 "ArnomemoTemplates",
                 "ArnomemoCharacters",
                 "ArnomemoAnimation",
+                "ArnomemoPhotos",
             ]
         ),
         .library(name: "ArnomemoTestSupport", targets: ["ArnomemoTestSupport"]),
@@ -31,6 +32,7 @@ let package = Package(
         .target(name: "ArnomemoTemplates", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain"]),
         .target(name: "ArnomemoCharacters", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain"]),
         .target(name: "ArnomemoAnimation", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain", "ArnomemoTemplates"]),
+        .target(name: "ArnomemoPhotos", dependencies: ["ArnomemoDiagnostics", "ArnomemoDomain"]),
         .target(
             name: "ArnomemoTestSupport",
             dependencies: [
@@ -40,6 +42,7 @@ let package = Package(
         ),
         .testTarget(name: "ArnomemoDiagnosticsTests", dependencies: ["ArnomemoDiagnostics"]),
         .testTarget(name: "ArnomemoDomainTests", dependencies: ["ArnomemoDomain"]),
+        .testTarget(name: "ArnomemoPhotosTests", dependencies: ["ArnomemoPhotos"]),
         .testTarget(name: "ArnomemoContractTests", dependencies: ["ArnomemoTestSupport"]),
     ],
     swiftLanguageModes: [.v6]

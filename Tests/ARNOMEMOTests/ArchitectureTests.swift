@@ -5,10 +5,10 @@ import Testing
 /// that the module graph matches the documented dependency directions.
 @Suite("M00-P02 architecture")
 struct ArchitectureTests {
-    @Test("All seven platform-independent modules are linked")
+    @Test("All eight platform-independent modules are linked")
     func modulesLinked() {
         #expect(ArchitectureManifest.modules.map(\.name) ==
-                ["Diagnostics", "Domain", "Persistence", "Scheduling", "Templates", "Characters", "Animation"])
+                ["Diagnostics", "Domain", "Persistence", "Scheduling", "Templates", "Characters", "Animation", "Photos"])
     }
 
     @Test("Diagnostics is the root; Domain sits on it; every feature module depends on both")
@@ -30,6 +30,7 @@ struct ArchitectureTests {
         #expect(modules["Templates"] == ["Diagnostics", "Domain"])
         #expect(modules["Characters"] == ["Diagnostics", "Domain"])
         #expect(modules["Animation"] == ["Diagnostics", "Domain", "Templates"])
+        #expect(modules["Photos"] == ["Diagnostics", "Domain"])
     }
 
     @Test("The module graph is acyclic")

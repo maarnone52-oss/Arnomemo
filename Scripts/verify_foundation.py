@@ -90,6 +90,7 @@ allowed = {
     "ArnomemoTemplates": {D, "ArnomemoDomain"},
     "ArnomemoCharacters": {D, "ArnomemoDomain"},
     "ArnomemoAnimation": {D, "ArnomemoDomain", "ArnomemoTemplates"},
+    "ArnomemoPhotos": {D, "ArnomemoDomain"},
     "ArnomemoTestSupport": {D, "ArnomemoDomain", "ArnomemoPersistence", "ArnomemoScheduling",
                             "ArnomemoTemplates", "ArnomemoCharacters", "ArnomemoAnimation"},
 }

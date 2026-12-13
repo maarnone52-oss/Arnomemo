@@ -5,6 +5,7 @@ import ArnomemoScheduling
 import ArnomemoTemplates
 import ArnomemoCharacters
 import ArnomemoAnimation
+import ArnomemoPhotos
 
 /// The platform-independent modules linked into the app, with their allowed
 /// dependencies. App-side layers (Platform Integration, UI) are listed in
@@ -24,6 +25,7 @@ enum ArchitectureManifest {
         TemplatesModule.descriptor,
         CharactersModule.descriptor,
         AnimationModule.descriptor,
+        PhotosModule.descriptor,
     ].map { Module(name: $0.name, dependencies: $0.dependencies) }
 
     /// Module names in an order where every module follows its dependencies,
