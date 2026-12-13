@@ -57,3 +57,38 @@ jobs:
           echo "Using simulator: $SIM"
           xcodebuild test -project ARNOMEMO.xcodeproj -scheme ARNOMEMO \
             -destination "platform=iOS Simulator,name=$SIM" CODE_SIGNING_ALLOWED=NO | tail -n 60
+
+  screenshots:
+    name: Screenshots (iOS Simulator, English + Italian)
+    runs-on: macos-15
+    needs: apple
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project ARNOMEMO.xcodeproj -scheme ARNOMEMO \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO | tail -n 5
+      - name: Launch and capture
+        run: |
+          set -e
+          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+ Pro \(([A-F0-9-]+)\)' | grep -oE '[A-F0-9-]{36}')
+          xcrun simctl boot "$SIM"
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100
+          APP=$(find build/Build/Products -name ARNOMEMO.app -path '*iphonesimulator*' | head -1)
+          xcrun simctl install "$SIM" "$APP"
+          mkdir -p screenshots
+          for LANG in en it; do
+            xcrun simctl terminate "$SIM" it.arnone.arnomemo 2>/dev/null || true
+            xcrun simctl launch "$SIM" it.arnone.arnomemo -AppleLanguages "($LANG)" -AppleLocale "$LANG"
+            sleep 6
+            xcrun simctl io "$SIM" screenshot "screenshots/development-$LANG.png"
+          done
+          ls -la screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
