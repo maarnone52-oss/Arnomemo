@@ -105,9 +105,11 @@ struct LocalizationTests {
         #expect(L10n.string(key, bundle: try bundle("it")) == expected)
     }
 
-    @Test("English is the source language")
-    func english() throws {
-        #expect(L10n.string("Running on", bundle: try bundle("en")) == "Running on")
+    @Test("English is the source language and Italian is shipped")
+    func languages() {
+        // The source language needs no .lproj of its own: its text is the key.
+        #expect(Bundle.main.developmentLocalization == "en")
+        #expect(Bundle.main.localizations.contains("it"))
     }
 
     @Test("A missing key falls back to the key itself")
