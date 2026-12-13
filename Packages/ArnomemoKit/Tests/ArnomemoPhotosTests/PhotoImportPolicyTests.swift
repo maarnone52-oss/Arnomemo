@@ -10,8 +10,8 @@ struct PhotoImportPolicyTests {
         PhotoCandidate(byteCount: bytes, typeIdentifier: type, pixelWidth: width, pixelHeight: height)
     }
 
-    @Test("Accepts JPEG, HEIC and PNG", arguments: [
-        ("public.jpeg", PhotoFormat.jpeg), ("public.heic", .heic), ("public.png", .png),
+    @Test("Accepts JPEG, HEIC, HEIF and PNG", arguments: [
+        ("public.jpeg", PhotoFormat.jpeg), ("public.heic", .heic), ("public.heif", .heif), ("public.png", .png),
     ])
     func formats(type: String, format: PhotoFormat) throws {
         #expect(try policy.validate(candidate(type: type)) == format)

@@ -62,6 +62,16 @@
         }
       }
     },
+    "Adding photos…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunta delle foto…"
+          }
+        }
+      }
+    },
     "Always": {
       "localizations": {
         "it": {
@@ -320,12 +330,12 @@
         }
       }
     },
-    "Only JPEG, HEIC and PNG photos can be added.": {
+    "Only JPEG, HEIC, HEIF and PNG photos can be added.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si possono aggiungere solo foto JPEG, HEIC e PNG."
+            "value": "Si possono aggiungere solo foto JPEG, HEIC, HEIF e PNG."
           }
         }
       }

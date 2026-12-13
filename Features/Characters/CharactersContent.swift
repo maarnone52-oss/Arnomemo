@@ -40,24 +40,31 @@ struct CharactersContent: View {
                 Button("Choose from files") { showsFileImporter = true }
                     .buttonStyle(SecondaryButtonStyle())
             }
+            .disabled(model.isImporting)
+
+            if model.isImporting {
+                ProgressView { Text("Adding photos…") }
+                    .tint(ArnoColor.accent.color)
+                    .foregroundStyle(ArnoColor.textSecondary.color)
+                    .frame(maxWidth: .infinity)
+            }
 
             ForEach(model.rejections) { rejection in
                 InlineError(rejection.error.message)
             }
         }
         .onChange(of: pickerItems) { _, items in
-            guard !items.isEmpty else { return }
+            guard !items.isEmpty, !model.isImporting else { return }
             Task { await importPicked(items) }
         }
         .fileImporter(isPresented: $showsFileImporter,
-                      allowedContentTypes: [.jpeg, .heic, .png],
+                      allowedContentTypes: [.jpeg, .heic, .heif, .png],
                       allowsMultipleSelection: true) { result in
             importFiles(result)
         }
     }
 
     private func importPicked(_ items: [PhotosPickerItem]) async {
-        model.clearRejections()
         var loaded: [Data] = []
         var failures = 0
         for item in items {
@@ -67,23 +74,29 @@ struct CharactersContent: View {
                 failures += 1
             }
         }
-        model.importPhotos(loaded)
-        for _ in 0..<failures { model.recordUnreadable() }
         pickerItems = []
+        await model.importPhotos(loaded, unreadableCount: failures)
     }
 
     private func importFiles(_ result: Result<[URL], Error>) {
-        model.clearRejections()
-        guard case .success(let urls) = result else { return }
-        var loaded: [Data] = []
-        var failures = 0
-        for url in urls {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url) { loaded.append(data) } else { failures += 1 }
+        guard case .success(let urls) = result else {
+            Task { await model.importPhotos([], unreadableCount: 1) }
+            return
         }
-        model.importPhotos(loaded)
-        for _ in 0..<failures { model.recordUnreadable() }
+        Task {
+            // Read the files off the main thread.
+            let (loaded, failures) = await Task.detached(priority: .userInitiated) { () -> ([Data], Int) in
+                var loaded: [Data] = []
+                var failures = 0
+                for url in urls {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    if let data = try? Data(contentsOf: url) { loaded.append(data) } else { failures += 1 }
+                }
+                return (loaded, failures)
+            }.value
+            await model.importPhotos(loaded, unreadableCount: failures)
+        }
     }
 }
 
@@ -107,6 +120,20 @@ private struct PhotoThumbnail: View {
             .aspectRatio(1, contentMode: .fit)
             .clipped()
         }
+        .overlay(alignment: .topTrailing) {
+            // Visible remove button (44 pt target), not only a long press.
+            Button(action: remove) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(ArnoFont.headline)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(ArnoColor.inkOnLight.color, ArnoColor.paper.color)
+                    .frame(width: ArnoAccessibility.minimumTapTarget, height: ArnoAccessibility.minimumTapTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .offset(x: ArnoSpacing.m, y: -ArnoSpacing.m)
+            .accessibilityHidden(true) // the photo exposes "Remove photo" as an action
+        }
         .contextMenu {
             Button("Remove photo", role: .destructive, action: remove)
         }
@@ -121,7 +148,7 @@ extension PhotoImportError {
     /// What the person reads under the buttons.
     var message: LocalizedStringKey {
         switch self {
-        case .unsupportedFormat: return LocalizedStringKey("Only JPEG, HEIC and PNG photos can be added.")
+        case .unsupportedFormat: return LocalizedStringKey("Only JPEG, HEIC, HEIF and PNG photos can be added.")
         case .fileTooLarge: return LocalizedStringKey("This photo is larger than 50 MB.")
         case .imageTooSmall: return LocalizedStringKey("This photo is too small (under 64 pixels on a side).")
         case .imageTooLarge: return LocalizedStringKey("This photo is too large (over 12,000 pixels on a side).")

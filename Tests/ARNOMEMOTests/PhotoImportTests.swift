@@ -24,6 +24,19 @@ func makePNG(width: Int, height: Int) throws -> Data {
     return data as Data
 }
 
+/// Builds a JPEG whose pixels are landscape but whose EXIF orientation says
+/// "rotate 90°" (how iPhone stores portrait photos).
+func makeRotatedJPEG(width: Int, height: Int) throws -> Data {
+    let png = try makePNG(width: width, height: height)
+    let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
+    let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    let data = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6] as CFDictionary)
+    #expect(CGImageDestinationFinalize(destination))
+    return data as Data
+}
+
 @Suite("M02-P01 photo import")
 @MainActor
 struct PhotoImportTests {
@@ -37,6 +50,14 @@ struct PhotoImportTests {
         #expect(candidate.byteCount == data.count)
     }
 
+    @Test("Portrait photos stored rotated report their upright size")
+    func readerOrientation() throws {
+        let candidate = try PhotoMetadataReader.candidate(from: try makeRotatedJPEG(width: 400, height: 300))
+        #expect(candidate.typeIdentifier == "public.jpeg")
+        #expect(candidate.pixelWidth == 300)
+        #expect(candidate.pixelHeight == 400)
+    }
+
     @Test("Unreadable data is rejected with PHO-005")
     func readerGarbage() {
         #expect(throws: PhotoImportError.unreadable) {
@@ -46,40 +67,50 @@ struct PhotoImportTests {
     }
 
     @Test("Importing keeps good photos, reports bad ones and logs only codes")
-    func modelImport() throws {
+    func modelImport() async throws {
         let logger = RecordingTestLogger()
         let model = PhotoImportModel(logger: logger)
         let good = try makePNG(width: 300, height: 300)
         let tiny = try makePNG(width: 10, height: 10)
 
-        model.importPhotos([good, tiny, Data("junk".utf8)])
+        await model.importPhotos([good, tiny, Data("junk".utf8)])
 
         #expect(model.photos.count == 1)
         #expect(model.photos.first?.format == .png)
         #expect(model.photos.first?.pixelWidth == 300)
         #expect(model.rejections.map(\.code) == ["PHO-003", "PHO-005"])
         #expect(logger.names == ["photo.import_accepted", "photo.import_rejected", "photo.import_rejected"])
-        #expect(!logger.hasDataPayload)
+        #expect(logger.metadataKeys.isSubset(of: ["format", "code"]))
+        #expect(!model.isImporting)
+        #expect(model.lastAddedCount == 1)
     }
 
     @Test("A new import clears the previous rejections")
-    func rejectionsReset() throws {
+    func rejectionsReset() async throws {
         let model = PhotoImportModel(logger: NullLogger())
-        model.importPhotos([Data("junk".utf8)])
+        await model.importPhotos([Data("junk".utf8)])
         #expect(model.rejections.count == 1)
-        model.importPhotos([try makePNG(width: 100, height: 100)])
+        await model.importPhotos([try makePNG(width: 100, height: 100)])
         #expect(model.rejections.isEmpty)
         #expect(model.photos.count == 1)
     }
 
     @Test("Removing a photo drops it from the list")
-    func remove() throws {
+    func remove() async throws {
         let model = PhotoImportModel(logger: NullLogger())
-        model.importPhotos([try makePNG(width: 100, height: 100), try makePNG(width: 120, height: 100)])
+        await model.importPhotos([try makePNG(width: 100, height: 100), try makePNG(width: 120, height: 100)])
         let first = try #require(model.photos.first)
         model.remove(first.id)
         #expect(model.photos.count == 1)
         #expect(model.photos.first?.pixelWidth == 120)
+    }
+
+    @Test("Items the picker could not deliver are reported as unreadable")
+    func unreadableItems() async {
+        let model = PhotoImportModel(logger: NullLogger())
+        await model.importPhotos([], unreadableCount: 2)
+        #expect(model.rejections.map(\.code) == ["PHO-005", "PHO-005"])
+        #expect(model.lastAddedCount == 0)
     }
 }
 
@@ -89,11 +120,9 @@ final class RecordingTestLogger: EventLogger, @unchecked Sendable {
     private var events: [LogEvent] = []
     func log(_ event: LogEvent) { lock.lock(); events.append(event); lock.unlock() }
     var names: [String] { lock.lock(); defer { lock.unlock() }; return events.map(\.name) }
-    /// True if any metadata value is long enough to be image data or a path.
-    var hasDataPayload: Bool {
+    /// Every metadata key used — must never include anything but safe keys.
+    var metadataKeys: Set<String> {
         lock.lock(); defer { lock.unlock() }
-        return events.contains { $0.metadata.values.contains { value in
-            switch value { case .public(let s), .private(let s): return s.count > 40 || s.contains("/") }
-        } }
+        return Set(events.flatMap { $0.metadata.keys })
     }
 }

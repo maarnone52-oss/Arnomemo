@@ -5,7 +5,9 @@ import ArnomemoDiagnostics
 import ArnomemoPhotos
 
 /// A photo accepted in this session (kept in memory; saving arrives in M02-P02).
-struct ImportedPhoto: Identifiable {
+/// Immutable; `CGImage` is thread-safe, so values can cross from the
+/// background reader to the main actor.
+struct ImportedPhoto: Identifiable, @unchecked Sendable {
     let id: UUID
     let data: Data
     let format: PhotoFormat
@@ -40,39 +42,63 @@ final class PhotoImportModel {
         self.policy = policy
     }
 
-    func importPhotos(_ items: [Data]) {
+    /// True while photos are being read (buttons are disabled meanwhile).
+    private(set) var isImporting = false
+    /// How many photos the most recent import added.
+    private(set) var lastAddedCount = 0
+
+    /// Reads and checks photos off the main thread, then adds the accepted
+    /// ones. `unreadableCount` counts picked items whose data never arrived.
+    func importPhotos(_ items: [Data], unreadableCount: Int = 0) async {
+        isImporting = true
+        defer { isImporting = false }
         rejections = []
-        for data in items {
+        let policy = self.policy
+        let results = await Task.detached(priority: .userInitiated) {
+            PhotoImportModel.process(items, policy: policy)
+        }.value
+
+        var added = 0
+        for result in results {
+            switch result {
+            case .success(let photo):
+                photos.append(photo)
+                added += 1
+                logger.log(LogEvent(level: .info, category: .characters, name: "photo.import_accepted",
+                                    metadata: ["format": .public(photo.format.rawValue)]))
+            case .failure(let error):
+                reject(error)
+            }
+        }
+        for _ in 0..<unreadableCount { reject(.unreadable) }
+        lastAddedCount = added
+    }
+
+    /// Pure work, safe to run on any thread.
+    nonisolated static func process(_ items: [Data], policy: PhotoImportPolicy) -> [Result<ImportedPhoto, PhotoImportError>] {
+        items.map { data in
             do {
                 let candidate = try PhotoMetadataReader.candidate(from: data)
                 let format = try policy.validate(candidate)
-                photos.append(ImportedPhoto(
+                return .success(ImportedPhoto(
                     id: UUID(), data: data, format: format,
                     pixelWidth: candidate.pixelWidth, pixelHeight: candidate.pixelHeight,
                     thumbnail: PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
                 ))
-                logger.log(LogEvent(level: .info, category: .characters, name: "photo.import_accepted",
-                                    metadata: ["format": .public(format.rawValue)]))
             } catch {
-                rejections.append(PhotoRejection(error: error))
-                logger.log(LogEvent(level: .notice, category: .characters, name: "photo.import_rejected",
-                                    metadata: ["code": .public(error.code.description)]))
+                return .failure(error)
             }
         }
     }
 
-    /// Records a picked item that could not even be loaded (e.g. the picker
-    /// failed to deliver its data).
-    func recordUnreadable() {
-        rejections.append(PhotoRejection(error: .unreadable))
+    private func reject(_ error: PhotoImportError) {
+        rejections.append(PhotoRejection(error: error))
         logger.log(LogEvent(level: .notice, category: .characters, name: "photo.import_rejected",
-                            metadata: ["code": .public(PhotoImportError.unreadable.code.description)]))
+                            metadata: ["code": .public(error.code.description)]))
     }
 
     func remove(_ id: UUID) {
         photos.removeAll { $0.id == id }
     }
 
-    /// Clears messages before a new pick.
-    func clearRejections() { rejections = [] }
 }

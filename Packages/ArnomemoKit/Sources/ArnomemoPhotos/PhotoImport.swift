@@ -7,9 +7,11 @@ public enum PhotosModule {
 
 /// Image formats ARNOMEMO accepts. Identified by Uniform Type Identifier
 /// strings so this module stays Foundation-only (and Linux-testable).
+/// Deliberately not accepted: RAW/ProRAW, WebP, GIF, TIFF, PDF.
 public enum PhotoFormat: String, Sendable, CaseIterable {
     case jpeg = "public.jpeg"
     case heic = "public.heic"
+    case heif = "public.heif"
     case png = "public.png"
 }
 
@@ -61,7 +63,7 @@ public struct PhotoImportPolicy: Sendable {
         self.maximumSide = maximumSide
     }
 
-    /// JPEG/HEIC/PNG, at most 50 MB, each side 64…12 000 px.
+    /// JPEG/HEIC/HEIF/PNG, at most 50 MB, each side 64…12 000 px.
     public static let standard = PhotoImportPolicy(maximumBytes: 50 * 1024 * 1024, minimumSide: 64, maximumSide: 12_000)
 
     /// Returns the photo's format or the first rule it breaks

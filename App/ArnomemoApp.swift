@@ -30,7 +30,7 @@ struct ArnomemoApp: App {
                     #if DEBUG
                     .task {
                         if options.loadsSamplePhotos, photoImport.photos.isEmpty {
-                            photoImport.importPhotos(SamplePhotos.make())
+                            await photoImport.importPhotos(SamplePhotos.make())
                         }
                     }
                     #endif

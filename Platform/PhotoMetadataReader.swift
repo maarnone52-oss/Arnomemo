@@ -9,12 +9,20 @@ enum PhotoMetadataReader {
         guard !data.isEmpty,
               let source = CGImageSourceCreateWithData(data as CFData, nil),
               CGImageSourceGetCount(source) > 0,
-              let type = CGImageSourceGetType(source) as String?,
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let type = CGImageSourceGetType(source) as String?
+        else { throw .unreadable }
+        let index = CGImageSourceGetPrimaryImageIndex(source)
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
               let height = properties[kCGImagePropertyPixelHeight] as? Int
         else { throw .unreadable }
-        return PhotoCandidate(byteCount: data.count, typeIdentifier: type, pixelWidth: width, pixelHeight: height)
+        // EXIF orientations 5–8 are rotated by 90°: report the upright size.
+        let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+        let rotated = (5...8).contains(orientation)
+        return PhotoCandidate(
+            byteCount: data.count, typeIdentifier: type,
+            pixelWidth: rotated ? height : width, pixelHeight: rotated ? width : height
+        )
     }
 
     /// A downscaled, correctly oriented preview, made without decoding the
@@ -26,6 +34,6 @@ enum PhotoMetadataReader {
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
         ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        return CGImageSourceCreateThumbnailAtIndex(source, CGImageSourceGetPrimaryImageIndex(source), options as CFDictionary)
     }
 }
