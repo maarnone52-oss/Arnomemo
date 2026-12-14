@@ -14,7 +14,7 @@ extension PhotoImportModel {
     /// The photo for the detail screen: upright, at most 2048 px, made off
     /// the main thread. `nil` if the photo is not in the library.
     func largeImage(for id: PhotoID) async -> CGImage? {
-        guard let data = try? await libraryData(for: id) else { return nil }
+        guard let data = try? await libraryData(for: id), !Task.isCancelled else { return nil }
         return await Task.detached(priority: .userInitiated) {
             LargeImageBox(PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 2048))
         }.value.image
@@ -38,8 +38,8 @@ struct PhotoDetails {
         let mp = Double(photo.pixelWidth * photo.pixelHeight) / 1_000_000
         megapixels = mp.formatted(.number.precision(.fractionLength(1)).locale(locale)) + " MP"
         formatName = Self.name(of: photo.format)
-        var style = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale, calendar: .current, timeZone: timeZone)
-        style.locale = locale
+        let style = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale,
+                                     calendar: locale.calendar, timeZone: timeZone)
         dateAdded = photo.addedAt.formatted(style)
     }
 
@@ -56,10 +56,11 @@ struct PhotoDetails {
 /// One photo large, with its details and deletion below it.
 struct PhotoDetailView: View {
     let photo: ImportedPhoto
+    /// Called after the photo was really deleted (the grid then closes this screen).
+    let onDeleted: () -> Void
 
     @Environment(PhotoImportModel.self) private var model
     @Environment(\.locale) private var locale
-    @Environment(\.dismiss) private var dismiss
     @State private var image: CGImage?
     @State private var loading = true
     @State private var confirmsDeletion = false
@@ -85,7 +86,7 @@ struct PhotoDetailView: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("Photo"))
-                    .accessibilityValue(Text(verbatim: details.dimensions))
+                    .accessibilityValue(Text("\(photo.pixelWidth) by \(photo.pixelHeight)"))
 
                     // Details and actions below the photo (owner rule).
                     VStack(spacing: 0) {
@@ -102,6 +103,10 @@ struct PhotoDetailView: View {
                     Button("Delete photo") { confirmsDeletion = true }
                         .buttonStyle(DestructiveButtonStyle())
                         .disabled(model.isBusy)
+
+                    ForEach(model.rejections) { rejection in
+                        InlineError(rejection.message)
+                    }
                 }
                 .frame(maxWidth: ArnoLayout.readableWidth)
                 .padding(ArnoSpacing.xl)
@@ -116,8 +121,7 @@ struct PhotoDetailView: View {
         }
         .deletePhotoConfirmation(isPresented: $confirmsDeletion) {
             Task {
-                await model.remove(photo.id)
-                dismiss()
+                if await model.remove(photo.id) { onDeleted() }
             }
         }
     }

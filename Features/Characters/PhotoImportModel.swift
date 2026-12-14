@@ -143,18 +143,26 @@ final class PhotoImportModel {
         endImport(unreadableCount: unreadableCount, tooLargeCount: tooLargeCount)
     }
 
-    func remove(_ id: PhotoID) async {
-        guard !isBusy else { return }
+    /// Deletes a photo. Returns `false` if nothing was deleted (busy, or the
+    /// library failed — the failure is in `rejections`).
+    @discardableResult
+    func remove(_ id: PhotoID) async -> Bool {
+        guard !isBusy else { return false }
+        isBusy = true
+        defer { isBusy = false }
         rejections = []
         do {
             try await library.delete(id)
             photos.removeAll { $0.id == id }
             logger.log(LogEvent(level: .info, category: .characters, name: "photo.deleted",
                                 metadata: ["photo": .public(id.rawValue.uuidString)]))
+            return true
         } catch .notFound {
             photos.removeAll { $0.id == id }
+            return true
         } catch {
             reject(.libraryFailed(error))
+            return false
         }
     }
 

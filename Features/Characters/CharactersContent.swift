@@ -60,8 +60,14 @@ struct CharactersContent: View {
         }
         .navigationDestination(item: $openedPhoto) { id in
             if let photo = model.photos.first(where: { $0.id == id }) {
-                PhotoDetailView(photo: photo)
+                PhotoDetailView(photo: photo) { openedPhoto = nil }
+            } else {
+                // The photo vanished while open: say so instead of a blank screen.
+                EmptyState(systemImage: "photo", title: "Photo", message: "This photo is no longer available.")
             }
+        }
+        .onChange(of: model.photos.map(\.id)) { _, ids in
+            if let opened = openedPhoto, !ids.contains(opened) { openedPhoto = nil }
         }
         .deletePhotoConfirmation(isPresented: Binding(
             get: { pendingDeletion != nil },
@@ -71,7 +77,7 @@ struct CharactersContent: View {
             pendingDeletion = nil
         }
         #if DEBUG
-        .onChange(of: model.photos.count) { _, count in
+        .onChange(of: model.photos.count, initial: true) { _, count in
             guard LaunchOptions().opensFirstPhoto, !openedFirstPhoto, count > 0 else { return }
             openedFirstPhoto = true
             openedPhoto = model.newestFirst.first?.id
@@ -156,12 +162,14 @@ private struct PhotoThumbnail: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Photo"))
-        .accessibilityValue(Text(verbatim: "\(photo.pixelWidth) × \(photo.pixelHeight)"))
+        .accessibilityValue(Text("\(photo.pixelWidth) by \(photo.pixelHeight)"))
         .accessibilityHint(Text("Opens the photo"))
-        .accessibilityAction(named: Text("Remove photo"), remove)
+        .accessibilityActions {
+            if !isBusy { Button("Remove photo", action: remove) }
+        }
         .overlay(alignment: .topTrailing) { removeButton }
         .contextMenu {
-            Button("Remove photo", role: .destructive, action: remove)
+            Button("Remove photo", role: .destructive, action: remove).disabled(isBusy)
         }
     }
 

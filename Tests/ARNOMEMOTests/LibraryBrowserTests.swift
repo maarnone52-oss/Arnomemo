@@ -66,6 +66,41 @@ struct LibraryBrowserTests {
         #expect(PhotoDetails.name(of: format) == name)
     }
 
+    @Test("Removing reports success, and is refused while the model is busy")
+    func removeResult() async throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let model = model(folder)
+        await model.importPhotos([try makePNG(width: 100, height: 100)])
+        let id = try #require(model.photos.first?.id)
+
+        await model.beginImport()
+        #expect(model.isBusy)
+        #expect(await model.remove(id) == false)
+        #expect(model.photos.count == 1)
+        model.endImport()
+
+        #expect(await model.remove(id) == true)
+        #expect(model.photos.isEmpty)
+        #expect(!model.isBusy)
+    }
+
+    @Test("VoiceOver reads sizes as words (en: by, it: per)")
+    func spokenSize() throws {
+        let path = try #require(Bundle.main.path(forResource: "it", ofType: "lproj"))
+        let italian = try #require(Bundle(path: path))
+        #expect(L10n.string("%lld by %lld", bundle: italian) == "%lld per %lld")
+    }
+
+    @Test("Dates follow the locale's calendar, not the device's")
+    func calendar() {
+        let photo = ImportedPhoto(id: PhotoID(), format: .png, pixelWidth: 1, pixelHeight: 1, byteCount: 1,
+                                  addedAt: Date(timeIntervalSince1970: 1_800_000_000), thumbnail: nil)
+        let details = PhotoDetails(photo: photo, locale: Locale(identifier: "it_IT"), timeZone: TimeZone(identifier: "Europe/Rome")!)
+        #expect(details.dateAdded.contains("2027"))
+        #expect(details.dateAdded.contains("15 gen"))
+    }
+
     @Test("-ArnoOpenFirstPhoto is recognised")
     func launchOption() {
         #expect(LaunchOptions(arguments: ["A", "-ArnoOpenFirstPhoto"]).opensFirstPhoto)

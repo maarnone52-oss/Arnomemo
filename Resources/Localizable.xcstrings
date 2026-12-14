@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld by %lld": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld per %lld"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "it": {
