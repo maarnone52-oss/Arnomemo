@@ -154,7 +154,7 @@ error payload. Codes are permanent: never renumber or reuse one.
 | SCH | `SchedulingError` | 001 permission denied · 002 date in past · 003 unknown event · 004 system failure |
 | LIF | `ReminderLifecycleError` | 001 no upcoming occurrence; wrapped errors keep their cause's code |
 | TPL | `TemplateValidationError` / `TemplateCatalogError` | 001 empty name · 002 frame rate · 003 frame count / 101 not found · 102 unreadable |
-| CHR | `CharacterLibraryError` / `EditorGeometryError` | 001 not found · 002 unreadable / 101 invalid photo size · 102 invalid frame size |
+| CHR | `CharacterLibraryError` / `EditorGeometryError` / `CutoutStoreError` | 001 not found · 002 unreadable / 101 invalid photo size · 102 invalid frame size / 201 storage unavailable · 202 not found |
 | ANI | `AnimationError` | 001 nothing loaded · 002 invalid transition · 003 frame out of range |
 | PHO | `PhotoImportError` | 001 unsupported format · 002 file too large · 003 image too small · 004 image too large · 005 unreadable · 006 location could not be removed |
 | PHL | `PhotoLibraryError` | 001 not found · 002 storage unavailable · 003 corrupted · 004 duplicate · 005 not enough free space |
@@ -413,6 +413,27 @@ above the shell, because an iPad width change rebuilds the layout.
   points (output texture size), add the mask's bounding rect, and
   anti-alias edges (supersampling or a coverage function) — `contains`
   stays the single source of truth.
+
+## Cut-outs: texture extraction (M03-P03)
+
+* `ArnomemoCharacters/Cutout`: `CutoutPlan` (frame = `textureSide` px,
+  default 512; output = the mask's bounding box, oval 369 × 482;
+  `photoPoint(outputX:outputY:)` like `EditorCanvas`; `alpha` = 4 × 4
+  supersampled `MaskLayout.contains`, so edges are soft). `CutoutRecipe`
+  (photo UUID, placement, mask, side, date) lets a texture be cut again.
+  `CutoutStore` protocol; `CutoutStoreError` CHR-201 / CHR-202.
+* `TextureExtractor` (Core Graphics + ImageIO): decodes the photo upright
+  from its file (same reader as the editor) at the size needed — at least
+  256 px, at most the file and 4096 px — draws it through the inverse of the
+  plan's mapping, clips with the alpha mask, encodes a PNG with no metadata
+  (sRGB). Off the main thread.
+* `FileCutoutStore`: `Application Support/Cutouts/<id>.png` + `index.json`;
+  atomic writes, iOS file protection, excluded from backup; damaged list →
+  set aside, textures to `Recovered/`; orphan textures swept.
+* `CutoutLibraryModel` (App-owned, environment): newest first, one action
+  at a time, specific problems. Editor: "Save cut-out" with the result
+  below it; Characters: "Cut-outs" row with confirmed delete.
+* Decision: deleting a photo keeps its cut-outs (independent copies).
 
 ## M03 readiness (recorded in M02-P04)
 

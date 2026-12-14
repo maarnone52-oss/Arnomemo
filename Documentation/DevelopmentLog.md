@@ -5,29 +5,46 @@ not actually observed.
 
 ---
 
-## 2026-12-14 — M03-P03 Texture Extraction (Core Graphics) — in progress
+## 2026-12-14 — M03-P03 Texture Extraction (Core Graphics)
 
 **Branch:** `milestone/03-texture-editor` (work on `tdd/m00-p03`)
-**Status:** ⏸ PARTIAL — blocked by GitHub macOS runner availability
+**Status:** ✅ PASS (verified on GitHub's macOS 26 / Xcode 26.6 runner — see below)
 
-### Done (observed)
+### Process (Superpowers)
 * Plan: `Documentation/Plans/2026-12-14-M03-P03-texture-extraction.md`.
-* RED run 49327584633 (attempt 2): 8 app tests failed, package tests
-  stopped (feature missing).
-* GREEN run 49334095900: Linux package 109/109; macOS package 109/109;
-  app 101 tests with **1 failure** — the PNG metadata check: ImageIO
-  reports a derived Exif block for PNGs; the test is now precise (no GPS,
-  TIFF or IPTC; Exif may hold only pixel size / colour space).
-* Review (independent subagent): Core Graphics chain correct; to fix —
-  decode cap for huge photos at high zoom, damaged list must not block
-  saving, orphan textures, problems visible in Characters, delete
-  confirmation, double-tap save, VoiceOver dates.
+* TDD: RED run 49327584633 (8 app tests failed; package tests stopped);
+  GREEN run 49334095900 (all green except the PNG metadata check: ImageIO
+  reports a derived Exif block with the pixel size; the test is now precise:
+  no GPS, TIFF or IPTC, Exif only pixel size / colour space).
+* Review (independent subagent): Core Graphics chain correct. Fixed with
+  tests (review RED run 49394176356; GREEN run 49402094368):
+  * decode at most 4096 px (huge photos at high zoom), never upscale;
+  * a damaged list is set aside and textures moved to `Recovered/`, so
+    saving keeps working; a missing list never deletes textures;
+  * textures left by an interrupted save are cleaned up;
+  * specific messages for load / save / delete, cleared at each action and
+    shown in Characters too; delete asks for confirmation;
+  * no double save on a quick double tap; "Cut-out saved." hides after a
+    change; VoiceOver reads each cut-out's date.
+* A new test for EXIF-rotated photos first failed because the test built
+  its rotated JPEG in a way that lost the tag; a separate test proved the
+  shared reader turns rotated photos upright, then the file was built like
+  the photo-import tests (tag checked) and the cut-out came out upright.
+* Accepted: output is sRGB (very saturated Display P3 colours slightly
+  clipped); at zoom < 1 the area outside the photo is transparent.
 
-### Waiting
-* Review RED commit `2b2c565` pushed; its Apple job (run 49337436058) was
-  cancelled three times by GitHub before starting (no macOS 15 runner
-  within 15 minutes). The review fixes are implemented and committed
-  **locally only**, to be pushed after the RED is observed.
+### CI runner
+* From 17:40 GitHub cancelled every `macos-15` job before it started (no
+  free machine within 15 minutes, 6 attempts). Manual runs can now choose
+  the runner (`macos_runner`, default `macos-15`); this prompt was verified
+  on **`macos-26` with Xcode 26.6** (iPhone 17 Pro simulator), not on
+  Xcode 16.4 as before.
+
+### Verification (observed, run 49402094368, macos-26)
+* Linux package 109/109; macOS package 109/109 + app **108/108**; iOS
+  device BUILD SUCCEEDED; iOS Simulator app **109/109**.
+* Screenshots: the editor saves a cut-out; after a relaunch Characters shows
+  it under "Cut-outs" (oval, rotated as placed, on the checkerboard).
 
 ---
 
