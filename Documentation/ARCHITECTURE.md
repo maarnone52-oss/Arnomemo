@@ -392,6 +392,28 @@ above the shell, because an iPad width change rebuilds the layout.
   Placement is in that image's coordinates scaled by the fill; mapping to
   the full-resolution file is a ratio (M03-P03). Nothing is saved yet.
 
+## Masks & alignment guides (M03-P02)
+
+* `ArnomemoCharacters/MaskShape`: `MaskShape` (`faceOval`, `circle`,
+  `roundedSquare`, `square`; raw values are permanent, they will be saved;
+  default face oval). `MaskLayout(shape:frameSize:)` centres the shape in
+  the frame, sized from the shorter side (oval 0.72 × 0.94, circle and
+  rounded square 0.94 with corner radius 0.18 × side, square 1.0).
+  `contains(_:)` is the **single source of truth** for what will be cut
+  out (M03-P03); `MaskPath` draws exactly that (tested on sample points).
+* `AlignmentGuides`: centre line, eye line (8 % of the mask height above
+  the centre) and mouth line (25 % below). Fixed proportions — nothing is
+  detected; the user lines the face up by hand.
+* Editor: outside the mask is dimmed, the mask is outlined; dashed guides
+  with a dark halo and small "Eyes"/"Mouth" labels left of the lines
+  (hidden on small frames). Below the canvas: mask chips and a "Guides"
+  toggle. Changing the mask never moves the photo. The overlay takes the
+  frame side from the canvas (one source).
+* For M03-P03 (from review): build the cut-out layout independent of screen
+  points (output texture size), add the mask's bounding rect, and
+  anti-alias edges (supersampling or a coverage function) — `contains`
+  stays the single source of truth.
+
 ## M03 readiness (recorded in M02-P04)
 
 | Topic | Proposal (confirm at M03-P01) |

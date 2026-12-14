@@ -171,36 +171,62 @@ struct TextureEditorView: View {
                 .foregroundStyle(ArnoColor.textPrimary.color)
                 .accessibilityHidden(true)
             SectionLabel("Mask")
-            FlowRow(spacing: ArnoSpacing.s) {
-                ForEach(MaskShape.allCases, id: \.self) { shape in
-                    ArnoChip(shape.title, isSelected: editor.mask == shape) { editor.mask = shape }
-                }
+            // One row when it fits, otherwise one chip per line (a wrapping
+            // layout mis-measured its height inside the scroll view).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: ArnoSpacing.s) { maskChips }
+                VStack(alignment: .leading, spacing: ArnoSpacing.s) { maskChips }
             }
             Toggle("Guides", isOn: $editor.showsGuides)
                 .font(ArnoFont.bodyEmphasis)
                 .foregroundStyle(ArnoColor.textPrimary.color)
                 .tint(ArnoColor.support.color)
-            FlowRow(spacing: ArnoSpacing.m) {
-                CircleIconButton(systemImage: "minus.magnifyingglass", accessibilityLabel: "Zoom out") { editor.zoomOut() }
-                    .keyboardShortcut("-", modifiers: .command)
-                CircleIconButton(systemImage: "plus.magnifyingglass", accessibilityLabel: "Zoom in") { editor.zoomIn() }
-                    .keyboardShortcut("+", modifiers: .command)
-                    // ⌘= too: on many keyboards "+" needs Shift.
-                    .background {
-                        Button("Zoom in") { editor.zoomIn() }
-                            .keyboardShortcut("=", modifiers: .command)
-                            .opacity(0)
-                            .frame(width: 0, height: 0)
-                            .accessibilityHidden(true)
-                    }
-                CircleIconButton(systemImage: "rotate.left", accessibilityLabel: "Rotate left") { editor.rotateLeft() }
-                CircleIconButton(systemImage: "rotate.right", accessibilityLabel: "Rotate right") { editor.rotateRight() }
-                Button("Reset") { editor.reset() }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .keyboardShortcut("0", modifiers: .command)
-                    .fixedSize()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: ArnoSpacing.m) {
+                    zoomButtons
+                    rotateButtons
+                    resetButton
+                }
+                VStack(alignment: .leading, spacing: ArnoSpacing.m) {
+                    HStack(spacing: ArnoSpacing.m) { zoomButtons }
+                    HStack(spacing: ArnoSpacing.m) { rotateButtons }
+                    resetButton
+                }
             }
         }
+    }
+
+    @ViewBuilder private var maskChips: some View {
+        ForEach(MaskShape.allCases, id: \.self) { shape in
+            ArnoChip(shape.title, isSelected: editor.mask == shape) { editor.mask = shape }
+        }
+    }
+
+    @ViewBuilder private var zoomButtons: some View {
+        CircleIconButton(systemImage: "minus.magnifyingglass", accessibilityLabel: "Zoom out") { editor.zoomOut() }
+            .keyboardShortcut("-", modifiers: .command)
+        CircleIconButton(systemImage: "plus.magnifyingglass", accessibilityLabel: "Zoom in") { editor.zoomIn() }
+            .keyboardShortcut("+", modifiers: .command)
+            // ⌘= too: on many keyboards "+" needs Shift.
+            .background {
+                Button("Zoom in") { editor.zoomIn() }
+                    .keyboardShortcut("=", modifiers: .command)
+                    .opacity(0)
+                    .frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
+            }
+    }
+
+    @ViewBuilder private var rotateButtons: some View {
+        CircleIconButton(systemImage: "rotate.left", accessibilityLabel: "Rotate left") { editor.rotateLeft() }
+        CircleIconButton(systemImage: "rotate.right", accessibilityLabel: "Rotate right") { editor.rotateRight() }
+    }
+
+    private var resetButton: some View {
+        Button("Reset") { editor.reset() }
+            .buttonStyle(SecondaryButtonStyle())
+            .keyboardShortcut("0", modifiers: .command)
+            .fixedSize()
     }
 }
 

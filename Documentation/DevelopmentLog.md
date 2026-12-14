@@ -5,6 +5,31 @@ not actually observed.
 
 ---
 
+## 2026-12-14 — M03-P02 Mask Shapes & Manual Alignment Guides
+
+**Branch:** `milestone/03-texture-editor`
+**Status:** ✅ PASS
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-14-M03-P02-masks-guides.md`.
+* TDD: RED run 49291136507 (6 package + 2 app tests failed as expected);
+  GREEN run 49293905646 (package green; the Apple job was cancelled by
+  GitHub before running, so evidence comes from the next run).
+* Review (independent subagent): approve with changes. Fixed: the overlay
+  takes the frame side from the canvas (one source, so the drawn mask can
+  never drift from the cut-out layout); dark halo under the dashed guides;
+  guide labels moved left of the lines (off the face), capped Dynamic
+  Type; toggle tint uses the audited support colour; new tests for guides
+  inside every shape and the rounded corner arc. Carried into M03-P03:
+  resolution-independent cut-out layout, bounding rect, anti-aliased edges.
+
+### Verification (observed)
+* GitHub Actions run 49296891205: Linux package 103/103; macOS package
+  103/103 + app **93/93**; iOS device BUILD SUCCEEDED; iOS Simulator app
+  **94/94**.
+
+---
+
 ## 2026-12-14 — M03-P01 Editor Canvas & Gestures
 
 **Branch:** `milestone/03-texture-editor` (from `milestone/02-photo-library`)

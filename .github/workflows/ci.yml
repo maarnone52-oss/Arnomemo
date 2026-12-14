@@ -124,6 +124,7 @@ jobs:
           ls -la screenshots
       - name: Mac screenshot (sidebar, Italian)
         continue-on-error: true
+        timeout-minutes: 8
         run: |
           set -o pipefail
           xcodebuild build -project ARNOMEMO.xcodeproj -scheme ARNOMEMO -destination 'platform=macOS' \
