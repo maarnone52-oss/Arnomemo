@@ -12,6 +12,8 @@ struct ImportedPhoto: Identifiable, @unchecked Sendable {
     let format: PhotoFormat
     let pixelWidth: Int
     let pixelHeight: Int
+    let byteCount: Int
+    let addedAt: Date
     let thumbnail: CGImage?
 }
 
@@ -80,7 +82,8 @@ final class PhotoImportModel {
             var loaded: [ImportedPhoto] = []
             for photo in stored {
                 loaded.append(ImportedPhoto(id: photo.id, format: photo.format, pixelWidth: photo.pixelWidth,
-                                            pixelHeight: photo.pixelHeight, thumbnail: await thumbnail(for: photo.id)))
+                                            pixelHeight: photo.pixelHeight, byteCount: photo.byteCount,
+                                            addedAt: photo.addedAt, thumbnail: await thumbnail(for: photo.id)))
             }
             photos = loaded
             logger.log(LogEvent(level: .info, category: .characters, name: "photo.library_loaded",
@@ -112,7 +115,8 @@ final class PhotoImportModel {
                 let stored = try await library.add(photo.newPhoto)
                 if let thumbnailData = photo.thumbnailData { await thumbnails?.storeThumbnail(thumbnailData, for: stored.id) }
                 photos.append(ImportedPhoto(id: stored.id, format: stored.format, pixelWidth: stored.pixelWidth,
-                                            pixelHeight: stored.pixelHeight, thumbnail: photo.thumbnail))
+                                            pixelHeight: stored.pixelHeight, byteCount: stored.byteCount,
+                                            addedAt: stored.addedAt, thumbnail: photo.thumbnail))
                 lastAddedCount += 1
                 logger.log(LogEvent(level: .info, category: .characters, name: "photo.saved",
                                     metadata: ["format": .public(stored.format.rawValue),
