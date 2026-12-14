@@ -88,7 +88,9 @@ struct TextureEditorView: View {
                 } else if loading || image != nil {
                     ProgressView { Text("Loading photo…") }.tint(ArnoColor.accent.color)
                 }
-                FrameMask(side: side).allowsHitTesting(false)
+                MaskOverlay(layout: MaskLayout(shape: editor.mask, frameSize: EditorSize(width: side, height: side)),
+                            showsGuides: editor.showsGuides)
+                    .allowsHitTesting(false)
             }
             .frame(width: size.width, height: size.height)
             .clipShape(RoundedRectangle(cornerRadius: ArnoRadius.card))
@@ -110,7 +112,7 @@ struct TextureEditorView: View {
         .onKeyPress(.downArrow) { editor.nudge(dx: 0, dy: 1); return .handled }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Photo in the frame"))
-        .accessibilityValue(Text("Zoom \(editor.zoomPercent) percent, rotation \(editor.rotationDegrees) degrees"))
+        .accessibilityValue(Text("Zoom \(editor.zoomPercent) percent, rotation \(editor.rotationDegrees) degrees") + Text(verbatim: ", ") + Text(editor.mask.title))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: editor.zoomIn()
@@ -168,6 +170,16 @@ struct TextureEditorView: View {
                 .font(ArnoFont.bodyEmphasis.monospacedDigit())
                 .foregroundStyle(ArnoColor.textPrimary.color)
                 .accessibilityHidden(true)
+            SectionLabel("Mask")
+            FlowRow(spacing: ArnoSpacing.s) {
+                ForEach(MaskShape.allCases, id: \.self) { shape in
+                    ArnoChip(shape.title, isSelected: editor.mask == shape) { editor.mask = shape }
+                }
+            }
+            Toggle("Guides", isOn: $editor.showsGuides)
+                .font(ArnoFont.bodyEmphasis)
+                .foregroundStyle(ArnoColor.textPrimary.color)
+                .tint(ArnoColor.accent.color)
             FlowRow(spacing: ArnoSpacing.m) {
                 CircleIconButton(systemImage: "minus.magnifyingglass", accessibilityLabel: "Zoom out") { editor.zoomOut() }
                     .keyboardShortcut("-", modifiers: .command)
@@ -192,26 +204,59 @@ struct TextureEditorView: View {
     }
 }
 
-/// Dims everything outside the square frame and outlines the frame.
-private struct FrameMask: View {
-    let side: CGFloat
+/// Dims everything outside the mask, outlines it and draws the guides.
+private struct MaskOverlay: View {
+    let layout: MaskLayout
+    let showsGuides: Bool
 
     var body: some View {
         GeometryReader { proxy in
-            let rect = CGRect(x: (proxy.size.width - side) / 2, y: (proxy.size.height - side) / 2,
-                              width: side, height: side)
+            let full = CGRect(origin: .zero, size: proxy.size)
+            let side = min(proxy.size.width, proxy.size.height) - 2 * ArnoSpacing.xl
+            let frame = CGRect(x: full.midX - side / 2, y: full.midY - side / 2, width: side, height: side)
+            let mask = MaskPath.path(for: layout, in: frame)
             ZStack {
                 Path { path in
-                    path.addRect(CGRect(origin: .zero, size: proxy.size))
-                    path.addRoundedRect(in: rect, cornerSize: CGSize(width: ArnoRadius.card, height: ArnoRadius.card))
+                    path.addRect(full)
+                    path.addPath(mask)
                 }
                 .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
-                RoundedRectangle(cornerRadius: ArnoRadius.card)
-                    .stroke(ArnoColor.accent.color, lineWidth: 2)
-                    .frame(width: side, height: side)
-                    .position(x: rect.midX, y: rect.midY)
+                mask.stroke(ArnoColor.accent.color, lineWidth: 2)
+                if showsGuides { guides(in: frame) }
             }
         }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func guides(in frame: CGRect) -> some View {
+        let g = layout.guides
+        let halfWidth = layout.size.width / 2
+        let dash = StrokeStyle(lineWidth: 1.5, dash: [6, 5])
+        let color = ArnoColor.support.color
+        Path { path in
+            path.move(to: CGPoint(x: frame.midX, y: frame.midY + g.top))
+            path.addLine(to: CGPoint(x: frame.midX, y: frame.midY + g.bottom))
+            for y in [g.eyeLineY, g.mouthLineY] {
+                path.move(to: CGPoint(x: frame.midX - halfWidth * 0.8, y: frame.midY + y))
+                path.addLine(to: CGPoint(x: frame.midX + halfWidth * 0.8, y: frame.midY + y))
+            }
+        }
+        .stroke(color, style: dash)
+        // Small labels at the left end of the lines; hidden when the frame is
+        // too small for them to stay off the face.
+        if layout.size.width >= 180 {
+            guideLabel("Eyes", x: frame.midX - halfWidth * 0.8, y: frame.midY + g.eyeLineY, color: color)
+            guideLabel("Mouth", x: frame.midX - halfWidth * 0.8, y: frame.midY + g.mouthLineY, color: color)
+        }
+    }
+
+    private func guideLabel(_ text: LocalizedStringKey, x: CGFloat, y: CGFloat, color: Color) -> some View {
+        Text(text)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .foregroundStyle(ArnoColor.inkOnLight.color)
+            .padding(.horizontal, 4)
+            .background(color, in: Capsule())
+            .fixedSize()
+            .position(x: x + 24, y: y - 9)
     }
 }

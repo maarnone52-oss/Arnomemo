@@ -215,6 +215,16 @@
         }
       }
     },
+    "Circle": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerchio"
+          }
+        }
+      }
+    },
     "Component gallery": {
       "localizations": {
         "it": {
@@ -337,12 +347,42 @@
         }
       }
     },
+    "Eyes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Occhi"
+          }
+        }
+      }
+    },
+    "Face": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volto"
+          }
+        }
+      }
+    },
     "Format": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Formato"
+          }
+        }
+      }
+    },
+    "Guides": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guide"
           }
         }
       }
@@ -432,12 +472,32 @@
       },
       "extractionState": "manual"
     },
+    "Mask": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maschera"
+          }
+        }
+      }
+    },
     "Milestone": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Milestone"
+          }
+        }
+      }
+    },
+    "Mouth": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bocca"
           }
         }
       }
@@ -686,6 +746,16 @@
         }
       }
     },
+    "Rounded square": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quadrato arrotondato"
+          }
+        }
+      }
+    },
     "Rows": {
       "localizations": {
         "it": {
@@ -757,6 +827,16 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Square": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quadrato"
+          }
+        }
+      }
     },
     "Step": {
       "localizations": {

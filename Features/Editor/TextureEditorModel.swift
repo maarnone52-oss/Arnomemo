@@ -27,9 +27,10 @@ final class TextureEditorModel {
 
     init(placement: PhotoPlacement = .identity) { pending = placement }
 
-    // RED skeleton
-    var mask: MaskShape = .square
-    var showsGuides = false
+    /// Shape that will be cut out; changing it never moves the photo.
+    var mask: MaskShape = .default
+    /// Eye, mouth and centre lines over the canvas.
+    var showsGuides = true
 
     var placement: PhotoPlacement { canvas?.placement ?? pending }
     /// True once the photo and frame sizes are known (draw the photo only then).
