@@ -23,10 +23,19 @@ not actually observed.
   inside every shape and the rounded corner arc. Carried into M03-P03:
   resolution-independent cut-out layout, bounding rect, anti-aliased edges.
 
+* Screenshots showed the mask chips' third row overlapping the "Guides"
+  toggle (the wrapping layout mis-measured its height inside the scroll
+  view). Fixed: chips and buttons use one row when it fits, otherwise a
+  column (`ViewThatFits`); verified on new screenshots (en, it, AXXXL).
+  The Mac screenshot step now has an 8-minute limit (it once blocked the job).
+
 ### Verification (observed)
-* GitHub Actions run 49296891205: Linux package 103/103; macOS package
+* GitHub Actions run 49304287770: Linux package 103/103; macOS package
   103/103 + app **93/93**; iOS device BUILD SUCCEEDED; iOS Simulator app
-  **94/94**.
+  **94/94**; screenshots (attempt 3 — GitHub found no free Mac for the
+  first two attempts) show the editor with the face oval and guides.
+* Backlog: on iPhone the four mask chips take four lines; a 2 × 2 layout
+  would be more compact.
 
 ---
 
