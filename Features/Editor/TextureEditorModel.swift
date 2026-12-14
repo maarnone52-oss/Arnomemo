@@ -54,6 +54,13 @@ final class TextureEditorModel {
 
     func endGesture() { gestureBase = nil }
 
+    // RED skeleton for review fixes
+    var isConfigured: Bool { false }
+    func updateGesture(id: UUID, translation: CGSize, magnification: Double?, rotation: Double?, anchor: CGPoint) {
+        updateGesture(translation: translation, magnification: magnification ?? 1, rotation: rotation ?? 0, anchor: anchor)
+    }
+    func rotationText(locale: Locale) -> String { rotationText }
+
     func zoomIn() { edit { $0.zoom(by: Self.zoomStep, around: .zero) } }
     func zoomOut() { edit { $0.zoom(by: 1 / Self.zoomStep, around: .zero) } }
     func rotateLeft() { edit { $0.rotate(by: -Self.rotationStep, around: .zero) } }

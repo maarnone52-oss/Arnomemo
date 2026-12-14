@@ -43,11 +43,33 @@ struct EditorGeometryTests {
         #expect(near(c.offsetInPoints, EditorPoint(x: 30, y: -15)))
     }
 
-    @Test("The photo centre never leaves the frame")
+    @Test("The frame centre always shows a point of the photo (never empty space)")
     func panClamp() throws {
-        var c = try canvas(frame: EditorSize(width: 300, height: 200))
+        var c = try canvas(frame: EditorSize(width: 300, height: 200))  // fill 0.075 → photo 300 × 225 pt
         c.pan(by: EditorPoint(x: 10_000, y: -10_000))
-        #expect(near(c.offsetInPoints, EditorPoint(x: 150, y: -100)))
+        #expect(near(c.offsetInPoints, EditorPoint(x: 150, y: -112.5)))
+        #expect(near(c.photoPoint(forFramePoint: .zero), EditorPoint(x: 0, y: 3000)))
+    }
+
+    @Test("At high zoom a face near the photo's edge can still be centred")
+    func centreEdgeAtHighZoom() throws {
+        var c = try canvas()
+        c.zoom(by: 4, around: .zero)
+        c.pan(by: EditorPoint(x: 10_000, y: 10_000))
+        #expect(near(c.photoPoint(forFramePoint: .zero), EditorPoint(x: 0, y: 0)))
+        c.rotate(by: 30 * degree, around: .zero)
+        c.pan(by: EditorPoint(x: -100_000, y: 0))
+        let centre = c.photoPoint(forFramePoint: .zero)
+        #expect(centre.x >= -1e-6 && centre.x <= 4000 + 1e-6 && centre.y >= -1e-6 && centre.y <= 3000 + 1e-6)
+    }
+
+    @Test("Zooming near the frame edge keeps the point under the fingers")
+    func zoomAnchorAtEdge() throws {
+        var c = try canvas()
+        let anchor = EditorPoint(x: 140, y: -140)
+        let before = c.photoPoint(forFramePoint: anchor)
+        c.zoom(by: 2, around: anchor)
+        #expect(near(c.photoPoint(forFramePoint: anchor), before))
     }
 
     @Test("Zooming keeps the point under the fingers still")
@@ -124,9 +146,9 @@ struct EditorGeometryTests {
     @Test("Setting a placement clamps it; reset goes back to the start")
     func setAndReset() throws {
         var c = try canvas()
-        c.set(PhotoPlacement(zoom: 50, rotation: 7 * degree, offset: EditorPoint(x: 3, y: -3)))
+        c.set(PhotoPlacement(zoom: 50, rotation: 0, offset: EditorPoint(x: 30, y: -30)))
         #expect(near(c.placement.zoom, 10))
-        #expect(near(c.placement.offset, EditorPoint(x: 0.5, y: -0.5)))
+        #expect(near(c.photoPoint(forFramePoint: .zero), EditorPoint(x: 0, y: 3000)))
         c.reset()
         #expect(c.placement == .identity)
     }

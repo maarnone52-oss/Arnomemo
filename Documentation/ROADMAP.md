@@ -53,7 +53,7 @@ User manually positions, scales, rotates and masks a photo region (e.g. a face) 
 
 | Prompt | Scope | Status |
 |---|---|---|
-| M03-P01 | Editor canvas & gestures | ⬜ |
+| M03-P01 | Editor canvas & gestures | ✅ |
 | M03-P02 | Mask shapes & manual alignment guides | ⬜ |
 | M03-P03 | Texture extraction (Core Graphics) | ⬜ |
 | M03-P04 | Editor accessibility, undo, tests | ⬜ |

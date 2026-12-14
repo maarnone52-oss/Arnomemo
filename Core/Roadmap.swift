@@ -39,7 +39,7 @@ enum Roadmap {
     static let mvp: Milestone = milestones[8]
 
     /// Milestone currently in progress.
-    static let current: Milestone = milestones[2]
+    static let current: Milestone = milestones[3]
 
     static var totalPrompts: Int { milestones.count * promptsPerMilestone }
 }

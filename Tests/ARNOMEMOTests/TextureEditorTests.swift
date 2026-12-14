@@ -19,26 +19,62 @@ struct TextureEditorTests {
     @Test("Gestures are cumulative from their start, not added twice")
     func cumulativeGestures() {
         let model = configured()
-        model.beginGesture()
-        model.updateGesture(translation: CGSize(width: 15, height: 0), magnification: 1, rotation: 0, anchor: .zero)
-        model.updateGesture(translation: CGSize(width: 30, height: 0), magnification: 1, rotation: 0, anchor: .zero)
+        let first = UUID()
+        model.updateGesture(id: first, translation: CGSize(width: 15, height: 0), magnification: nil, rotation: nil, anchor: .zero)
+        model.updateGesture(id: first, translation: CGSize(width: 30, height: 0), magnification: nil, rotation: nil, anchor: .zero)
         model.endGesture()
         #expect(near(model.placement.offset.x, 0.1))
 
-        model.beginGesture()
-        model.updateGesture(translation: .zero, magnification: 2, rotation: 0, anchor: .zero)
+        model.updateGesture(id: UUID(), translation: .zero, magnification: 2, rotation: 0, anchor: .zero)
         model.endGesture()
         #expect(near(model.placement.zoom, 2))
         #expect(near(model.placement.offset.x, 0.2)) // zoom around the frame centre doubles the offset
     }
 
-    @Test("An update without a begin still works (finger lifted mid-gesture)")
-    func updateWithoutBegin() {
+    @Test("A cancelled gesture (no end) does not make the next one jump back")
+    func cancelledGesture() {
         let model = configured()
-        model.updateGesture(translation: CGSize(width: 30, height: 0), magnification: 1, rotation: 0, anchor: .zero)
+        model.updateGesture(id: UUID(), translation: CGSize(width: 30, height: 0), magnification: nil, rotation: nil, anchor: .zero)
+        // Cancelled by the system: no endGesture(). A new gesture starts.
+        model.updateGesture(id: UUID(), translation: CGSize(width: 3, height: 0), magnification: nil, rotation: nil, anchor: .zero)
+        #expect(near(model.placement.offset.x, 33.0 / 300))
         model.endGesture()
         model.endGesture()
+        #expect(near(model.placement.offset.x, 33.0 / 300))
+    }
+
+    @Test("Lifting one finger mid-pinch keeps the zoom and moves on smoothly")
+    func fingerLifted() {
+        let model = configured()
+        let id = UUID()
+        model.updateGesture(id: id, translation: CGSize(width: 10, height: 0), magnification: 1, rotation: 0, anchor: .zero)
+        model.updateGesture(id: id, translation: CGSize(width: 10, height: 0), magnification: 2, rotation: 0, anchor: .zero)
+        let pinched = model.placement
+        #expect(near(pinched.zoom, 2))
+        // One finger lifted: no pinch values, the drag reports a jumped translation.
+        model.updateGesture(id: id, translation: CGSize(width: 80, height: 0), magnification: nil, rotation: nil, anchor: .zero)
+        #expect(model.placement == pinched)
+        model.updateGesture(id: id, translation: CGSize(width: 110, height: 0), magnification: nil, rotation: nil, anchor: .zero)
+        #expect(near(model.placement.zoom, 2))
+        #expect(near(model.placement.offset.x, pinched.offset.x + 30.0 / 300))
+    }
+
+    @Test("A resize during a gesture is not applied twice")
+    func resizeDuringGesture() {
+        let model = configured()
+        let id = UUID()
+        model.updateGesture(id: id, translation: CGSize(width: 30, height: 0), magnification: nil, rotation: nil, anchor: .zero)
+        model.configure(photoSize: CGSize(width: 2000, height: 1500), frameSize: CGSize(width: 600, height: 600))
+        model.updateGesture(id: id, translation: CGSize(width: 60, height: 0), magnification: nil, rotation: nil, anchor: .zero)
         #expect(near(model.placement.offset.x, 0.1))
+    }
+
+    @Test("The photo is drawn only once the layout is known")
+    func configuredFlag() {
+        let model = TextureEditorModel()
+        #expect(!model.isConfigured)
+        model.configure(photoSize: CGSize(width: 2000, height: 1500), frameSize: CGSize(width: 300, height: 300))
+        #expect(model.isConfigured)
     }
 
     @Test("Buttons: zoom by 1.25, rotate by 15°, reset")
@@ -88,11 +124,13 @@ struct TextureEditorTests {
         let model = configured()
         model.zoomIn(); model.rotateRight()
         #expect(model.zoomText(locale: Locale(identifier: "it_IT")).hasPrefix("125"))
-        #expect(model.rotationText == "15°")
+        #expect(model.rotationText(locale: Locale(identifier: "en_US")) == "15°")
         let italian = try #require(Bundle.main.path(forResource: "it", ofType: "lproj").flatMap(Bundle.init(path:)))
         #expect(L10n.string("Zoom %lld percent, rotation %lld degrees", bundle: italian)
                 == "Zoom %lld per cento, rotazione %lld gradi")
         #expect(L10n.string("Use for a character", bundle: italian) == "Usa per un personaggio")
+        #expect(L10n.string("Nothing is saved yet: saving comes in a later step.", bundle: italian)
+                == "Per ora non si salva niente: il salvataggio arriverà in un passo successivo.")
     }
 
     @Test("-ArnoOpenEditor is understood")

@@ -154,7 +154,7 @@ error payload. Codes are permanent: never renumber or reuse one.
 | SCH | `SchedulingError` | 001 permission denied · 002 date in past · 003 unknown event · 004 system failure |
 | LIF | `ReminderLifecycleError` | 001 no upcoming occurrence; wrapped errors keep their cause's code |
 | TPL | `TemplateValidationError` / `TemplateCatalogError` | 001 empty name · 002 frame rate · 003 frame count / 101 not found · 102 unreadable |
-| CHR | `CharacterLibraryError` | 001 not found · 002 unreadable |
+| CHR | `CharacterLibraryError` / `EditorGeometryError` | 001 not found · 002 unreadable / 101 invalid photo size · 102 invalid frame size |
 | ANI | `AnimationError` | 001 nothing loaded · 002 invalid transition · 003 frame out of range |
 | PHO | `PhotoImportError` | 001 unsupported format · 002 file too large · 003 image too small · 004 image too large · 005 unreadable · 006 location could not be removed |
 | PHL | `PhotoLibraryError` | 001 not found · 002 storage unavailable · 003 corrupted · 004 duplicate · 005 not enough free space |
@@ -363,6 +363,30 @@ above the shell, because an iPad width change rebuilds the layout.
   translated and VoiceOver says "3 times" / "3 volte".
 * Backlog: stop a batch after the first PHL-005; orphan clean-up is not
   logged; the four SwiftUI previews share one temporary folder.
+
+## Character editor: canvas & gestures (M03-P01)
+
+* Entry: Photo detail → "Use for a character" → **Character editor**.
+* Manual only: the user places the photo in a square frame; nothing is
+  detected. Area outside the frame is dimmed; the frame is outlined.
+* Geometry is pure Foundation in `ArnomemoCharacters/EditorGeometry`
+  (Linux-tested): `PhotoPlacement` = zoom (1 = photo just covers the frame,
+  0.5…10), rotation (radians, clockwise, (−180°, 180°], snaps to quarter
+  turns within 3°), offset (photo centre from frame centre, **in frame
+  widths**, so a resized frame keeps the picture; clamped so the centre
+  stays in the frame). Zoom and rotation keep the point under the fingers
+  still. `photoPoint(forFramePoint:)` / `framePoint(forPhotoPoint:)` are
+  exact inverses (used for texture extraction in M03-P03). Non-finite input
+  is ignored.
+* `TextureEditorModel` (app): gestures are cumulative from their start
+  (each update restarts from the placement at the start); buttons zoom
+  ×1.25, rotate 15°, arrow keys move 10 pt, reset.
+* Input: drag + pinch + rotate together (touch, trackpad, mouse drag);
+  buttons below the canvas (owner rule) with ⌘−, ⌘+, ⌘0; VoiceOver:
+  adjustable = zoom, actions rotate left/right/reset, value in words.
+* The editor shows the photo decoded from the file at ≤ 2048 px.
+  Placement is in that image's coordinates scaled by the fill; mapping to
+  the full-resolution file is a ratio (M03-P03). Nothing is saved yet.
 
 ## M03 readiness (recorded in M02-P04)
 
