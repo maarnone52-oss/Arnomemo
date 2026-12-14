@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import SwiftUI
 import Testing
 import UniformTypeIdentifiers
 import ArnomemoCharacters
@@ -91,7 +92,14 @@ struct TextureExtractionTests {
         #expect(decoded.width == out.width && decoded.height == out.height)
         #expect(pixel(rgba(decoded), 0, 0)[3] == 0)
         let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
-        #expect(props[kCGImagePropertyGPSDictionary] == nil && props[kCGImagePropertyExifDictionary] == nil)
+        #expect(props[kCGImagePropertyGPSDictionary] == nil)
+        #expect(props[kCGImagePropertyTIFFDictionary] == nil)
+        #expect(props[kCGImagePropertyIPTCDictionary] == nil)
+        // ImageIO may report a derived Exif block with the pixel size only.
+        let exif = (props[kCGImagePropertyExifDictionary] as? [CFString: Any]) ?? [:]
+        let allowed: Set<String> = [kCGImagePropertyExifPixelXDimension as String, kCGImagePropertyExifPixelYDimension as String,
+                                    kCGImagePropertyExifColorSpace as String]
+        #expect(Set(exif.keys.map { $0 as String }).isSubset(of: allowed), "\(exif.keys)")
     }
 
     @Test("Cutting from the saved file gives the same picture")
@@ -158,5 +166,88 @@ struct TextureExtractionTests {
         #expect(L10n.string("Save cut-out", bundle: italian) == "Salva ritaglio")
         #expect(L10n.string("Cut-out saved.", bundle: italian) == "Ritaglio salvato.")
         #expect(L10n.string("Cut-outs", bundle: italian) == "Ritagli")
+    }
+}
+
+@Suite("M03-P03 review fixes")
+@MainActor
+struct TextureExtractionReviewTests {
+    private func folder() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
+    private let recipe = CutoutRecipe(photoID: UUID(), placement: .identity, mask: .circle, textureSide: 512, createdAt: Date())
+
+    @Test("Huge photos at high zoom are decoded at most 4096 px; small ones never upscaled")
+    func decodeCap() {
+        #expect(TextureExtractor.decodeSide(longest: 8064, outputPixelsPerPhotoPixel: 0.85) == 4096)
+        #expect(TextureExtractor.decodeSide(longest: 4000, outputPixelsPerPhotoPixel: 0.064) == 320)
+        #expect(TextureExtractor.decodeSide(longest: 300, outputPixelsPerPhotoPixel: 0.01) == 300)
+    }
+
+    @Test("A photo stored rotated (EXIF 6) is cut upright, as the editor shows it")
+    func exifRotated() throws {
+        let image = makeQuadrantImage()
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6,
+                                                        kCGImageDestinationLossyCompressionQuality: 1.0] as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+        let url = folder().appendingPathExtension("jpg")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try (data as Data).write(to: url)
+        let px = rgba(try #require(TextureExtractor.extract(fileURL: url, placement: .identity, mask: .square)))
+        #expect(isColour(pixel(px, 400, 100), 255, 0, 0))   // top-left red turned to the top right
+        #expect(isColour(pixel(px, 100, 100), 0, 0, 255))
+    }
+
+    @Test("A damaged list never blocks saving; old textures are kept aside")
+    func damagedIndex() async throws {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let old = try await FileCutoutStore(folder: dir).save(png: Data([1]), recipe: recipe, pixelWidth: 1, pixelHeight: 1)
+        try Data("not json".utf8).write(to: dir.appendingPathComponent("index.json"))
+        let store = FileCutoutStore(folder: dir)
+        let new = try await store.save(png: Data([2]), recipe: recipe, pixelWidth: 1, pixelHeight: 1)
+        #expect(try await store.all().map(\.id) == [new.id])
+        let recovered = dir.appendingPathComponent("Recovered").appendingPathComponent("\(old.id.uuidString).png")
+        #expect(FileManager.default.fileExists(atPath: recovered.path))
+    }
+
+    @Test("Textures left by an interrupted save are cleaned up")
+    func orphans() async throws {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let kept = try await FileCutoutStore(folder: dir).save(png: Data([1]), recipe: recipe, pixelWidth: 1, pixelHeight: 1)
+        let stray = dir.appendingPathComponent("\(UUID().uuidString).png")
+        try Data([9]).write(to: stray)
+        let reopened = FileCutoutStore(folder: dir)
+        #expect(try await reopened.all().map(\.id) == [kept.id])
+        #expect(!FileManager.default.fileExists(atPath: stray.path))
+        #expect(try await reopened.pngData(for: kept.id) == Data([1]))
+    }
+
+    @Test("Two quick saves make one cut-out; problems are specific and cleared")
+    func busyAndProblems() async throws {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathExtension("png")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try #require(TextureExtractor.pngData(makeQuadrantImage())).write(to: url)
+        let model = CutoutLibraryModel(store: FileCutoutStore(folder: dir), logger: NullLogger())
+        async let a = model.save(photoID: UUID(), fileURL: url, placement: .identity, mask: .circle)
+        async let b = model.save(photoID: UUID(), fileURL: url, placement: .identity, mask: .circle)
+        let results = await [a, b]
+        #expect(results.compactMap { $0 }.count == 1)
+        #expect(model.cutouts.count == 1)
+
+        #expect(!(await model.delete(UUID())))
+        #expect(model.problem == LocalizedStringKey("This cut-out is no longer available."))
+        _ = await model.save(photoID: UUID(), fileURL: url, placement: .identity, mask: .square)
+        #expect(model.problem == nil)
+    }
+
+    @Test("New texts are translated")
+    func strings() throws {
+        let italian = try #require(Bundle.main.path(forResource: "it", ofType: "lproj").flatMap(Bundle.init(path:)))
+        #expect(L10n.string("Delete this cut-out?", bundle: italian) == "Eliminare questo ritaglio?")
+        #expect(L10n.string("The cut-out could not be deleted.", bundle: italian) == "Non è stato possibile eliminare il ritaglio.")
     }
 }

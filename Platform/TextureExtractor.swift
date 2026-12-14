@@ -67,6 +67,9 @@ enum TextureExtractor {
         return render(source: source, plan: plan)
     }
 
+    // RED skeleton
+    static func decodeSide(longest: Double, outputPixelsPerPhotoPixel: Double) -> Int { 0 }
+
     private static func uprightSize(of url: URL) -> EditorSize? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let props = CGImageSourceCopyPropertiesAtIndex(source, CGImageSourceGetPrimaryImageIndex(source), nil)
