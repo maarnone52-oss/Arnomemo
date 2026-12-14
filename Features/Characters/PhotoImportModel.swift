@@ -180,6 +180,7 @@ final class PhotoImportModel {
     }
 
     /// Identical problems from the last action, counted, in first-seen order.
+    /// Grouped by code: each code always has the same message (no payload).
     var rejectionGroups: [PhotoRejectionGroup] {
         var groups: [PhotoRejectionGroup] = []
         for rejection in rejections {
@@ -202,8 +203,13 @@ final class PhotoImportModel {
         if let data = await thumbnails?.thumbnailData(for: id) {
             return await Self.decode(data).image
         }
-        guard let full = try? await library.data(for: id) else { return nil }
-        let made = await Self.makeThumbnail(full)
+        let made: ThumbnailBox
+        if let url = await fileURL(for: id) {
+            made = await Self.makeThumbnail(at: url)   // no full read into memory
+        } else {
+            guard let full = try? await library.data(for: id) else { return nil }
+            made = await Self.makeThumbnail(full)
+        }
         if let data = made.data { await thumbnails?.storeThumbnail(data, for: id) }
         return made.image
     }
@@ -232,6 +238,13 @@ final class PhotoImportModel {
     nonisolated private static func makeThumbnail(_ data: Data) async -> ThumbnailBox {
         await Task.detached(priority: .utility) {
             let image = PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 360)
+            return ThumbnailBox(image, data: image.flatMap(PhotoMetadataReader.jpegData))
+        }.value
+    }
+
+    nonisolated private static func makeThumbnail(at url: URL) async -> ThumbnailBox {
+        await Task.detached(priority: .utility) {
+            let image = PhotoMetadataReader.thumbnail(at: url, maxPixelSize: 360)
             return ThumbnailBox(image, data: image.flatMap(PhotoMetadataReader.jpegData))
         }.value
     }

@@ -35,8 +35,14 @@ struct InlineError: View {
 
     var body: some View {
         Label {
-            if count > 1 { Text(text) + Text(verbatim: " (\(count))") } else { Text(text) }
+            if count > 1 {
+                Text(text) + Text(verbatim: " ") + Text("(\(count))")
+            } else {
+                Text(text)
+            }
         } icon: { Image(systemName: "exclamationmark.circle") }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(count > 1 ? Text(text) + Text(verbatim: ", ") + Text("\(count) times") : Text(text))
             .font(ArnoFont.label)
             .foregroundStyle(ArnoColor.danger.color)
             .frame(maxWidth: .infinity, alignment: .leading)

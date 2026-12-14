@@ -39,16 +39,12 @@ actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore, PhotoFileLocating {
         self.freeSpace = freeSpace ?? { FilePhotoLibrary.availableCapacity(at: folder) }
     }
 
-    /// Free space for "important" data (iOS counts purgeable space).
+    /// Free space for "important" data, including purgeable space.
     nonisolated static func availableCapacity(at folder: URL) -> Int64? {
         let probe = FileManager.default.fileExists(atPath: folder.path) ? folder : folder.deletingLastPathComponent()
-        #if os(iOS)
+        // "Important usage" counts space the system can free (both platforms).
         let values = try? probe.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         return values?.volumeAvailableCapacityForImportantUsage
-        #else
-        let values = try? probe.resourceValues(forKeys: [.volumeAvailableCapacityKey])
-        return values?.volumeAvailableCapacity.map(Int64.init)
-        #endif
     }
 
     // MARK: PhotoFileLocating
@@ -139,6 +135,8 @@ actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore, PhotoFileLocating {
         if let cachedIndex { return cachedIndex }
         try prepareFolder()
         guard FileManager.default.fileExists(atPath: indexURL.path) else {
+            // A lost index must never hide (and later sweep away) saved photos.
+            if hasPhotoFiles() { return try rebuildIndex() }
             cachedIndex = []
             return []
         }
@@ -152,13 +150,22 @@ actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore, PhotoFileLocating {
         }
     }
 
+    private func hasPhotoFiles() -> Bool {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return files.contains { name in
+            let parts = name.components(separatedBy: ".")
+            return parts.count == 2 && UUID(uuidString: parts[0]) != nil
+                && PhotoFormat.allCases.contains { $0.fileExtension == parts[1] }
+        }
+    }
+
     /// Deletes photo and thumbnail files the index does not know (left by a
     /// crash between writing a photo and updating the index).
     private func removeOrphans(keeping index: [StoredPhoto]) {
         let known = Set(index.map { $0.id.rawValue.uuidString })
         let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
         for name in files {
-            let stem = name.components(separatedBy: ".").first ?? ""
+            let stem = (name.components(separatedBy: ".").first ?? "").uppercased()
             guard UUID(uuidString: stem) != nil, !known.contains(stem) else { continue }
             try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }

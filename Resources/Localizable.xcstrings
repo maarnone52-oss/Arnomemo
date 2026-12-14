@@ -11,6 +11,28 @@
         }
       }
     },
+    "%lld times": {
+      "extractionState": "manual",
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld volte"
+          }
+        }
+      }
+    },
+    "(%lld)": {
+      "extractionState": "manual",
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(%lld)"
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "it": {
