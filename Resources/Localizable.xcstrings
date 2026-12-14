@@ -185,6 +185,16 @@
         }
       }
     },
+    "Character editor": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor personaggio"
+          }
+        }
+      }
+    },
     "Characters": {
       "localizations": {
         "it": {
@@ -286,6 +296,26 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Drag to move. Pinch or turn on the trackpad to zoom or rotate. Arrow keys move the photo; ⌘+ and ⌘− zoom, ⌘0 starts again.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina per spostare. Sul trackpad avvicina o ruota due dita per lo zoom o la rotazione. Le frecce spostano la foto; ⌘+ e ⌘− fanno lo zoom, ⌘0 ricomincia."
+          }
+        }
+      }
+    },
+    "Drag to move. Pinch to zoom, turn two fingers to rotate. Put the face inside the frame.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina per spostare. Avvicina o allontana due dita per lo zoom, ruotale per girare la foto. Metti il volto dentro la cornice."
+          }
+        }
+      }
     },
     "Error": {
       "localizations": {
@@ -462,6 +492,16 @@
         }
       }
     },
+    "Nothing is saved yet: saving comes in M03-P03.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per ora non si salva niente: il salvataggio arriva in M03-P03."
+          }
+        }
+      }
+    },
     "Only JPEG, HEIC, HEIF and PNG photos can be added.": {
       "localizations": {
         "it": {
@@ -488,6 +528,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foto"
+          }
+        }
+      }
+    },
+    "Photo in the frame": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto nella cornice"
           }
         }
       }
@@ -602,6 +652,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rimuovi foto"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina"
+          }
+        }
+      }
+    },
+    "Rotate left": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruota a sinistra"
+          }
+        }
+      }
+    },
+    "Rotate right": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruota a destra"
           }
         }
       }
@@ -820,6 +900,16 @@
         }
       }
     },
+    "Use for a character": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa per un personaggio"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "it": {
@@ -878,6 +968,37 @@
           "stringUnit": {
             "state": "translated",
             "value": "Qui compariranno i tuoi promemoria, ognuno recitato da un personaggio. Potrai crearli dalla milestone M07."
+          }
+        }
+      }
+    },
+    "Zoom %lld percent, rotation %lld degrees": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom %lld per cento, rotazione %lld gradi"
+          }
+        }
+      },
+      "extractionState": "manual"
+    },
+    "Zoom in": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrandisci"
+          }
+        }
+      }
+    },
+    "Zoom out": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riduci"
           }
         }
       }

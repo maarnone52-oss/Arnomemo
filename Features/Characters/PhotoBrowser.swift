@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import SwiftUI
+import ArnomemoCharacters
 import ArnomemoPhotos
 
 extension PhotoImportModel {
@@ -71,6 +72,7 @@ struct PhotoDetailView: View {
     @State private var image: CGImage?
     @State private var loading = true
     @State private var confirmsDeletion = false
+    @State private var showsEditor = false
 
     var body: some View {
         let details = PhotoDetails(photo: photo, locale: locale)
@@ -107,6 +109,9 @@ struct PhotoDetailView: View {
                     }
                     .arnoCard(padding: ArnoSpacing.l)
 
+                    Button("Use for a character") { showsEditor = true }
+                        .buttonStyle(PrimaryButtonStyle())
+
                     Button("Delete photo") { confirmsDeletion = true }
                         .buttonStyle(DestructiveButtonStyle())
                         .disabled(model.isBusy)
@@ -121,6 +126,12 @@ struct PhotoDetailView: View {
             }
         }
         .navigationTitle(Text("Photo"))
+        .navigationDestination(isPresented: $showsEditor) {
+            TextureEditorView(photo: photo, placement: Self.editorStartPlacement)
+        }
+        #if DEBUG
+        .onAppear { if LaunchOptions().opensEditor { showsEditor = true } }
+        #endif
         .task(id: photo.id) {
             loading = true
             image = await model.largeImage(for: photo.id)
@@ -131,6 +142,19 @@ struct PhotoDetailView: View {
                 if await model.remove(photo.id) { onDeleted() }
             }
         }
+    }
+}
+
+extension PhotoDetailView {
+    /// Where the editor starts: centred, or a sample placement for CI
+    /// screenshots (`-ArnoOpenEditor`, debug builds).
+    static var editorStartPlacement: PhotoPlacement {
+        #if DEBUG
+        if LaunchOptions().opensEditor {
+            return PhotoPlacement(zoom: 1.6, rotation: 12 * Double.pi / 180, offset: EditorPoint(x: 0.08, y: -0.05))
+        }
+        #endif
+        return .identity
     }
 }
 

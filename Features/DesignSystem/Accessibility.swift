@@ -52,12 +52,16 @@ struct LaunchOptions {
     let loadsSamplePhotos: Bool
     /// `-ArnoOpenFirstPhoto` opens the newest photo's detail (CI screenshots, debug builds).
     let opensFirstPhoto: Bool
+    /// `-ArnoOpenEditor` opens the newest photo in the character editor with
+    /// a sample placement (CI screenshots, debug builds).
+    let opensEditor: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         showsComponentGallery = arguments.contains("-ArnoComponentGallery")
         galleryStartsAtBottom = arguments.contains("-ArnoGalleryBottom")
         startSection = LaunchOptions.section(in: arguments)
         loadsSamplePhotos = arguments.contains("-ArnoSamplePhotos")
-        opensFirstPhoto = arguments.contains("-ArnoOpenFirstPhoto")
+        opensFirstPhoto = arguments.contains("-ArnoOpenFirstPhoto") || arguments.contains("-ArnoOpenEditor")
+        opensEditor = arguments.contains("-ArnoOpenEditor")
     }
 }
