@@ -200,6 +200,23 @@ struct TextureExtractionReviewTests {
         #expect(isColour(pixel(px, 100, 100), 0, 0, 255))
     }
 
+    @Test("The shared reader returns rotated photos upright (editor and cut-out)")
+    func readerUpright() throws {
+        let data = try makeRotatedJPEG(width: 400, height: 300)
+        let url = folder().appendingPathExtension("jpg")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try data.write(to: url)
+        let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
+        let tiff = props[kCGImagePropertyTIFFDictionary] as? [CFString: Any] ?? [:]
+        #expect(props[kCGImagePropertyOrientation] as? Int == 6,
+                "top \(String(describing: props[kCGImagePropertyOrientation])) tiff \(String(describing: tiff[kCGImagePropertyTIFFOrientation]))")
+        let image = try #require(PhotoMetadataReader.thumbnail(at: url, maxPixelSize: 400))
+        #expect(image.width == 300 && image.height == 400, "\(image.width)×\(image.height)")
+        let fromData = try #require(PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 400))
+        #expect(fromData.width == 300 && fromData.height == 400, "\(fromData.width)×\(fromData.height)")
+    }
+
     @Test("A damaged list never blocks saving; old textures are kept aside")
     func damagedIndex() async throws {
         let dir = folder()
