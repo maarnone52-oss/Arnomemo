@@ -62,6 +62,16 @@
         }
       }
     },
+    "Added": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunta"
+          }
+        }
+      }
+    },
     "Adding photos…": {
       "localizations": {
         "it": {
@@ -133,6 +143,16 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        }
+      }
+    },
     "Characters": {
       "localizations": {
         "it": {
@@ -173,12 +193,42 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        }
+      }
+    },
+    "Delete photo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina foto"
+          }
+        }
+      }
+    },
     "Delete reminder": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Elimina promemoria"
+          }
+        }
+      }
+    },
+    "Delete this photo?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare questa foto?"
           }
         }
       }
@@ -225,6 +275,26 @@
         }
       }
     },
+    "Format": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formato"
+          }
+        }
+      }
+    },
+    "It will be removed from this device.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrà tolta da questo dispositivo."
+          }
+        }
+      }
+    },
     "Jump": {
       "localizations": {
         "it": {
@@ -236,6 +306,16 @@
       },
       "extractionState": "manual"
     },
+    "Loading photo…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento della foto…"
+          }
+        }
+      }
+    },
     "Local Photo Import & Library": {
       "localizations": {
         "it": {
@@ -246,6 +326,16 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Location": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posizione"
+          }
+        }
+      }
     },
     "MVP Integration: Animated Reminders": {
       "localizations": {
@@ -330,12 +420,32 @@
         }
       }
     },
+    "Not saved": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non salvata"
+          }
+        }
+      }
+    },
     "Only JPEG, HEIC, HEIF and PNG photos can be added.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Si possono aggiungere solo foto JPEG, HEIC, HEIF e PNG."
+          }
+        }
+      }
+    },
+    "Opens the photo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre la foto"
           }
         }
       }
@@ -500,6 +610,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impostazioni"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensioni"
           }
         }
       }

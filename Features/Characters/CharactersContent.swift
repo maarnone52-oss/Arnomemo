@@ -10,6 +10,9 @@ struct CharactersContent: View {
     @Environment(PhotoImportModel.self) private var model
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showsFileImporter = false
+    @State private var openedPhoto: PhotoID?
+    @State private var pendingDeletion: PhotoID?
+    @State private var openedFirstPhoto = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
@@ -22,8 +25,10 @@ struct CharactersContent: View {
             } else {
                 SectionLabel("Photos")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: ArnoSpacing.l)], spacing: ArnoSpacing.l) {
-                    ForEach(model.photos) { photo in
-                        PhotoThumbnail(photo: photo, isBusy: model.isBusy) { Task { await model.remove(photo.id) } }
+                    ForEach(model.newestFirst) { photo in
+                        PhotoThumbnail(photo: photo, isBusy: model.isBusy,
+                                       open: { openedPhoto = photo.id },
+                                       remove: { pendingDeletion = photo.id })
                     }
                 }
                 Text("Saved on this device only, without location.")
@@ -53,6 +58,25 @@ struct CharactersContent: View {
                 InlineError(rejection.message)
             }
         }
+        .navigationDestination(item: $openedPhoto) { id in
+            if let photo = model.photos.first(where: { $0.id == id }) {
+                PhotoDetailView(photo: photo)
+            }
+        }
+        .deletePhotoConfirmation(isPresented: Binding(
+            get: { pendingDeletion != nil },
+            set: { if !$0 { pendingDeletion = nil } }
+        )) {
+            if let id = pendingDeletion { Task { await model.remove(id) } }
+            pendingDeletion = nil
+        }
+        #if DEBUG
+        .onChange(of: model.photos.count) { _, count in
+            guard LaunchOptions().opensFirstPhoto, !openedFirstPhoto, count > 0 else { return }
+            openedFirstPhoto = true
+            openedPhoto = model.newestFirst.first?.id
+        }
+        #endif
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty, !model.isBusy else { return }
             Task { await importPicked(items) }
@@ -122,9 +146,26 @@ private enum FileRead: Sendable {
 private struct PhotoThumbnail: View {
     let photo: ImportedPhoto
     var isBusy = false
+    let open: () -> Void
     let remove: () -> Void
 
     var body: some View {
+        Button(action: open) {
+            frame
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Photo"))
+        .accessibilityValue(Text(verbatim: "\(photo.pixelWidth) × \(photo.pixelHeight)"))
+        .accessibilityHint(Text("Opens the photo"))
+        .accessibilityAction(named: Text("Remove photo"), remove)
+        .overlay(alignment: .topTrailing) { removeButton }
+        .contextMenu {
+            Button("Remove photo", role: .destructive, action: remove)
+        }
+    }
+
+    private var frame: some View {
         PhotoFrame {
             Group {
                 if let thumbnail = photo.thumbnail {
@@ -139,7 +180,9 @@ private struct PhotoThumbnail: View {
             .aspectRatio(1, contentMode: .fit)
             .clipped()
         }
-        .overlay(alignment: .topTrailing) {
+    }
+
+    private var removeButton: some View {
             // Visible remove button (44 pt target), not only a long press.
             Button(action: remove) {
                 Image(systemName: "xmark.circle.fill")
@@ -153,14 +196,6 @@ private struct PhotoThumbnail: View {
             .disabled(isBusy)
             .offset(x: ArnoSpacing.m, y: -ArnoSpacing.m)
             .accessibilityHidden(true) // the photo exposes "Remove photo" as an action
-        }
-        .contextMenu {
-            Button("Remove photo", role: .destructive, action: remove)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Photo"))
-        .accessibilityValue(Text(verbatim: "\(photo.pixelWidth) × \(photo.pixelHeight)"))
-        .accessibilityAction(named: Text("Remove photo"), remove)
     }
 }
 

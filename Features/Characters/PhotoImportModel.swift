@@ -158,6 +158,11 @@ final class PhotoImportModel {
         }
     }
 
+    /// The saved bytes of a photo (for the detail screen).
+    func libraryData(for id: PhotoID) async throws(PhotoLibraryError) -> Data {
+        try await library.data(for: id)
+    }
+
     /// Saved thumbnail if present; otherwise made once from the photo and saved.
     private func thumbnail(for id: PhotoID) async -> CGImage? {
         if let data = await thumbnails?.thumbnailData(for: id) {

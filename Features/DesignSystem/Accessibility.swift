@@ -50,11 +50,14 @@ struct LaunchOptions {
     let startSection: AppSection?
     /// `-ArnoSamplePhotos` imports drawn sample photos at launch (CI screenshots, debug builds).
     let loadsSamplePhotos: Bool
+    /// `-ArnoOpenFirstPhoto` opens the newest photo's detail (CI screenshots, debug builds).
+    let opensFirstPhoto: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         showsComponentGallery = arguments.contains("-ArnoComponentGallery")
         galleryStartsAtBottom = arguments.contains("-ArnoGalleryBottom")
         startSection = LaunchOptions.section(in: arguments)
         loadsSamplePhotos = arguments.contains("-ArnoSamplePhotos")
+        opensFirstPhoto = arguments.contains("-ArnoOpenFirstPhoto")
     }
 }
