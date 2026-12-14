@@ -10,6 +10,8 @@ struct TextureEditorView: View {
     let photo: ImportedPhoto
 
     @Environment(PhotoImportModel.self) private var library
+    @Environment(CutoutLibraryModel.self) private var cutouts
+    @State private var lastSaved: SavedCutout?
     @Environment(\.locale) private var locale
     @State private var editor: TextureEditorModel
     @State private var image: CGImage?
@@ -37,9 +39,10 @@ struct TextureEditorView: View {
                     // Controls below the canvas they change (owner rule).
                     VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
                         controls
+                        saveSection
                         VStack(alignment: .leading, spacing: ArnoSpacing.s) {
                             Text(hint)
-                            Text("Nothing is saved yet: saving comes in a later step.")
+                            Text("The cut-out is saved on this device only.")
                         }
                         .font(ArnoFont.caption)
                         .foregroundStyle(ArnoColor.textSecondary.color)
@@ -59,6 +62,45 @@ struct TextureEditorView: View {
             image = await library.largeImage(for: photo.id)
             loading = false
         }
+        #if DEBUG
+        .onChange(of: editor.isConfigured) { _, configured in
+            // CI screenshots: save one cut-out automatically.
+            if configured, LaunchOptions().savesCutout, lastSaved == nil { Task { await save() } }
+        }
+        #endif
+    }
+
+    // MARK: Save
+
+    private var saveSection: some View {
+        VStack(alignment: .leading, spacing: ArnoSpacing.m) {
+            Button("Save cut-out") { Task { await save() } }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(cutouts.isBusy || !editor.isConfigured)
+            if cutouts.isBusy {
+                ProgressView { Text("Cutting out…") }
+                    .tint(ArnoColor.accent.color)
+                    .foregroundStyle(ArnoColor.textSecondary.color)
+            }
+            // The result appears under the button that made it.
+            if let lastSaved {
+                HStack(alignment: .center, spacing: ArnoSpacing.l) {
+                    CutoutTile(cutout: lastSaved, height: 120)
+                    Label("Cut-out saved.", systemImage: "checkmark.circle.fill")
+                        .font(ArnoFont.bodyEmphasis)
+                        .foregroundStyle(ArnoColor.support.color)
+                }
+            }
+            if let problem = cutouts.problem {
+                InlineError(problem)
+            }
+        }
+    }
+
+    private func save() async {
+        guard let url = await library.fileURL(for: photo.id) else { return }
+        lastSaved = await cutouts.save(photoID: photo.id.rawValue, fileURL: url,
+                                       placement: editor.placement, mask: editor.mask)
     }
 
     private var hint: LocalizedStringKey {

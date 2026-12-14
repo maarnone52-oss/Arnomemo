@@ -129,8 +129,8 @@ struct TextureEditorTests {
         #expect(L10n.string("Zoom %lld percent, rotation %lld degrees", bundle: italian)
                 == "Zoom %lld per cento, rotazione %lld gradi")
         #expect(L10n.string("Use for a character", bundle: italian) == "Usa per un personaggio")
-        #expect(L10n.string("Nothing is saved yet: saving comes in a later step.", bundle: italian)
-                == "Per ora non si salva niente: il salvataggio arriverà in un passo successivo.")
+        #expect(L10n.string("The cut-out is saved on this device only.", bundle: italian)
+                == "Il ritaglio viene salvato solo su questo dispositivo.")
     }
 
     @Test("-ArnoOpenEditor is understood")

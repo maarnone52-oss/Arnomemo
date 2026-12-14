@@ -9,11 +9,13 @@ import ArnomemoDiagnostics
 #Preview("Shell · English") {
     AppShell(startSection: .reminders)
         .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
+        .environment(CutoutLibraryModel(store: FileCutoutStore(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-cutouts")), logger: NullLogger()))
 }
 
 #Preview("Shell · Italiano") {
     AppShell(startSection: .characters)
         .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
+        .environment(CutoutLibraryModel(store: FileCutoutStore(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-cutouts")), logger: NullLogger()))
         .environment(\.locale, Locale(identifier: "it"))
 }
 
@@ -32,6 +34,7 @@ import ArnomemoDiagnostics
         }
     }
     .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
+        .environment(CutoutLibraryModel(store: FileCutoutStore(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-cutouts")), logger: NullLogger()))
     .preferredColorScheme(.dark)
 }
 
@@ -48,5 +51,6 @@ import ArnomemoDiagnostics
 #Preview("iPad sidebar · Italiano", traits: .landscapeLeft) {
     AppShell(startSection: .settings)
         .environment(PhotoImportModel(library: FilePhotoLibrary(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-photos")), logger: NullLogger()))
+        .environment(CutoutLibraryModel(store: FileCutoutStore(folder: FileManager.default.temporaryDirectory.appendingPathComponent("preview-cutouts")), logger: NullLogger()))
         .environment(\.locale, Locale(identifier: "it"))
 }

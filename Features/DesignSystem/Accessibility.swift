@@ -55,6 +55,8 @@ struct LaunchOptions {
     /// `-ArnoOpenEditor` opens the newest photo in the character editor with
     /// a sample placement (CI screenshots, debug builds).
     let opensEditor: Bool
+    /// `-ArnoSaveCutout` saves one cut-out when the editor opens (CI screenshots, debug builds).
+    let savesCutout: Bool
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         showsComponentGallery = arguments.contains("-ArnoComponentGallery")
@@ -62,6 +64,8 @@ struct LaunchOptions {
         startSection = LaunchOptions.section(in: arguments)
         loadsSamplePhotos = arguments.contains("-ArnoSamplePhotos")
         opensFirstPhoto = arguments.contains("-ArnoOpenFirstPhoto") || arguments.contains("-ArnoOpenEditor")
-        opensEditor = arguments.contains("-ArnoOpenEditor")
+            || arguments.contains("-ArnoSaveCutout")
+        opensEditor = arguments.contains("-ArnoOpenEditor") || arguments.contains("-ArnoSaveCutout")
+        savesCutout = arguments.contains("-ArnoSaveCutout")
     }
 }

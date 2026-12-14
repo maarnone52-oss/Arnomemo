@@ -235,6 +235,46 @@
         }
       }
     },
+    "Cut-out": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritaglio"
+          }
+        }
+      }
+    },
+    "Cut-out saved.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritaglio salvato."
+          }
+        }
+      }
+    },
+    "Cut-outs": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritagli"
+          }
+        }
+      }
+    },
+    "Cutting out…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritaglio in corso…"
+          }
+        }
+      }
+    },
     "Data collection": {
       "localizations": {
         "it": {
@@ -251,6 +291,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elimina"
+          }
+        }
+      }
+    },
+    "Delete cut-out": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina ritaglio"
           }
         }
       }
@@ -552,16 +602,6 @@
         }
       }
     },
-    "Nothing is saved yet: saving comes in a later step.": {
-      "localizations": {
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per ora non si salva niente: il salvataggio arriverà in un passo successivo."
-          }
-        }
-      }
-    },
     "Only JPEG, HEIC, HEIF and PNG photos can be added.": {
       "localizations": {
         "it": {
@@ -776,6 +816,16 @@
         }
       }
     },
+    "Save cut-out": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva ritaglio"
+          }
+        }
+      }
+    },
     "Saved on this device only, without location.": {
       "localizations": {
         "it": {
@@ -880,6 +930,26 @@
       },
       "extractionState": "manual"
     },
+    "The cut-out could not be saved on this device.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile salvare il ritaglio su questo dispositivo."
+          }
+        }
+      }
+    },
+    "The cut-out is saved on this device only.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ritaglio viene salvato solo su questo dispositivo."
+          }
+        }
+      }
+    },
     "The photo could not be saved on this device.": {
       "localizations": {
         "it": {
@@ -910,12 +980,32 @@
         }
       }
     },
+    "This cut-out is no longer available.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo ritaglio non è più disponibile."
+          }
+        }
+      }
+    },
     "This file could not be read as a photo.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
             "value": "Questo file non si può leggere come foto."
+          }
+        }
+      }
+    },
+    "This photo could not be cut out.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile ritagliare questa foto."
           }
         }
       }

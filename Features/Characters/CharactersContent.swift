@@ -8,6 +8,7 @@ import ArnomemoPhotos
 /// below them (owner rule), and any problems appear under the buttons.
 struct CharactersContent: View {
     @Environment(PhotoImportModel.self) private var model
+    @Environment(CutoutLibraryModel.self) private var cutouts
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showsFileImporter = false
     @State private var openedPhoto: PhotoID?
@@ -16,6 +17,27 @@ struct CharactersContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
+            // Cut-outs stay even if their photo is deleted (independent copies).
+            if !cutouts.cutouts.isEmpty {
+                SectionLabel("Cut-outs")
+                ScrollView(.horizontal) {
+                    HStack(spacing: ArnoSpacing.m) {
+                        ForEach(cutouts.cutouts) { cutout in
+                            CutoutTile(cutout: cutout)
+                                .contextMenu {
+                                    Button("Delete cut-out", role: .destructive) {
+                                        Task { await cutouts.delete(cutout.id) }
+                                    }
+                                    .disabled(cutouts.isBusy)
+                                }
+                                .accessibilityAction(named: Text("Delete cut-out")) {
+                                    Task { await cutouts.delete(cutout.id) }
+                                }
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+            }
             if model.photos.isEmpty {
                 EmptyState(
                     systemImage: AppSection.characters.systemImage,

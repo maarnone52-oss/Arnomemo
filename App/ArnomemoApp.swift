@@ -9,6 +9,7 @@ import ArnomemoDiagnostics
 struct ArnomemoApp: App {
     /// App-level state, owned above the shell (survives iPad layout changes).
     @State private var photoImport = PhotoImportModel(library: FilePhotoLibrary(folder: FilePhotoLibrary.defaultFolder), logger: OSLogEventLogger())
+    @State private var cutouts = CutoutLibraryModel(store: FileCutoutStore(folder: FileCutoutStore.defaultFolder), logger: OSLogEventLogger())
 
     init() {
         OSLogEventLogger().log(LogEvent(
@@ -27,7 +28,9 @@ struct ArnomemoApp: App {
             } else {
                 AppShell(startSection: options.startSection)
                     .environment(photoImport)
+                    .environment(cutouts)
                     .task {
+                        await cutouts.load()
                         await photoImport.loadSavedPhotos()
                         #if DEBUG
                         if options.loadsSamplePhotos, photoImport.photos.isEmpty {
