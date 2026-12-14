@@ -89,7 +89,7 @@ struct TextureEditorView: View {
                     ProgressView { Text("Loading photo…") }.tint(ArnoColor.accent.color)
                 }
                 MaskOverlay(layout: MaskLayout(shape: editor.mask, frameSize: EditorSize(width: side, height: side)),
-                            showsGuides: editor.showsGuides)
+                            side: side, showsGuides: editor.showsGuides)
                     .allowsHitTesting(false)
             }
             .frame(width: size.width, height: size.height)
@@ -179,7 +179,7 @@ struct TextureEditorView: View {
             Toggle("Guides", isOn: $editor.showsGuides)
                 .font(ArnoFont.bodyEmphasis)
                 .foregroundStyle(ArnoColor.textPrimary.color)
-                .tint(ArnoColor.accent.color)
+                .tint(ArnoColor.support.color)
             FlowRow(spacing: ArnoSpacing.m) {
                 CircleIconButton(systemImage: "minus.magnifyingglass", accessibilityLabel: "Zoom out") { editor.zoomOut() }
                     .keyboardShortcut("-", modifiers: .command)
@@ -207,12 +207,14 @@ struct TextureEditorView: View {
 /// Dims everything outside the mask, outlines it and draws the guides.
 private struct MaskOverlay: View {
     let layout: MaskLayout
+    /// The frame side the canvas uses (one source, so the drawn mask always
+    /// matches the layout that will be cut out).
+    let side: CGFloat
     let showsGuides: Bool
 
     var body: some View {
         GeometryReader { proxy in
             let full = CGRect(origin: .zero, size: proxy.size)
-            let side = min(proxy.size.width, proxy.size.height) - 2 * ArnoSpacing.xl
             let frame = CGRect(x: full.midX - side / 2, y: full.midY - side / 2, width: side, height: side)
             let mask = MaskPath.path(for: layout, in: frame)
             ZStack {
@@ -233,7 +235,7 @@ private struct MaskOverlay: View {
         let halfWidth = layout.size.width / 2
         let dash = StrokeStyle(lineWidth: 1.5, dash: [6, 5])
         let color = ArnoColor.support.color
-        Path { path in
+        let lines = Path { path in
             path.move(to: CGPoint(x: frame.midX, y: frame.midY + g.top))
             path.addLine(to: CGPoint(x: frame.midX, y: frame.midY + g.bottom))
             for y in [g.eyeLineY, g.mouthLineY] {
@@ -241,7 +243,9 @@ private struct MaskOverlay: View {
                 path.addLine(to: CGPoint(x: frame.midX + halfWidth * 0.8, y: frame.midY + y))
             }
         }
-        .stroke(color, style: dash)
+        // Dark halo under the dashes, so they stay visible on light photos.
+        lines.stroke(Color.black.opacity(0.4), lineWidth: 3.5)
+        lines.stroke(color, style: dash)
         // Small labels at the left end of the lines; hidden when the frame is
         // too small for them to stay off the face.
         if layout.size.width >= 180 {
@@ -251,12 +255,16 @@ private struct MaskOverlay: View {
     }
 
     private func guideLabel(_ text: LocalizedStringKey, x: CGFloat, y: CGFloat, color: Color) -> some View {
+        // Left of the line's start, so it never covers the face; grows a
+        // little with the text size, but stays capped.
         Text(text)
-            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .font(.system(.caption2, design: .rounded, weight: .semibold))
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(ArnoColor.inkOnLight.color)
             .padding(.horizontal, 4)
             .background(color, in: Capsule())
             .fixedSize()
-            .position(x: x + 24, y: y - 9)
+            .frame(width: 120, alignment: .trailing)
+            .position(x: x - 64, y: y)
     }
 }

@@ -66,4 +66,23 @@ struct MaskShapeTests {
             #expect(m.size == EditorSize(width: 0, height: 0))
         }
     }
+
+    @Test("Guide lines lie inside every shape")
+    func guidesInside() {
+        for shape in MaskShape.allCases {
+            let m = MaskLayout(shape: shape, frameSize: frame)
+            let g = m.guides, x = 0.8 * m.size.width / 2
+            for y in [g.eyeLineY, g.mouthLineY] {
+                #expect(m.contains(p(x, y)) && m.contains(p(-x, y)), "\(shape)")
+            }
+            #expect(m.contains(p(0, g.top + 0.5)) && m.contains(p(0, g.bottom - 0.5)), "\(shape)")
+        }
+    }
+
+    @Test("Rounded square corner follows a quarter circle")
+    func roundedCorner() {
+        let m = MaskLayout(shape: .roundedSquare, frameSize: frame)
+        #expect(m.contains(p(124, 124)))   // inside the arc
+        #expect(!m.contains(p(127, 127)))  // just outside the arc
+    }
 }
