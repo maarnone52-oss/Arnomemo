@@ -325,6 +325,20 @@ above the shell, because an iPad width change rebuilds the layout.
   at 95 % (only when the lossless copy is impossible); the same photo with
   and without location counts as two; rejections are not grouped.
 
+## Library browser (M02-P03)
+
+* Grid in Characters, **newest first**; tapping opens **Photo detail**
+  (`navigationDestination(item:)` in the section's stack): the photo large
+  (≤ 2048 px, decoded off the main thread, cancellable), then below it
+  (owner rule) size/megapixels, format, date added (locale + locale's
+  calendar), "Location: not saved", and "Delete photo".
+* Every delete asks first ("Delete this photo? It will be removed from this
+  device."). `PhotoImportModel.remove` returns whether it deleted, is
+  refused while busy, and marks the model busy; the detail closes only after
+  a real delete; if a photo vanishes while open, the screen says so.
+* VoiceOver reads sizes as words ("3024 by 4032" / "3024 per 4032"); remove
+  is a named action and a context-menu item (disabled while busy).
+
 ## M02 readiness (recorded in M01-P04)
 
 | Topic | Proposal (confirm at M02-P01) |

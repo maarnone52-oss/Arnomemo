@@ -5,6 +5,38 @@ not actually observed.
 
 ---
 
+## 2026-12-14 — M02-P03 Library Browser UI
+
+**Branch:** `milestone/02-photo-library`
+**Status:** ✅ PASS
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-14-M02-P03-library-browser.md`.
+* TDD: RED run 49234307463 (5 new tests failed as expected, 13 issues);
+  GREEN run 49236337923 (all green first time).
+* Review (independent subagent): "with fixes". Fixed with tests: a photo
+  that vanishes while open shows a message instead of a blank screen, and
+  the detail closes through the grid; `remove` returns success, is refused
+  while busy and marks the model busy, so a confirmed delete can no longer
+  silently do nothing; context-menu/accessibility remove disabled while busy;
+  sizes spoken as words (en/it); dates use the locale's calendar; the large
+  image decode skips work after cancellation; debug auto-open also fires
+  when photos were already loaded.
+* Backlog: popover anchoring of the confirmation on iPad; whole-file read
+  for the large image (URL-based source in M02-P04).
+
+### Verification (observed)
+* GitHub Actions run 49239166961 (manual, with screenshots): Linux package
+  80/80; macOS package 80/80 + app **70/70**; iOS device BUILD SUCCEEDED;
+  iOS Simulator app **71/71**; screenshots success.
+* Screenshot `Documentation/Screenshots/M02-P03-photo-detail-it.png`: the
+  newest sample photo large, details below in Italian ("400 × 400 · 0,2 MP",
+  "PNG", "14 dic 2026", "Posizione: Non salvata").
+* Not verified: the confirmation dialog and the delete-and-return flow by
+  screenshot (they need taps); covered by model tests.
+
+---
+
 ## 2026-12-13 — M02-P02 Local Photo Storage
 
 **Branch:** `milestone/02-photo-library`
