@@ -5,6 +5,41 @@ not actually observed.
 
 ---
 
+## 2026-12-14 — M03-P01 Editor Canvas & Gestures
+
+**Branch:** `milestone/03-texture-editor` (from `milestone/02-photo-library`)
+**Status:** ✅ PASS (gestures on a real device not verified)
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-14-M03-P01-editor-canvas.md`.
+* TDD: RED run 49274429938 (11 package + 6 app tests failed as expected);
+  GREEN run 49276554584 (after fixing two compile errors seen in run
+  49275868694).
+* Review (independent subagent): "changes requested". Fixed with tests
+  (review RED run 49280837932; GREEN run 49282378721):
+  * the frame centre now always shows a point of the photo instead of a
+    fixed ±½-frame limit, so at any zoom even a corner can be centred, and
+    pinching near the frame edge no longer slides the photo;
+  * every gesture has its own ID (`@GestureState`), so a gesture cancelled
+    by the system cannot make the next one jump back;
+  * when a finger is added or lifted mid-pinch, the current placement
+    becomes the new start (no zoom snap-back, no translation jump);
+  * a frame resize during a gesture is not applied twice;
+  * the canvas is outside the scroll view (only controls scroll);
+  * the photo is drawn only once sizes are known (no full-size flash);
+  * macOS: the canvas takes keyboard focus; ⌘= also zooms in;
+  * no milestone code in the editor's copy; rotation readout uses the locale.
+* Accepted: a slow rotation from 0° stays still until 3° and then jumps
+  (snapping), by design.
+
+### Verification (observed)
+* GitHub Actions run 49282378721: Linux package 95/95; macOS package 95/95
+  + app **90/90**; iOS device BUILD SUCCEEDED; iOS Simulator app **91/91**.
+* Not verified: touch/trackpad gestures on a real iPhone, iPad and Mac
+  (CI cannot perform gestures).
+
+---
+
 ## 2026-12-14 — M02-P04 Import Edge Cases & Memory Limits (M02 complete)
 
 **Branch:** `milestone/02-photo-library`

@@ -373,14 +373,18 @@ above the shell, because an iPad width change rebuilds the layout.
   (Linux-tested): `PhotoPlacement` = zoom (1 = photo just covers the frame,
   0.5…10), rotation (radians, clockwise, (−180°, 180°], snaps to quarter
   turns within 3°), offset (photo centre from frame centre, **in frame
-  widths**, so a resized frame keeps the picture; clamped so the centre
-  stays in the frame). Zoom and rotation keep the point under the fingers
+  widths**, so a resized frame keeps the picture; clamped so the frame
+  centre always shows a point of the photo — any point, even a corner, can
+  be centred at any zoom). Zoom and rotation keep the point under the fingers
   still. `photoPoint(forFramePoint:)` / `framePoint(forPhotoPoint:)` are
   exact inverses (used for texture extraction in M03-P03). Non-finite input
   is ignored.
 * `TextureEditorModel` (app): gestures are cumulative from their start
-  (each update restarts from the placement at the start); buttons zoom
-  ×1.25, rotate 15°, arrow keys move 10 pt, reset.
+  (each update restarts from the placement at the start). Each gesture has
+  an ID (`@GestureState`, reset by the system on cancel); when fingers are
+  added or lifted the current placement becomes the new start. Buttons zoom
+  ×1.25, rotate 15°, arrow keys move 10 pt (Mac: canvas focused), reset.
+  The canvas never sits in a scroll view; only the controls scroll.
 * Input: drag + pinch + rotate together (touch, trackpad, mouse drag);
   buttons below the canvas (owner rule) with ⌘−, ⌘+, ⌘0; VoiceOver:
   adjustable = zoom, actions rotate left/right/reset, value in words.
