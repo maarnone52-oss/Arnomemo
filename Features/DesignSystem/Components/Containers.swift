@@ -26,10 +26,17 @@ struct SectionLabel: View {
 /// Error message shown under the field it refers to.
 struct InlineError: View {
     let text: LocalizedStringKey
-    init(_ text: LocalizedStringKey) { self.text = text }
+    /// When the same problem happened several times, shown as "(3)".
+    let count: Int
+    init(_ text: LocalizedStringKey, count: Int = 1) {
+        self.text = text
+        self.count = count
+    }
 
     var body: some View {
-        Label { Text(text) } icon: { Image(systemName: "exclamationmark.circle") }
+        Label {
+            if count > 1 { Text(text) + Text(verbatim: " (\(count))") } else { Text(text) }
+        } icon: { Image(systemName: "exclamationmark.circle") }
             .font(ArnoFont.label)
             .foregroundStyle(ArnoColor.danger.color)
             .frame(maxWidth: .infinity, alignment: .leading)

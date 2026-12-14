@@ -71,6 +71,8 @@ public enum PhotoLibraryError: Error, Equatable, Sendable, CaseIterable, CodedEr
     case storageUnavailable
     case corrupted
     case duplicate
+    /// Not enough free space on the device to save the photo safely.
+    case notEnoughSpace
 
     public var code: ErrorCode {
         switch self {
@@ -78,6 +80,7 @@ public enum PhotoLibraryError: Error, Equatable, Sendable, CaseIterable, CodedEr
         case .storageUnavailable: return ErrorCode(domain: "PHL", number: 2)
         case .corrupted: return ErrorCode(domain: "PHL", number: 3)
         case .duplicate: return ErrorCode(domain: "PHL", number: 4)
+        case .notEnoughSpace: return ErrorCode(domain: "PHL", number: 5)
         }
     }
 }

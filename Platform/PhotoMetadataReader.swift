@@ -37,6 +37,18 @@ enum PhotoMetadataReader {
         return CGImageSourceCreateThumbnailAtIndex(source, CGImageSourceGetPrimaryImageIndex(source), options as CFDictionary)
     }
 
+    /// Like `thumbnail(from:maxPixelSize:)`, but reads only what it needs from
+    /// the file.
+    static func thumbnail(at url: URL, maxPixelSize: Int) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, CGImageSourceGetPrimaryImageIndex(source), options as CFDictionary)
+    }
+
     /// JPEG bytes for a small preview image (stored next to the photo).
     static func jpegData(_ image: CGImage) -> Data? {
         let output = NSMutableData()

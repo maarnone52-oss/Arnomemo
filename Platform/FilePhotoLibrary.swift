@@ -8,22 +8,54 @@ protocol PhotoThumbnailStore: Sendable {
     func storeThumbnail(_ data: Data, for id: PhotoID) async
 }
 
+/// Gives direct file access, so large images can be decoded from the file
+/// instead of being read whole into memory.
+protocol PhotoFileLocating: Sendable {
+    func fileURL(for id: PhotoID) async -> URL?
+}
+
 /// Photos saved as files in the app's private container:
 /// `Application Support/Photos/<id>.<ext>`, `<id>.thumb.jpg` and `index.json`.
 /// The folder is excluded from iCloud/Time Machine backup and never synced.
 /// Use one instance per folder (the index is cached).
-actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore {
+actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore, PhotoFileLocating {
     static var defaultFolder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
         return base.appendingPathComponent("Photos", isDirectory: true)
     }
 
+    /// Space kept free for the rest of the device when saving a photo.
+    static let reservedSpace: Int64 = 100 * 1024 * 1024
+
     private let folder: URL
+    private let freeSpace: @Sendable () -> Int64?
     private var cachedIndex: [StoredPhoto]?
 
-    init(folder: URL) {
+    /// - Parameter freeSpace: bytes available for the app (injectable for
+    ///   tests); `nil` means unknown, and saving is attempted.
+    init(folder: URL, freeSpace: (@Sendable () -> Int64?)? = nil) {
         self.folder = folder
+        self.freeSpace = freeSpace ?? { FilePhotoLibrary.availableCapacity(at: folder) }
+    }
+
+    /// Free space for "important" data (iOS counts purgeable space).
+    nonisolated static func availableCapacity(at folder: URL) -> Int64? {
+        let probe = FileManager.default.fileExists(atPath: folder.path) ? folder : folder.deletingLastPathComponent()
+        #if os(iOS)
+        let values = try? probe.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage
+        #else
+        let values = try? probe.resourceValues(forKeys: [.volumeAvailableCapacityKey])
+        return values?.volumeAvailableCapacity.map(Int64.init)
+        #endif
+    }
+
+    // MARK: PhotoFileLocating
+
+    func fileURL(for id: PhotoID) async -> URL? {
+        guard let photo = try? loadIndex().first(where: { $0.id == id }) else { return nil }
+        return fileURL(for: photo)
     }
 
     private var indexURL: URL { folder.appendingPathComponent("index.json") }
@@ -51,6 +83,7 @@ actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore {
     func add(_ photo: NewPhoto) async throws(PhotoLibraryError) -> StoredPhoto {
         var index = try loadIndex()
         if index.contains(where: { $0.contentHash == photo.contentHash }) { throw .duplicate }
+        if let free = freeSpace(), free < Int64(photo.data.count) + Self.reservedSpace { throw .notEnoughSpace }
         let stored = StoredPhoto(id: PhotoID(), format: photo.format, pixelWidth: photo.pixelWidth,
                                  pixelHeight: photo.pixelHeight, byteCount: photo.data.count,
                                  addedAt: Date(), contentHash: photo.contentHash)
@@ -112,9 +145,22 @@ actor FilePhotoLibrary: PhotoLibrary, PhotoThumbnailStore {
         do {
             let index = try JSONDecoder().decode([StoredPhoto].self, from: Data(contentsOf: indexURL))
             cachedIndex = index
+            removeOrphans(keeping: index)
             return index
         } catch {
             return try rebuildIndex()
+        }
+    }
+
+    /// Deletes photo and thumbnail files the index does not know (left by a
+    /// crash between writing a photo and updating the index).
+    private func removeOrphans(keeping index: [StoredPhoto]) {
+        let known = Set(index.map { $0.id.rawValue.uuidString })
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        for name in files {
+            let stem = name.components(separatedBy: ".").first ?? ""
+            guard UUID(uuidString: stem) != nil, !known.contains(stem) else { continue }
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }
     }
 

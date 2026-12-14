@@ -14,6 +14,13 @@ extension PhotoImportModel {
     /// The photo for the detail screen: upright, at most 2048 px, made off
     /// the main thread. `nil` if the photo is not in the library.
     func largeImage(for id: PhotoID) async -> CGImage? {
+        // Prefer decoding straight from the file (no full read into memory).
+        if let url = await fileURL(for: id) {
+            guard !Task.isCancelled else { return nil }
+            return await Task.detached(priority: .userInitiated) {
+                LargeImageBox(PhotoMetadataReader.thumbnail(at: url, maxPixelSize: 2048))
+            }.value.image
+        }
         guard let data = try? await libraryData(for: id), !Task.isCancelled else { return nil }
         return await Task.detached(priority: .userInitiated) {
             LargeImageBox(PhotoMetadataReader.thumbnail(from: data, maxPixelSize: 2048))
@@ -104,8 +111,8 @@ struct PhotoDetailView: View {
                         .buttonStyle(DestructiveButtonStyle())
                         .disabled(model.isBusy)
 
-                    ForEach(model.rejections) { rejection in
-                        InlineError(rejection.message)
+                    ForEach(model.rejectionGroups) { group in
+                        InlineError(group.message, count: group.count)
                     }
                 }
                 .frame(maxWidth: ArnoLayout.readableWidth)

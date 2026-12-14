@@ -54,8 +54,8 @@ struct CharactersContent: View {
                     .frame(maxWidth: .infinity)
             }
 
-            ForEach(model.rejections) { rejection in
-                InlineError(rejection.message)
+            ForEach(model.rejectionGroups) { group in
+                InlineError(group.message, count: group.count)
             }
         }
         .navigationDestination(item: $openedPhoto) { id in

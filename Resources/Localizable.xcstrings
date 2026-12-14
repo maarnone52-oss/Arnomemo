@@ -718,6 +718,16 @@
         }
       }
     },
+    "There is not enough free space on this device.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c'è abbastanza spazio libero su questo dispositivo."
+          }
+        }
+      }
+    },
     "This file could not be read as a photo.": {
       "localizations": {
         "it": {

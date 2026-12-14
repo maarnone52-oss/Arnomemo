@@ -42,6 +42,14 @@ struct PhotoRejection: Identifiable {
     }
 }
 
+/// Identical rejections shown once with a count.
+struct PhotoRejectionGroup: Identifiable {
+    var id: String { code }
+    let code: String
+    let message: LocalizedStringKey
+    var count: Int
+}
+
 /// Adds, lists and removes the user's photos. Reading, checking, GPS removal
 /// and thumbnails run off the main thread; saving goes through the injected
 /// `PhotoLibrary`. Owned by the App (above the shell) and passed through the
@@ -166,6 +174,24 @@ final class PhotoImportModel {
         }
     }
 
+    /// Direct file location, when the library offers it.
+    func fileURL(for id: PhotoID) async -> URL? {
+        await (library as? any PhotoFileLocating)?.fileURL(for: id)
+    }
+
+    /// Identical problems from the last action, counted, in first-seen order.
+    var rejectionGroups: [PhotoRejectionGroup] {
+        var groups: [PhotoRejectionGroup] = []
+        for rejection in rejections {
+            if let index = groups.firstIndex(where: { $0.code == rejection.code }) {
+                groups[index].count += 1
+            } else {
+                groups.append(PhotoRejectionGroup(code: rejection.code, message: rejection.message, count: 1))
+            }
+        }
+        return groups
+    }
+
     /// The saved bytes of a photo (for the detail screen).
     func libraryData(for id: PhotoID) async throws(PhotoLibraryError) -> Data {
         try await library.data(for: id)
@@ -238,6 +264,7 @@ extension PhotoLibraryError {
         case .storageUnavailable: return LocalizedStringKey("The photo could not be saved on this device.")
         case .corrupted: return LocalizedStringKey("The saved photos could not be read.")
         case .notFound: return LocalizedStringKey("This photo is no longer available.")
+        case .notEnoughSpace: return LocalizedStringKey("There is not enough free space on this device.")
         }
     }
 }
