@@ -3,9 +3,14 @@ import Foundation
 import Observation
 import ArnomemoCharacters
 
-/// State of the character editor's photo placement. Gestures report values
-/// cumulative from their start, so each update starts again from the
-/// placement the gesture began with.
+/// State of the character editor's photo placement.
+///
+/// Gestures report values cumulative from their start, so each update
+/// starts again from the placement the gesture began with. A gesture is
+/// identified by an ID that the view renews for every new gesture, so a
+/// gesture cancelled by the system (no end) cannot leave stale state. When
+/// fingers are added or lifted mid-gesture, the current placement becomes
+/// the new starting point, so nothing jumps.
 @Observable
 @MainActor
 final class TextureEditorModel {
@@ -15,12 +20,17 @@ final class TextureEditorModel {
 
     private var canvas: EditorCanvas?
     private var pending: PhotoPlacement
+    private var gestureID: UUID?
     private var gestureBase: EditorCanvas?
+    private var translationOrigin: CGSize = .zero
+    private var gestureHadPinch = false
 
     init(placement: PhotoPlacement = .identity) { pending = placement }
 
     var placement: PhotoPlacement { canvas?.placement ?? pending }
-    /// Points per photo pixel, for drawing (1 before the layout is known).
+    /// True once the photo and frame sizes are known (draw the photo only then).
+    var isConfigured: Bool { canvas != nil }
+    /// Points per photo pixel, for drawing.
     var displayScale: Double { canvas?.displayScale ?? 1 }
     var offsetInPoints: CGPoint {
         let o = canvas?.offsetInPoints ?? .zero
@@ -28,38 +38,51 @@ final class TextureEditorModel {
     }
 
     /// Called with the decoded photo size and the frame size on screen; the
-    /// placement is kept (it does not depend on the frame size).
+    /// placement is kept (it does not depend on the frame size), also for a
+    /// gesture in progress.
     func configure(photoSize: CGSize, frameSize: CGSize) {
-        guard let next = try? EditorCanvas(
-            photoSize: EditorSize(width: photoSize.width, height: photoSize.height),
-            frameSize: EditorSize(width: frameSize.width, height: frameSize.height),
-            placement: placement) else { return }
+        let photo = EditorSize(width: photoSize.width, height: photoSize.height)
+        let frame = EditorSize(width: frameSize.width, height: frameSize.height)
+        guard let next = try? EditorCanvas(photoSize: photo, frameSize: frame, placement: placement) else { return }
         if next != canvas { canvas = next }
-        gestureBase = nil
+        if let base = gestureBase {
+            gestureBase = try? EditorCanvas(photoSize: photo, frameSize: frame, placement: base.placement)
+        }
     }
 
-    func beginGesture() { gestureBase = canvas }
-
-    /// `anchor`: where the gesture started, relative to the frame centre.
-    func updateGesture(translation: CGSize, magnification: Double, rotation: Double, anchor: CGPoint) {
-        if gestureBase == nil { gestureBase = canvas }
+    /// One update of a combined move/pinch/rotate gesture.
+    /// - Parameters:
+    ///   - id: the same for every update of one gesture.
+    ///   - magnification, rotation: `nil` while fewer than two fingers touch.
+    ///   - anchor: where the pinch (or drag) started, relative to the frame centre.
+    func updateGesture(id: UUID, translation: CGSize, magnification: Double?, rotation: Double?, anchor: CGPoint) {
+        let pinching = magnification != nil || rotation != nil
+        if id != gestureID {
+            gestureID = id
+            gestureBase = canvas
+            translationOrigin = .zero
+            gestureHadPinch = pinching
+        } else if pinching != gestureHadPinch {
+            // A finger was added or lifted: continue from where we are.
+            gestureBase = canvas
+            translationOrigin = translation
+            gestureHadPinch = pinching
+            if !pinching { return }
+        }
         guard var next = gestureBase else { return }
-        let move = EditorPoint(x: translation.width, y: translation.height)
+        let move = EditorPoint(x: translation.width - translationOrigin.width,
+                               y: translation.height - translationOrigin.height)
         let pivot = EditorPoint(x: anchor.x + move.x, y: anchor.y + move.y)
         next.pan(by: move)
-        next.zoom(by: magnification, around: pivot)
-        next.rotate(by: rotation, around: pivot)
+        if let magnification { next.zoom(by: magnification, around: pivot) }
+        if let rotation { next.rotate(by: rotation, around: pivot) }
         canvas = next
     }
 
-    func endGesture() { gestureBase = nil }
-
-    // RED skeleton for review fixes
-    var isConfigured: Bool { false }
-    func updateGesture(id: UUID, translation: CGSize, magnification: Double?, rotation: Double?, anchor: CGPoint) {
-        updateGesture(translation: translation, magnification: magnification ?? 1, rotation: rotation ?? 0, anchor: anchor)
+    func endGesture() {
+        gestureID = nil
+        gestureBase = nil
     }
-    func rotationText(locale: Locale) -> String { rotationText }
 
     func zoomIn() { edit { $0.zoom(by: Self.zoomStep, around: .zero) } }
     func zoomOut() { edit { $0.zoom(by: 1 / Self.zoomStep, around: .zero) } }
@@ -77,7 +100,7 @@ final class TextureEditorModel {
         guard var next = canvas else { return }
         change(&next)
         canvas = next
-        gestureBase = nil
+        endGesture()
     }
 
     var zoomPercent: Int { Int((placement.zoom * 100).rounded()) }
@@ -87,5 +110,7 @@ final class TextureEditorModel {
         placement.zoom.formatted(.percent.precision(.fractionLength(0)).locale(locale))
     }
 
-    var rotationText: String { "\(rotationDegrees)°" }
+    func rotationText(locale: Locale) -> String {
+        rotationDegrees.formatted(.number.locale(locale)) + "°"
+    }
 }

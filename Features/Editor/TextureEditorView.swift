@@ -14,7 +14,9 @@ struct TextureEditorView: View {
     @State private var editor: TextureEditorModel
     @State private var image: CGImage?
     @State private var loading = true
-    @State private var gestureActive = false
+    /// Renewed for every gesture; resets by itself if the system cancels it.
+    @GestureState private var gestureID: UUID?
+    @FocusState private var canvasFocused: Bool
 
     init(photo: ImportedPhoto, placement: PhotoPlacement = .identity) {
         self.photo = photo
@@ -24,24 +26,32 @@ struct TextureEditorView: View {
     var body: some View {
         ZStack {
             ArnoColor.background.color.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
-                    canvas
+            // The canvas stays still (never inside a scroll view, so its
+            // gestures never fight scrolling); only the controls scroll.
+            VStack(spacing: ArnoSpacing.l) {
+                canvas
+                    .frame(maxWidth: ArnoLayout.readableWidth)
+                    .padding([.horizontal, .top], ArnoSpacing.xl)
+                    .layoutPriority(1)
+                ScrollView {
                     // Controls below the canvas they change (owner rule).
-                    controls
-                    VStack(alignment: .leading, spacing: ArnoSpacing.s) {
-                        Text(hint)
-                        Text("Nothing is saved yet: saving comes in M03-P03.")
+                    VStack(alignment: .leading, spacing: ArnoSpacing.xl) {
+                        controls
+                        VStack(alignment: .leading, spacing: ArnoSpacing.s) {
+                            Text(hint)
+                            Text("Nothing is saved yet: saving comes in a later step.")
+                        }
+                        .font(ArnoFont.caption)
+                        .foregroundStyle(ArnoColor.textSecondary.color)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    .font(ArnoFont.caption)
-                    .foregroundStyle(ArnoColor.textSecondary.color)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: ArnoLayout.readableWidth, alignment: .leading)
+                    .padding([.horizontal, .bottom], ArnoSpacing.xl)
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: ArnoLayout.readableWidth)
-                .padding(ArnoSpacing.xl)
-                .frame(maxWidth: .infinity)
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(minHeight: 140)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .navigationTitle(Text("Character editor"))
         .task(id: photo.id) {
@@ -67,7 +77,7 @@ struct TextureEditorView: View {
             let side = max(min(size.width, size.height) - 2 * ArnoSpacing.xl, 1)
             ZStack {
                 ArnoColor.sidebar.color
-                if let image {
+                if let image, editor.isConfigured {
                     let scale = editor.displayScale
                     Image(decorative: image, scale: 1)
                         .resizable()
@@ -75,7 +85,7 @@ struct TextureEditorView: View {
                         .rotationEffect(.radians(editor.placement.rotation))
                         .offset(x: editor.offsetInPoints.x, y: editor.offsetInPoints.y)
                         .accessibilityHidden(true)
-                } else if loading {
+                } else if loading || image != nil {
                     ProgressView { Text("Loading photo…") }.tint(ArnoColor.accent.color)
                 }
                 FrameMask(side: side).allowsHitTesting(false)
@@ -88,8 +98,12 @@ struct TextureEditorView: View {
             .onChange(of: image.map { CGSize(width: $0.width, height: $0.height) }) { _, _ in configure(side: side) }
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(minHeight: 220)
+        .frame(minHeight: 200)
+        #if os(macOS)
         .focusable()
+        .focused($canvasFocused)
+        .onAppear { canvasFocused = true }
+        #endif
         .onKeyPress(.leftArrow) { editor.nudge(dx: -1, dy: 0); return .handled }
         .onKeyPress(.rightArrow) { editor.nudge(dx: 1, dy: 0); return .handled }
         .onKeyPress(.upArrow) { editor.nudge(dx: 0, dy: -1); return .handled }
@@ -119,37 +133,38 @@ struct TextureEditorView: View {
     private func placementGesture(canvasSize: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .simultaneously(with: MagnifyGesture().simultaneously(with: RotateGesture()))
-            .onChanged { value in
-                if !gestureActive {
-                    gestureActive = true
-                    editor.beginGesture()
-                }
-                let magnify = value.second?.first
-                let rotate = value.second?.second
-                let anchor: CGPoint
-                if let unit = magnify?.startAnchor ?? rotate?.startAnchor {
-                    anchor = CGPoint(x: (unit.x - 0.5) * canvasSize.width, y: (unit.y - 0.5) * canvasSize.height)
-                } else if let start = value.first?.startLocation {
-                    anchor = CGPoint(x: start.x - canvasSize.width / 2, y: start.y - canvasSize.height / 2)
-                } else {
-                    anchor = .zero
-                }
-                editor.updateGesture(translation: value.first?.translation ?? .zero,
-                                     magnification: Double(magnify?.magnification ?? 1),
-                                     rotation: Double(rotate?.rotation.radians ?? 0),
-                                     anchor: anchor)
+            .updating($gestureID) { value, state, _ in
+                if state == nil { state = UUID() }
+                guard let id = state else { return }
+                MainActor.assumeIsolated { apply(value, id: id, canvasSize: canvasSize) }
             }
-            .onEnded { _ in
-                gestureActive = false
-                editor.endGesture()
-            }
+            .onEnded { _ in editor.endGesture() }
+    }
+
+    private func apply(_ value: SimultaneousGesture<DragGesture, SimultaneousGesture<MagnifyGesture, RotateGesture>>.Value,
+                       id: UUID, canvasSize: CGSize) {
+        let magnify = value.second?.first
+        let rotate = value.second?.second
+        let anchor: CGPoint
+        if let unit = magnify?.startAnchor ?? rotate?.startAnchor {
+            anchor = CGPoint(x: (unit.x - 0.5) * canvasSize.width, y: (unit.y - 0.5) * canvasSize.height)
+        } else if let start = value.first?.startLocation {
+            anchor = CGPoint(x: start.x - canvasSize.width / 2, y: start.y - canvasSize.height / 2)
+        } else {
+            anchor = .zero
+        }
+        editor.updateGesture(id: id,
+                             translation: value.first?.translation ?? .zero,
+                             magnification: magnify.map { Double($0.magnification) },
+                             rotation: rotate.map { Double($0.rotation.radians) },
+                             anchor: anchor)
     }
 
     // MARK: Controls
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: ArnoSpacing.m) {
-            Text(verbatim: "\(editor.zoomText(locale: locale))  ·  \(editor.rotationText)")
+            Text(verbatim: "\(editor.zoomText(locale: locale))  ·  \(editor.rotationText(locale: locale))")
                 .font(ArnoFont.bodyEmphasis.monospacedDigit())
                 .foregroundStyle(ArnoColor.textPrimary.color)
                 .accessibilityHidden(true)
@@ -158,6 +173,14 @@ struct TextureEditorView: View {
                     .keyboardShortcut("-", modifiers: .command)
                 CircleIconButton(systemImage: "plus.magnifyingglass", accessibilityLabel: "Zoom in") { editor.zoomIn() }
                     .keyboardShortcut("+", modifiers: .command)
+                    // ⌘= too: on many keyboards "+" needs Shift.
+                    .background {
+                        Button("Zoom in") { editor.zoomIn() }
+                            .keyboardShortcut("=", modifiers: .command)
+                            .opacity(0)
+                            .frame(width: 0, height: 0)
+                            .accessibilityHidden(true)
+                    }
                 CircleIconButton(systemImage: "rotate.left", accessibilityLabel: "Rotate left") { editor.rotateLeft() }
                 CircleIconButton(systemImage: "rotate.right", accessibilityLabel: "Rotate right") { editor.rotateRight() }
                 Button("Reset") { editor.reset() }

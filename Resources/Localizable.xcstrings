@@ -492,12 +492,12 @@
         }
       }
     },
-    "Nothing is saved yet: saving comes in M03-P03.": {
+    "Nothing is saved yet: saving comes in a later step.": {
       "localizations": {
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per ora non si salva niente: il salvataggio arriva in M03-P03."
+            "value": "Per ora non si salva niente: il salvataggio arriverà in un passo successivo."
           }
         }
       }

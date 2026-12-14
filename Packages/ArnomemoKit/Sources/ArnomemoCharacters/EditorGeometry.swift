@@ -30,6 +30,7 @@ public struct EditorSize: Sendable, Equatable, Codable {
 /// Where the user put the photo in the frame. Independent of screen size:
 /// `zoom` 1 = the photo just covers the frame; `rotation` in radians,
 /// clockwise; `offset` = photo centre minus frame centre, in frame widths.
+/// The frame centre always shows a point of the photo.
 public struct PhotoPlacement: Sendable, Equatable, Codable {
     public var zoom: Double
     public var rotation: Double
@@ -123,12 +124,22 @@ public struct EditorCanvas: Sendable, Equatable {
         if newPlacement.rotation.isFinite {
             result.rotation = Self.snapped(Self.normalized(newPlacement.rotation))
         }
-        if newPlacement.offset.isFinite {
-            let limitX = 0.5, limitY = 0.5 * frameSize.height / frameSize.width
-            result.offset = EditorPoint(x: min(max(newPlacement.offset.x, -limitX), limitX),
-                                        y: min(max(newPlacement.offset.y, -limitY), limitY))
-        }
+        let wanted = newPlacement.offset.isFinite ? newPlacement.offset : placement.offset
+        result.offset = clampedOffset(wanted, zoom: result.zoom, rotation: result.rotation)
         placement = result
+    }
+
+    /// Keeps the frame centre on the photo: whatever the zoom or rotation,
+    /// any point of the photo (even a corner) can be centred, and the frame
+    /// centre never shows empty space. Unchanged when already valid.
+    private func clampedOffset(_ offset: EditorPoint, zoom: Double, rotation: Double) -> EditorPoint {
+        let scale = fillScale * zoom
+        // Frame centre, seen from the photo centre, in photo pixels.
+        let seen = (offset * (-frameSize.width)).rotated(by: -rotation) * (1 / scale)
+        let halfW = photoSize.width / 2, halfH = photoSize.height / 2
+        guard abs(seen.x) > halfW || abs(seen.y) > halfH else { return offset }
+        let clamped = EditorPoint(x: min(max(seen.x, -halfW), halfW), y: min(max(seen.y, -halfH), halfH))
+        return (clamped * scale).rotated(by: rotation) * (-1 / frameSize.width)
     }
 
     public mutating func reset() { placement = .identity }
