@@ -185,12 +185,17 @@ struct TextureExtractionReviewTests {
 
     @Test("A photo stored rotated (EXIF 6) is cut upright, as the editor shows it")
     func exifRotated() throws {
-        let image = makeQuadrantImage()
+        // Same recipe as the photo-import tests: PNG → decoded → JPEG tagged 6.
+        let png = try #require(TextureExtractor.pngData(makeQuadrantImage()))
+        let decoded = try #require(CGImageSourceCreateWithData(png as CFData, nil)
+            .flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) })
         let data = NSMutableData()
         let destination = try #require(CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil))
-        CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6,
-                                                        kCGImageDestinationLossyCompressionQuality: 1.0] as CFDictionary)
+        CGImageDestinationAddImage(destination, decoded, [kCGImagePropertyOrientation: 6] as CFDictionary)
         #expect(CGImageDestinationFinalize(destination))
+        let written = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let props = CGImageSourceCopyPropertiesAtIndex(written, 0, nil) as? [CFString: Any] ?? [:]
+        try #require(props[kCGImagePropertyOrientation] as? Int == 6)
         let url = folder().appendingPathExtension("jpg")
         defer { try? FileManager.default.removeItem(at: url) }
         try (data as Data).write(to: url)
