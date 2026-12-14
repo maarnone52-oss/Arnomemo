@@ -5,6 +5,32 @@ not actually observed.
 
 ---
 
+## 2026-12-14 — M03-P03 Texture Extraction (Core Graphics) — in progress
+
+**Branch:** `milestone/03-texture-editor` (work on `tdd/m00-p03`)
+**Status:** ⏸ PARTIAL — blocked by GitHub macOS runner availability
+
+### Done (observed)
+* Plan: `Documentation/Plans/2026-12-14-M03-P03-texture-extraction.md`.
+* RED run 49327584633 (attempt 2): 8 app tests failed, package tests
+  stopped (feature missing).
+* GREEN run 49334095900: Linux package 109/109; macOS package 109/109;
+  app 101 tests with **1 failure** — the PNG metadata check: ImageIO
+  reports a derived Exif block for PNGs; the test is now precise (no GPS,
+  TIFF or IPTC; Exif may hold only pixel size / colour space).
+* Review (independent subagent): Core Graphics chain correct; to fix —
+  decode cap for huge photos at high zoom, damaged list must not block
+  saving, orphan textures, problems visible in Characters, delete
+  confirmation, double-tap save, VoiceOver dates.
+
+### Waiting
+* Review RED commit `2b2c565` pushed; its Apple job (run 49337436058) was
+  cancelled three times by GitHub before starting (no macOS 15 runner
+  within 15 minutes). The review fixes are implemented and committed
+  **locally only**, to be pushed after the RED is observed.
+
+---
+
 ## 2026-12-14 — M03-P02 Mask Shapes & Manual Alignment Guides
 
 **Branch:** `milestone/03-texture-editor`

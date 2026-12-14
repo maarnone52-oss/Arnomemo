@@ -325,6 +325,16 @@
         }
       }
     },
+    "Delete this cut-out?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare questo ritaglio?"
+          }
+        }
+      }
+    },
     "Delete this photo?": {
       "localizations": {
         "it": {
@@ -443,6 +453,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verrà tolta da questo dispositivo."
+          }
+        }
+      }
+    },
+    "It will be removed from this device. The photo stays.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrà eliminato da questo dispositivo. La foto resta."
           }
         }
       }
@@ -930,6 +950,16 @@
       },
       "extractionState": "manual"
     },
+    "The cut-out could not be deleted.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile eliminare il ritaglio."
+          }
+        }
+      }
+    },
     "The cut-out could not be saved on this device.": {
       "localizations": {
         "it": {
@@ -956,6 +986,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non è stato possibile salvare la foto su questo dispositivo."
+          }
+        }
+      }
+    },
+    "The saved cut-outs could not be read.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile leggere i ritagli salvati."
           }
         }
       }

@@ -12,6 +12,7 @@ struct TextureEditorView: View {
     @Environment(PhotoImportModel.self) private var library
     @Environment(CutoutLibraryModel.self) private var cutouts
     @State private var lastSaved: SavedCutout?
+    @State private var saving = false
     @Environment(\.locale) private var locale
     @State private var editor: TextureEditorModel
     @State private var image: CGImage?
@@ -62,6 +63,9 @@ struct TextureEditorView: View {
             image = await library.largeImage(for: photo.id)
             loading = false
         }
+        // "Cut-out saved." describes the photo as it was: hide it after a change.
+        .onChange(of: editor.placement) { _, _ in lastSaved = nil }
+        .onChange(of: editor.mask) { _, _ in lastSaved = nil }
         #if DEBUG
         .onChange(of: editor.isConfigured) { _, configured in
             // CI screenshots: save one cut-out automatically.
@@ -76,7 +80,7 @@ struct TextureEditorView: View {
         VStack(alignment: .leading, spacing: ArnoSpacing.m) {
             Button("Save cut-out") { Task { await save() } }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(cutouts.isBusy || !editor.isConfigured)
+                .disabled(saving || cutouts.isBusy || !editor.isConfigured)
             if cutouts.isBusy {
                 ProgressView { Text("Cutting out…") }
                     .tint(ArnoColor.accent.color)
@@ -98,9 +102,14 @@ struct TextureEditorView: View {
     }
 
     private func save() async {
+        guard !saving else { return }       // set before any await: no double save
+        saving = true
+        defer { saving = false }
         guard let url = await library.fileURL(for: photo.id) else { return }
-        lastSaved = await cutouts.save(photoID: photo.id.rawValue, fileURL: url,
-                                       placement: editor.placement, mask: editor.mask)
+        if let saved = await cutouts.save(photoID: photo.id.rawValue, fileURL: url,
+                                          placement: editor.placement, mask: editor.mask) {
+            lastSaved = saved
+        }
     }
 
     private var hint: LocalizedStringKey {

@@ -70,15 +70,54 @@ actor FileCutoutStore: CutoutStore {
         if let cachedIndex { return cachedIndex }
         try prepareFolder()
         guard FileManager.default.fileExists(atPath: indexURL.path) else {
+            // No list: any textures found cannot be described any more; keep
+            // them aside (never delete what the user may want back).
+            recoverTextures()
             cachedIndex = []
             return []
         }
         do {
             let index = try JSONDecoder().decode([StoredCutout].self, from: Data(contentsOf: indexURL))
             cachedIndex = index
+            removeOrphans(keeping: index)
             return index
         } catch {
-            throw .storageUnavailable
+            // Damaged list: set it aside, keep the textures aside, start again,
+            // so saving keeps working.
+            let aside = folder.appendingPathComponent("index-damaged-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.moveItem(at: indexURL, to: aside)
+            recoverTextures()
+            try saveIndex([])
+            return []
+        }
+    }
+
+    private func textureFiles() -> [String] {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.filter { name in
+            let parts = name.components(separatedBy: ".")
+            return parts.count == 2 && parts[1] == "png" && UUID(uuidString: parts[0]) != nil
+        }
+    }
+
+    /// Moves every texture into `Recovered/`.
+    private func recoverTextures() {
+        let files = textureFiles()
+        guard !files.isEmpty else { return }
+        let recovered = folder.appendingPathComponent("Recovered", isDirectory: true)
+        try? FileManager.default.createDirectory(at: recovered, withIntermediateDirectories: true)
+        for name in files {
+            try? FileManager.default.moveItem(at: folder.appendingPathComponent(name),
+                                              to: recovered.appendingPathComponent(name))
+        }
+    }
+
+    /// Deletes textures the list does not know (left by a crash between
+    /// writing the texture and updating the list).
+    private func removeOrphans(keeping index: [StoredCutout]) {
+        let known = Set(index.map { $0.id.uuidString.uppercased() })
+        for name in textureFiles() where !known.contains((name.components(separatedBy: ".").first ?? "").uppercased()) {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
         }
     }
 

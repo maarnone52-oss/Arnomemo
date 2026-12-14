@@ -9,6 +9,7 @@ import ArnomemoPhotos
 struct CharactersContent: View {
     @Environment(PhotoImportModel.self) private var model
     @Environment(CutoutLibraryModel.self) private var cutouts
+    @State private var pendingCutoutDeletion: UUID?
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showsFileImporter = false
     @State private var openedPhoto: PhotoID?
@@ -25,18 +26,20 @@ struct CharactersContent: View {
                         ForEach(cutouts.cutouts) { cutout in
                             CutoutTile(cutout: cutout)
                                 .contextMenu {
-                                    Button("Delete cut-out", role: .destructive) {
-                                        Task { await cutouts.delete(cutout.id) }
-                                    }
-                                    .disabled(cutouts.isBusy)
+                                    Button("Delete cut-out", role: .destructive) { pendingCutoutDeletion = cutout.id }
+                                        .disabled(cutouts.isBusy)
                                 }
                                 .accessibilityAction(named: Text("Delete cut-out")) {
-                                    Task { await cutouts.delete(cutout.id) }
+                                    if !cutouts.isBusy { pendingCutoutDeletion = cutout.id }
                                 }
                         }
                     }
                 }
                 .scrollIndicators(.hidden)
+            }
+            // Problems with cut-outs appear under them.
+            if let problem = cutouts.problem {
+                InlineError(problem)
             }
             if model.photos.isEmpty {
                 EmptyState(
@@ -90,6 +93,18 @@ struct CharactersContent: View {
         }
         .onChange(of: model.photos.map(\.id)) { _, ids in
             if let opened = openedPhoto, !ids.contains(opened) { openedPhoto = nil }
+        }
+        .confirmationDialog("Delete this cut-out?", isPresented: Binding(
+            get: { pendingCutoutDeletion != nil },
+            set: { if !$0 { pendingCutoutDeletion = nil } }
+        ), titleVisibility: .visible) {
+            Button("Delete cut-out", role: .destructive) {
+                if let id = pendingCutoutDeletion { Task { await cutouts.delete(id) } }
+                pendingCutoutDeletion = nil
+            }
+            Button("Cancel", role: .cancel) { pendingCutoutDeletion = nil }
+        } message: {
+            Text("It will be removed from this device. The photo stays.")
         }
         .deletePhotoConfirmation(isPresented: Binding(
             get: { pendingDeletion != nil },

@@ -43,6 +43,7 @@ struct CutoutTile: View {
         .clipShape(RoundedRectangle(cornerRadius: ArnoRadius.row))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Cut-out"))
-        .accessibilityValue(Text(cutout.recipe.mask.title))
+        .accessibilityValue(Text(cutout.recipe.mask.title)
+            + Text(verbatim: ", " + cutout.recipe.createdAt.formatted(date: .abbreviated, time: .shortened)))
     }
 }

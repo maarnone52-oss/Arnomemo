@@ -6,7 +6,9 @@ import ArnomemoCharacters
 
 /// Cuts a texture out of a photo with Core Graphics, exactly as the editor
 /// shows it: the photo drawn through the cut-out plan, clipped by the mask
-/// (soft edges), transparent outside. Output is sRGB with alpha.
+/// (soft edges), transparent outside (also where the photo does not reach
+/// at zoom < 1). Output is sRGB with alpha: very saturated Display P3
+/// colours are slightly clipped (accepted).
 enum TextureExtractor {
     /// Renders `source` (upright) through `plan`. `plan` must have been made
     /// with `source`'s pixel size.
@@ -56,10 +58,8 @@ enum TextureExtractor {
         guard let size = uprightSize(of: fileURL),
               let full = try? CutoutPlan(photoSize: size, placement: placement, mask: mask, textureSide: textureSide)
         else { return nil }
-        let longest = max(size.width, size.height)
-        // A little more than one photo pixel per output pixel keeps detail.
-        let wanted = (longest * min(1, full.outputPixelsPerPhotoPixel * 1.25)).rounded(.up)
-        let decodeSide = Int(min(longest, max(256, wanted)))
+        let decodeSide = decodeSide(longest: max(size.width, size.height),
+                                    outputPixelsPerPhotoPixel: full.outputPixelsPerPhotoPixel)
         guard let source = PhotoMetadataReader.thumbnail(at: fileURL, maxPixelSize: decodeSide),
               let plan = try? CutoutPlan(photoSize: EditorSize(width: Double(source.width), height: Double(source.height)),
                                          placement: placement, mask: mask, textureSide: textureSide)
@@ -67,8 +67,16 @@ enum TextureExtractor {
         return render(source: source, plan: plan)
     }
 
-    // RED skeleton
-    static func decodeSide(longest: Double, outputPixelsPerPhotoPixel: Double) -> Int { 0 }
+    /// Largest side ever decoded for a cut-out (≈ 64 MB of pixels), even for
+    /// huge photos at high zoom; the output is only 512 px anyway.
+    static let maximumDecodeSide = 4096
+
+    /// Side to decode: a little more than one photo pixel per output pixel,
+    /// at least 256 px, never more than the file or `maximumDecodeSide`.
+    static func decodeSide(longest: Double, outputPixelsPerPhotoPixel: Double) -> Int {
+        let wanted = (longest * min(1, outputPixelsPerPhotoPixel * 1.25)).rounded(.up)
+        return Int(min(longest, Double(maximumDecodeSide), max(256, wanted)))
+    }
 
     private static func uprightSize(of url: URL) -> EditorSize? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),

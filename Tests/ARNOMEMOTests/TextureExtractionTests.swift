@@ -179,7 +179,8 @@ struct TextureExtractionReviewTests {
     func decodeCap() {
         #expect(TextureExtractor.decodeSide(longest: 8064, outputPixelsPerPhotoPixel: 0.85) == 4096)
         #expect(TextureExtractor.decodeSide(longest: 4000, outputPixelsPerPhotoPixel: 0.064) == 320)
-        #expect(TextureExtractor.decodeSide(longest: 300, outputPixelsPerPhotoPixel: 0.01) == 300)
+        #expect(TextureExtractor.decodeSide(longest: 4000, outputPixelsPerPhotoPixel: 0.01) == 256)
+        #expect(TextureExtractor.decodeSide(longest: 200, outputPixelsPerPhotoPixel: 0.01) == 200)
     }
 
     @Test("A photo stored rotated (EXIF 6) is cut upright, as the editor shows it")

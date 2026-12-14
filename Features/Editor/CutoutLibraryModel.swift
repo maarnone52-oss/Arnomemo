@@ -31,7 +31,10 @@ final class CutoutLibraryModel {
         self.logger = logger
     }
 
+    private enum Action { case load, save, delete }
+
     func load() async {
+        problem = nil
         do throws(CutoutStoreError) {
             let stored = try await store.all()
             var loaded: [SavedCutout] = []
@@ -42,7 +45,7 @@ final class CutoutLibraryModel {
             }
             cutouts = loaded
         } catch {
-            report(error)
+            report(error, during: .load)
         }
     }
 
@@ -75,7 +78,7 @@ final class CutoutLibraryModel {
                                 metadata: ["mask": .public(mask.rawValue)]))
             return saved
         } catch {
-            report(error)
+            report(error, during: .save)
             return nil
         }
     }
@@ -83,21 +86,24 @@ final class CutoutLibraryModel {
     func delete(_ id: UUID) async -> Bool {
         guard !isBusy else { return false }
         isBusy = true
+        problem = nil
         defer { isBusy = false }
         do throws(CutoutStoreError) {
             try await store.delete(id)
             cutouts.removeAll { $0.id == id }
             return true
         } catch {
-            report(error)
+            report(error, during: .delete)
             return false
         }
     }
 
-    private func report(_ error: CutoutStoreError) {
-        switch error {
-        case .storageUnavailable: problem = "The cut-out could not be saved on this device."
-        case .notFound: problem = "This cut-out is no longer available."
+    private func report(_ error: CutoutStoreError, during action: Action) {
+        switch (error, action) {
+        case (.notFound, _): problem = "This cut-out is no longer available."
+        case (.storageUnavailable, .load): problem = "The saved cut-outs could not be read."
+        case (.storageUnavailable, .save): problem = "The cut-out could not be saved on this device."
+        case (.storageUnavailable, .delete): problem = "The cut-out could not be deleted."
         }
         logger.log(LogEvent(level: .error, category: .characters, name: "cutout.store_failed",
                             metadata: ["code": .public(error.code.description)]))
