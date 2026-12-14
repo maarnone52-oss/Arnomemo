@@ -5,6 +5,44 @@ not actually observed.
 
 ---
 
+## 2026-12-14 — M02-P04 Import Edge Cases & Memory Limits (M02 complete)
+
+**Branch:** `milestone/02-photo-library`
+**Status:** ✅ PASS
+
+### Process (Superpowers)
+* Plan: `Documentation/Plans/2026-12-14-M02-P04-edge-cases.md`.
+* TDD: RED run 49245499648 (package `codes` + 4 app tests failed as
+  expected; "launch uses thumbnails" already passed and now pins that
+  behaviour); GREEN run 49248017909 (all green, with screenshots).
+* Review (independent subagent): requirements met, concurrency sound; one
+  important finding — a **missing** index returned an empty list, so after a
+  new photo the orphan sweep would have deleted older photos. Fixed with
+  tests (review RED run 49251920413: 3 tests failed as expected; GREEN run
+  49253826406): a missing index is rebuilt from the files before anything
+  else; macOS free space now counts purgeable space; a lost thumbnail is
+  remade from the file (no full read); the "(n)" count is translated and
+  spoken ("3 times" / "3 volte"); orphan names compared case-insensitively;
+  the launch test is deterministic (no random sizes).
+
+### What changed
+* `PHL-005 notEnoughSpace`: save refused when free space < photo + 100 MB.
+* Orphan files from an interrupted save are deleted on first index load.
+* Large image and missing thumbnails decoded from the file URL
+  (`PhotoFileLocating`); launch reads thumbnails only.
+* Identical problems shown once with a count.
+
+### Verification (observed)
+* GitHub Actions run 49253826406: Linux package 80/80; macOS package 80/80
+  + app **79/79**; iOS device BUILD SUCCEEDED; iOS Simulator app **80/80**.
+* Screenshots job (run 49248017909) succeeded.
+* Not verified: real device free-space behaviour, real crash mid-save.
+
+### M02 closed
+All four prompts ✅. M03 readiness notes are in ARCHITECTURE.md.
+
+---
+
 ## 2026-12-14 — M02-P03 Library Browser UI
 
 **Branch:** `milestone/02-photo-library`

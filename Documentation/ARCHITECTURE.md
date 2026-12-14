@@ -344,17 +344,25 @@ above the shell, because an iPad width change rebuilds the layout.
   100 MB left (iOS: "important usage" capacity, which counts purgeable
   space; macOS: available capacity). Otherwise `PHL-005` "There is not
   enough free space on this device." Unknown free space → save is tried.
+  Free space is the "important usage" capacity on iOS and macOS (it counts
+  space the system can free).
 * **Orphan clean-up:** on the first healthy index load, files named
   `<uuid>.*` that the index does not know (left by a crash between writing
   a photo and updating the index) are deleted. Other names are never
-  touched. A damaged index is rebuilt instead (files kept).
+  touched; names are compared case-insensitively. A damaged **or missing**
+  index is rebuilt from the photo files first, so a lost index can never
+  lead to photos being swept away.
 * **Memory:** launch reads saved thumbnails only (proven: 0 full reads for
   30 photos). The large image is decoded straight from the file
   (`PhotoFileLocating` → `CGImageSourceCreateWithURL`, ≤ 2048 px), never
-  read whole into memory. Import handles one photo at a time.
+  read whole into memory. A lost thumbnail is remade from the file the same
+  way. Import handles one photo at a time.
 * **Messages:** identical problems from one action are shown once with a
   count ("This photo is too small… (3)"), grouped by error code in
-  first-seen order.
+  first-seen order (each code has one fixed message). The count is
+  translated and VoiceOver says "3 times" / "3 volte".
+* Backlog: stop a batch after the first PHL-005; orphan clean-up is not
+  logged; the four SwiftUI previews share one temporary folder.
 
 ## M03 readiness (recorded in M02-P04)
 
