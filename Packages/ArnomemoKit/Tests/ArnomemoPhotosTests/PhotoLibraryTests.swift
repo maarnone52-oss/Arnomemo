@@ -5,10 +5,10 @@ import ArnomemoDiagnostics
 
 @Suite("Photo library contract types")
 struct PhotoLibraryTypeTests {
-    @Test("Library error codes are PHL-001…004, unique and well-formed")
+    @Test("Library error codes are PHL-001…005, unique and well-formed")
     func codes() {
         let codes = PhotoLibraryError.allCases.map(\.code)
-        #expect(codes.map(\.description) == ["PHL-001", "PHL-002", "PHL-003", "PHL-004"])
+        #expect(codes.map(\.description) == ["PHL-001", "PHL-002", "PHL-003", "PHL-004", "PHL-005"])
         #expect(codes.allSatisfy { $0.isWellFormed })
     }
 
