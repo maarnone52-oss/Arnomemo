@@ -195,7 +195,8 @@ struct TextureExtractionReviewTests {
         defer { try? FileManager.default.removeItem(at: url) }
         try (data as Data).write(to: url)
         let px = rgba(try #require(TextureExtractor.extract(fileURL: url, placement: .identity, mask: .square)))
-        #expect(isColour(pixel(px, 400, 100), 255, 0, 0))   // top-left red turned to the top right
+        // Top-left red turned to the top right; bottom-left blue to the top left.
+        #expect(isColour(pixel(px, 400, 100), 255, 0, 0), "\(pixel(px, 400, 100)) \(pixel(px, 100, 100)) \(pixel(px, 100, 400)) \(pixel(px, 400, 400))")
         #expect(isColour(pixel(px, 100, 100), 0, 0, 255))
     }
 
