@@ -27,6 +27,10 @@ final class TextureEditorModel {
 
     init(placement: PhotoPlacement = .identity) { pending = placement }
 
+    // RED skeleton
+    var mask: MaskShape = .square
+    var showsGuides = false
+
     var placement: PhotoPlacement { canvas?.placement ?? pending }
     /// True once the photo and frame sizes are known (draw the photo only then).
     var isConfigured: Bool { canvas != nil }
