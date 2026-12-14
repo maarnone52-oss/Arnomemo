@@ -43,6 +43,7 @@ let package = Package(
         .testTarget(name: "ArnomemoDiagnosticsTests", dependencies: ["ArnomemoDiagnostics"]),
         .testTarget(name: "ArnomemoDomainTests", dependencies: ["ArnomemoDomain"]),
         .testTarget(name: "ArnomemoPhotosTests", dependencies: ["ArnomemoPhotos"]),
+        .testTarget(name: "ArnomemoCharactersTests", dependencies: ["ArnomemoCharacters"]),
         .testTarget(name: "ArnomemoContractTests", dependencies: ["ArnomemoTestSupport"]),
     ],
     swiftLanguageModes: [.v6]
