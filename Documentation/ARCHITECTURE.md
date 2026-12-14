@@ -157,7 +157,7 @@ error payload. Codes are permanent: never renumber or reuse one.
 | CHR | `CharacterLibraryError` | 001 not found · 002 unreadable |
 | ANI | `AnimationError` | 001 nothing loaded · 002 invalid transition · 003 frame out of range |
 | PHO | `PhotoImportError` | 001 unsupported format · 002 file too large · 003 image too small · 004 image too large · 005 unreadable · 006 location could not be removed |
-| PHL | `PhotoLibraryError` | 001 not found · 002 storage unavailable · 003 corrupted · 004 duplicate |
+| PHL | `PhotoLibraryError` | 001 not found · 002 storage unavailable · 003 corrupted · 004 duplicate · 005 not enough free space |
 
 ### Identifiers (M00-P03)
 
@@ -320,10 +320,9 @@ above the shell, because an iPad width change rebuilds the layout.
   imports one photo at a time (low memory), and is "busy" while loading or
   saving so adding and removing cannot race. No photo bytes are kept in
   memory after saving.
-* Known limits (backlog): orphan files after a crash mid-write are not swept;
-  re-writing drops HEIC auxiliary images (depth/gain map) and re-compresses
-  at 95 % (only when the lossless copy is impossible); the same photo with
-  and without location counts as two; rejections are not grouped.
+* Known limits (backlog): re-writing drops HEIC auxiliary images
+  (depth/gain map) and re-compresses at 95 % (only when the lossless copy is
+  impossible); the same photo with and without location counts as two.
 
 ## Library browser (M02-P03)
 
@@ -338,6 +337,33 @@ above the shell, because an iPad width change rebuilds the layout.
   a real delete; if a photo vanishes while open, the screen says so.
 * VoiceOver reads sizes as words ("3024 by 4032" / "3024 per 4032"); remove
   is a named action and a context-menu item (disabled while busy).
+
+## Import limits & memory (M02-P04)
+
+* **Free space:** before saving, `FilePhotoLibrary` needs photo size +
+  100 MB left (iOS: "important usage" capacity, which counts purgeable
+  space; macOS: available capacity). Otherwise `PHL-005` "There is not
+  enough free space on this device." Unknown free space → save is tried.
+* **Orphan clean-up:** on the first healthy index load, files named
+  `<uuid>.*` that the index does not know (left by a crash between writing
+  a photo and updating the index) are deleted. Other names are never
+  touched. A damaged index is rebuilt instead (files kept).
+* **Memory:** launch reads saved thumbnails only (proven: 0 full reads for
+  30 photos). The large image is decoded straight from the file
+  (`PhotoFileLocating` → `CGImageSourceCreateWithURL`, ≤ 2048 px), never
+  read whole into memory. Import handles one photo at a time.
+* **Messages:** identical problems from one action are shown once with a
+  count ("This photo is too small… (3)"), grouped by error code in
+  first-seen order.
+
+## M03 readiness (recorded in M02-P04)
+
+| Topic | Proposal (confirm at M03-P01) |
+|---|---|
+| Entry point | Photo detail gets "Use for a character" → opens the editor with that photo; Characters keeps the library as step one. |
+| Source image | Editor decodes from the file URL at screen size (same path as the large image); full resolution only for final texture extraction (M03-P03). |
+| Contracts | Crop/mask geometry as Foundation value types in ArnomemoKit (`Characters`), stored by photo ID; no image bytes in the domain. |
+| Deleting a photo used by a character | Must be decided in M03: block, or warn and keep the character's extracted texture. |
 
 ## M02 readiness (recorded in M01-P04)
 

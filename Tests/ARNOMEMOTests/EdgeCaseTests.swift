@@ -64,9 +64,9 @@ struct EdgeCaseTests {
         let folder = temporaryFolder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let importer = PhotoImportModel(library: FilePhotoLibrary(folder: folder), logger: NullLogger())
-        await importer.importPhotos((0..<30).map { _ in try! makePNG(width: 64 + Int.random(in: 0...400), height: 80) })
+        await importer.importPhotos((0..<30).map { i in try! makePNG(width: 64 + i * 13, height: 80) })
         let saved = importer.photos.count
-        #expect(saved >= 25) // random sizes may collide (duplicates are refused)
+        #expect(saved == 30)
 
         let counting = CountingLibrary(folder: folder)
         let relaunched = PhotoImportModel(library: counting, logger: NullLogger())
@@ -98,5 +98,64 @@ struct EdgeCaseTests {
                                   Data("junk".utf8), try makePNG(width: 12, height: 12)])
         #expect(model.rejectionGroups.map(\.code) == ["PHO-003", "PHO-005"])
         #expect(model.rejectionGroups.map(\.count) == [3, 1])
+    }
+}
+
+@Suite("M02-P04 review fixes")
+@MainActor
+struct EdgeCaseReviewTests {
+    private func png(_ i: Int) throws -> Data { try makePNG(width: 64 + i * 13, height: 80) }
+    private func newPhoto(_ data: Data, _ hash: String) -> NewPhoto {
+        NewPhoto(data: data, format: .png, pixelWidth: 100, pixelHeight: 80, contentHash: hash)
+    }
+
+    @Test("A lost index never deletes the photos: they are found again, even after a new photo")
+    func lostIndexKeepsPhotos() async throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let first = try await FilePhotoLibrary(folder: folder).add(newPhoto(try png(1), "a"))
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("index.json"))
+
+        let second = try await FilePhotoLibrary(folder: folder).add(newPhoto(try png(2), "b"))
+        let relaunched = FilePhotoLibrary(folder: folder)
+        let ids = Set(try await relaunched.all().map(\.id))
+        #expect(ids == [first.id, second.id])
+        #expect(try await relaunched.data(for: first.id) == (try png(1)))
+    }
+
+    @Test("Unknown free space lets the save go ahead; exactly enough space is enough")
+    func freeSpaceEdges() async throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        _ = try await FilePhotoLibrary(folder: folder, freeSpace: { nil }).add(newPhoto(try png(1), "a"))
+        let data = try png(2)
+        let exact = Int64(data.count) + FilePhotoLibrary.reservedSpace
+        _ = try await FilePhotoLibrary(folder: folder, freeSpace: { exact }).add(newPhoto(data, "b"))
+        #expect(try await FilePhotoLibrary(folder: folder).all().count == 2)
+    }
+
+    @Test("A lost thumbnail is rebuilt from the file at launch, without a full read")
+    func lostThumbnailNoFullRead() async throws {
+        let folder = temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let model = PhotoImportModel(library: FilePhotoLibrary(folder: folder), logger: NullLogger())
+        await model.importPhotos([try png(1), try png(2)])
+        let thumbs = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".thumb.jpg") }
+        #expect(thumbs.count == 2)
+        for name in thumbs { try FileManager.default.removeItem(at: folder.appendingPathComponent(name)) }
+
+        let counting = CountingLibrary(folder: folder)
+        let relaunched = PhotoImportModel(library: counting, logger: NullLogger())
+        await relaunched.loadSavedPhotos()
+        #expect(relaunched.photos.count == 2)
+        #expect(relaunched.photos.allSatisfy { $0.thumbnail != nil })
+        #expect(await counting.fullReads == 0)
+    }
+
+    @Test("The repeat count is translated and spoken in words")
+    func countLocalized() throws {
+        let italian = try #require(Bundle.main.path(forResource: "it", ofType: "lproj").flatMap(Bundle.init(path:)))
+        #expect(L10n.string("(%lld)", bundle: italian) == "(%lld)")
+        #expect(L10n.string("%lld times", bundle: italian) == "%lld volte")
     }
 }
