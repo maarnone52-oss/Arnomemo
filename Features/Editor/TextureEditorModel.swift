@@ -45,7 +45,7 @@ final class TextureEditorModel {
         if gestureBase == nil { gestureBase = canvas }
         guard var next = gestureBase else { return }
         let move = EditorPoint(x: translation.width, y: translation.height)
-        let pivot = EditorPoint(x: anchor.x, y: anchor.y) + move
+        let pivot = EditorPoint(x: anchor.x + move.x, y: anchor.y + move.y)
         next.pan(by: move)
         next.zoom(by: magnification, around: pivot)
         next.rotate(by: rotation, around: pivot)

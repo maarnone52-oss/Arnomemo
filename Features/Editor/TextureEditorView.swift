@@ -135,8 +135,8 @@ struct TextureEditorView: View {
                     anchor = .zero
                 }
                 editor.updateGesture(translation: value.first?.translation ?? .zero,
-                                     magnification: magnify?.magnification ?? 1,
-                                     rotation: rotate?.rotation.radians ?? 0,
+                                     magnification: Double(magnify?.magnification ?? 1),
+                                     rotation: Double(rotate?.rotation.radians ?? 0),
                                      anchor: anchor)
             }
             .onEnded { _ in
